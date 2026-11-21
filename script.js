@@ -67,6 +67,30 @@
   const counter = document.getElementById("project-current");
   let targetProjectX = 0, currentProjectX = 0;
 
+  if (!reduced && window.matchMedia("(pointer:fine)").matches) {
+    cards.forEach((card) => {
+      const resetScene = () => {
+        card.style.setProperty("--scene-x", "0deg");
+        card.style.setProperty("--scene-y", "0deg");
+        card.style.setProperty("--light-x", "50%");
+        card.style.setProperty("--light-y", "50%");
+        card.classList.remove("is-interacting");
+      };
+
+      card.addEventListener("pointermove", (event) => {
+        const bounds = card.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+        card.style.setProperty("--scene-x", `${(0.5 - y) * 12}deg`);
+        card.style.setProperty("--scene-y", `${(x - 0.5) * 15}deg`);
+        card.style.setProperty("--light-x", `${x * 100}%`);
+        card.style.setProperty("--light-y", `${y * 100}%`);
+        card.classList.add("is-interacting");
+      });
+      card.addEventListener("pointerleave", resetScene);
+    });
+  }
+
   const onScroll = () => {
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${maxScroll ? scrollY / maxScroll : 0})`;
@@ -74,12 +98,46 @@
     const projectProgress = Math.max(0, Math.min(1, -box.top / (box.height - innerHeight)));
     const maxX = Math.max(0, track.scrollWidth - innerWidth + innerWidth * .11);
     targetProjectX = -maxX * projectProgress;
-    const index = Math.min(cards.length, Math.floor(projectProgress * cards.length) + 1);
-    counter.textContent = String(index).padStart(2, "0");
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
-  const projectLoop = () => { currentProjectX += (targetProjectX - currentProjectX) * (reduced ? 1 : .085); track.style.transform = `translate3d(${currentProjectX}px,0,0)`; requestAnimationFrame(projectLoop); };
+  const projectLoop = () => {
+    currentProjectX += (targetProjectX - currentProjectX) * (reduced ? 1 : .085);
+    track.style.transform = `translate3d(${currentProjectX}px,0,0)`;
+
+    let activeIndex = 0;
+    let closestDistance = Infinity;
+    cards.forEach((card, index) => {
+      const cardCenter = card.offsetLeft + currentProjectX + card.offsetWidth / 2;
+      const distance = (cardCenter - innerWidth / 2) / Math.max(innerWidth * .7, 1);
+      const focus = reduced ? 1 : Math.max(0, 1 - Math.abs(distance));
+      const assembled = focus * focus * (3 - 2 * focus);
+      const scatter = Math.round((1 - assembled) * Math.min(innerWidth * .1, 120));
+      const absoluteDistance = Math.abs(cardCenter - innerWidth / 2);
+
+      if (absoluteDistance < closestDistance) {
+        closestDistance = absoluteDistance;
+        activeIndex = index;
+      }
+
+      card.style.setProperty("--scene-scale", (0.72 + assembled * 0.28).toFixed(3));
+      card.style.setProperty("--scene-shift", `${Math.round(distance * -55)}px`);
+      card.style.setProperty("--scene-rise", `${Math.round((1 - assembled) * 26)}px`);
+      card.style.setProperty("--scene-depth", `${Math.round(16 + assembled * 52)}px`);
+      card.style.setProperty("--scene-drift", `${(distance * -8).toFixed(2)}deg`);
+      card.style.setProperty("--scene-opacity", (0.42 + assembled * 0.58).toFixed(3));
+      card.style.setProperty("--scene-blur", `${((1 - assembled) * 2.4).toFixed(2)}px`);
+      card.style.setProperty("--scatter", `${scatter}px`);
+      card.style.setProperty("--scatter-neg", `${-scatter}px`);
+      card.style.setProperty("--scatter-rotation", `${((1 - assembled) * 24).toFixed(2)}deg`);
+      card.style.setProperty("--assembly-scale", (0.58 + assembled * 0.42).toFixed(3));
+      card.style.setProperty("--content-opacity", (0.34 + assembled * 0.66).toFixed(3));
+      card.style.setProperty("--content-shift", `${Math.round((1 - assembled) * 24)}px`);
+      card.classList.toggle("is-active", assembled > .62);
+    });
+    counter.textContent = String(activeIndex + 1).padStart(2, "0");
+    requestAnimationFrame(projectLoop);
+  };
   onScroll(); projectLoop();
 
   const canvas = document.getElementById("signal-canvas");
