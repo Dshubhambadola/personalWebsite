@@ -1,0 +1,16 @@
+.hero h1 em {
+  display: block;
+  margin-left: 8vw;
+  font-size: 0.82em;
+}
+
+@media (max-width: 800px) {
+  .hero h1 {
+    font-size: 11vw;
+  }
+
+  .hero h1 em {
+    margin-left: 0;
+    font-size: 0.84em;
+  }
+}
