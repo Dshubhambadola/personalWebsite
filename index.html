@@ -22,6 +22,7 @@
     <title>Shubham Badola — Engineering the Unreasonable</title>
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./tech-cube.css" />
     <link rel="stylesheet" href="./hero-fix.css" />
   </head>
   <body>
@@ -51,6 +52,7 @@
         <a href="#about"><span>Profile</span><small>Who I am</small></a>
         <a href="#work"><span>Selected work</span><small>What I build</small></a>
         <a href="#journey"><span>Journey</span><small>Where I've been</small></a>
+        <a href="#stack"><span>Tech stack</span><small>Explore the cube</small></a>
         <a href="#contact"><span>Connect</span><small>Start a conversation</small></a>
       </div>
       <div class="menu__footer"><span>© 2026 Shubham Badola</span><span>Built with intention</span></div>
@@ -182,16 +184,30 @@
         </div>
       </section>
 
-      <section class="arsenal">
-        <div class="arsenal__marquee" aria-hidden="true"><div>GO · TYPESCRIPT · NODE.JS · REACT · AWS · KAFKA · AI AGENTS · POSTGRES · SECURITY · <span>GO · TYPESCRIPT · NODE.JS · REACT · AWS · KAFKA · AI AGENTS · POSTGRES · SECURITY ·</span></div></div>
-        <div class="arsenal__inner">
-          <div class="section-label section-label--dark"><span>Technical arsenal</span><span>Deep enough to ship</span></div>
-          <div class="skill-grid">
-            <article class="line-reveal"><h3>Architecture</h3><p>Distributed systems, microservices, event-driven design, API platforms, data modelling.</p></article>
-            <article class="line-reveal"><h3>AI systems</h3><p>Agent workflows, RAG, semantic search, model orchestration, real-time intelligence.</p></article>
-            <article class="line-reveal"><h3>Security</h3><p>Nitro Enclaves, KMS, key recovery, trust boundaries, secure-by-default product design.</p></article>
-            <article class="line-reveal"><h3>Infrastructure</h3><p>AWS, GCP, containers, observability, queues, streaming, resilient delivery systems.</p></article>
+      <section class="tech-cube" id="stack" aria-labelledby="stack-title">
+        <div class="cube-container">
+          <div class="section-label section-label--dark"><span>Tech stack</span><span>Interactive cube</span></div>
+          <div class="layout">
+            <div class="intro">
+              <h2 class="cube-title" id="stack-title">My tech<br>stack.</h2>
+              <p>Drag to turn the cube. Tap a tile for its details. Tap the solved cube to watch it scramble and solve again.</p>
+            </div>
+            <div class="stage" aria-hidden="true"><div class="cube"></div></div>
+            <section class="detail" aria-label="Technology details">
+              <div class="tech-list" role="group" aria-label="Technologies on this face"></div>
+              <h3 class="cube-tech-name"></h3>
+              <p></p>
+            </section>
           </div>
+          <div class="controls">
+            <div class="faces" role="group" aria-label="Cube faces"></div>
+            <div class="cube-actions">
+              <button class="scramble" type="button">Scramble</button>
+              <button class="spin" type="button">Pause autoplay</button>
+            </div>
+            <p class="cube-status" role="status"></p>
+          </div>
+          <noscript><p>Frontend, backend, data, infrastructure, security, and AI &amp; automation.</p></noscript>
         </div>
       </section>
 
@@ -211,5 +227,6 @@
     </main>
 
     <script src="./script.js" defer></script>
+    <script src="./tech-cube.js" type="module"></script>
   </body>
 </html>
