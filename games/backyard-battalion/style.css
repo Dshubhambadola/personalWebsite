@@ -18,3 +18,7 @@
 /* Static colour classes keep the weapon picker compatible with the site CSP. */
 .weapon-color-0{color:#f49836}.weapon-color-1{color:#9363bf}.weapon-color-2{color:#79c9ae}.weapon-color-3{color:#ffcd50}.weapon-color-4{color:#f06c79}.weapon-color-5{color:#c58a49}.weapon-color-6{color:#6cb4ec}.weapon-color-7{color:#ff7651}.weapon-color-8{color:#70a9de}.weapon-color-9{color:#e877c6}.weapon-color-10{color:#ffdf45}.weapon-color-11{color:#80be56}.weapon-color-12{color:#d9aa6a}
 .game-home{font-size:11px;font-weight:800;margin-right:10px;color:inherit;text-decoration:none}.game-home:focus-visible{outline:3px solid #f77736;outline-offset:4px}@media(max-width:600px){.game-home{font-size:9px;margin-right:2px}}
+
+/* Terrain controls and the expanded original arsenal. */
+.terrain-button{align-self:flex-end;border:1px solid #203a3550;background:#fff8e9ed;color:#203a35;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700}.night .terrain-button{background:#23374b;color:#f4eddc;border-color:#f4eddc60}.area-preview-label>span:last-of-type{font-size:10px;opacity:.75}.weapon-color-13{color:#ffa82e}.weapon-color-14{color:#b58af2}.weapon-color-15{color:#ff6c60}.weapon-color-16{color:#39d4c5}.weapon-color-17{color:#a475ff}.weapon-color-18{color:#9eeac7}.weapon-color-19{color:#75ddff}
+@media(max-width:600px) and (orientation:portrait){.area-preview-label{top:32%;gap:6px}.terrain-button{align-self:center;padding:7px 12px;font-size:11px}.area-preview-label>span:last-of-type{display:block;font-size:9px}.area-heading p{max-width:260px}}
