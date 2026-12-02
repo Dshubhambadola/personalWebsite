@@ -14,3 +14,10 @@
 
 /*.svg
   Cache-Control: public, max-age=86400
+
+# The game is a self-contained app. Keep its worker and resource policy scoped here.
+/games/backyard-battalion/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
