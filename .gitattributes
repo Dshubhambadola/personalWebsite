@@ -1,0 +1,3 @@
+
+# Preserve upstream Three.js formatting without whitespace diagnostics.
+games/backyard-battalion/vendor/three.module.js -whitespace
