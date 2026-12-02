@@ -13,12 +13,19 @@ export const WEAPONS = [
  {name:'Paint Balloon',kind:'paint',radius:3.3,damage:14,color:0xe877c6,icon:'◉',ammo:2,tip:'Splashes a slippery patch for 3 turns.',counter:'Movement costs more and slides on paint.'},
  {name:'Rubber Duck Bomb',kind:'duck',radius:3.5,damage:40,color:0xffdf45,icon:'♧',ammo:2,tip:'One huge bounce. Next impact goes boom.',counter:'Aim for the bounce, not the first landing.'},
  {name:'Seedling Shell',kind:'plant',radius:1.5,damage:0,color:0x80be56,icon:'♣',ammo:2,tip:'Grows a destructible barrier for 4 turns.',counter:'Shoot through it or arc over it.'},
- {name:'Scrapquake',kind:'quake',radius:5.5,damage:30,color:0xd9aa6a,icon:'≋',ammo:1,tip:'A ground wave flattens nearby terrain.',counter:'Stay more than 5.5m from impact.'}
+ {name:'Scrapquake',kind:'quake',radius:5.5,damage:30,color:0xd9aa6a,icon:'≋',ammo:1,tip:'A ground wave flattens nearby terrain.',counter:'Stay more than 5.5m from impact.'},
+ {name:'Firefly Cluster',kind:'firefly',radius:1.65,damage:17,color:0xffa82e,icon:'✺',ammo:2,tip:'Five fireflies split, land and burst in sequence.',counter:'Wide spread; each small blast has short reach.'},
+ {name:'Burrow Rocket',kind:'drill',radius:3.2,damage:43,color:0xb58af2,icon:'»',ammo:2,tip:'Drills 8m through a ridge, then erupts.',counter:'The eruption is 8m beyond the entry point.'},
+ {name:'Skyfall Beacon',kind:'beacon',radius:1.9,damage:20,color:0xff6c60,icon:'⌖',ammo:2,tip:'Marks a spot for three descending strikes.',counter:'The three target rings show the impact zone.'},
+ {name:'Ricochet Disc',kind:'disc',radius:2.8,damage:38,color:0x39d4c5,icon:'◎',ammo:3,tip:'Skips off slopes up to three times, then bursts.',counter:'Use a low angle to skip along the terrain.'},
+ {name:'Gravity Marble',kind:'gravity',radius:5,damage:30,color:0xa475ff,icon:'✧',ammo:2,tip:'Pulls tanks inward, then collapses into a blast.',counter:'Stay outside its purple pull field.'},
+ {name:'Foam Fortress',kind:'fortress',radius:2.8,damage:0,color:0x9eeac7,icon:'▥',ammo:2,tip:'Builds three foam walls for 3 turns.',counter:'Blast the walls apart or lob over their tops.'},
+ {name:'Thunder Thread',kind:'thunder',radius:3.4,damage:37,color:0x75ddff,icon:'ϟ',ammo:2,tip:'An electrical strike can chain to a nearby rival.',counter:'Keep tanks more than 7m apart to stop a chain.'}
 ];
 export const AREAS = [
- {id:'sandpit',name:'Backyard Sandpit',tag:'ROLLING HILLS',gravity:10.5,wind:1,color:0xd8b077,sky:0xbdd4c4,light:0xffe7bb,spawns:[-17,17]},
- {id:'toybox',name:'Toybox Ridge',tag:'HIGH CENTRAL COVER',gravity:10.5,wind:1.2,color:0xc78d61,sky:0xdcbfa5,light:0xffd7ad,spawns:[-18.5,18.5]},
- {id:'moon',name:'Moon Garden',tag:'LOW GRAVITY',gravity:7.2,wind:1.35,color:0x929eb6,sky:0x24374e,light:0xc2d9ff,spawns:[-17.5,17.5]}
+ {id:'sandpit',name:'Backyard Sandpit',tag:'DUNES & TWIN PEAKS',gravity:10.5,wind:1,color:0xd8b077,sky:0xbdd4c4,light:0xffe7bb,spawns:[-17,17]},
+ {id:'toybox',name:'Toybox Ridge',tag:'STEEP RIDGES & VALLEYS',gravity:10.5,wind:1.2,color:0xc78d61,sky:0xdcbfa5,light:0xffd7ad,spawns:[-18.5,18.5]},
+ {id:'moon',name:'Moon Garden',tag:'CRATER RIMS · LOW GRAVITY',gravity:7.2,wind:1.35,color:0x929eb6,sky:0x24374e,light:0xc2d9ff,spawns:[-17.5,17.5]}
 ];
 export const CHALLENGES = {
  relaxed:{name:'Relaxed',wind:0,guide:30,ammo:WEAPONS.map(()=>Infinity),time:0},
@@ -26,17 +33,32 @@ export const CHALLENGES = {
  expert:{name:'Expert',wind:2.8,guide:5,ammo:WEAPONS.map(w=>w.ammo===Infinity?Infinity:Math.max(1,w.ammo-1)),time:25}
 };
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function baseHeight(x,z,area=0){
- x=x/1.42;const roll=.14*Math.sin(x*.8+z*.4)+.12*Math.cos(z*1.5+x*.2);
- if(area===1)return .8+1.4*Math.exp(-1*((x+13)/4.8)**2)+1.4*Math.exp(-1*((x-13)/4.8)**2)+4.7*Math.exp(-1*(x/3.2)**2)+roll;
- if(area===2)return 1+1.7*Math.exp(-1*((x+12.5)/4)**2)+1.7*Math.exp(-1*((x-12.5)/4)**2)+.8*Math.cos(x*.36)**2+.23*Math.cos(z*.8)+roll;
- return .65+1.8*Math.exp(-1*((x+12)/4.9)**2)+1.9*Math.exp(-1*((x-12)/5)**2)+2.1*Math.exp(-1*(x/4.4)**2)+roll;
+// Three authored silhouettes per arena, with reproducible small ridge offsets.
+// Spawn shelves stay level so every layout is playable from either side.
+export function baseHeight(x,z,area=0,layout=0){
+ const variant=((layout%3)+3)%3,jitter=Math.sin(Math.floor(layout/3)*12.9898)*.65;
+ const dune=(cx,h,width)=>h*Math.exp(-1*((x-cx-jitter*Math.sin(cx))/width)**2);
+ const roll=.13*Math.sin(x*.95+z*.4)+.1*Math.cos(z*1.1+x*.3);
+ let h;
+ if(area===1){
+  const profiles=[[[0,7.8,3],[-10,4.9,2.8],[10,4.9,2.8]],[[0,8,2.8],[-7,5.5,2.5],[8,6,2.5]],[[0,7.6,2.5],[-11,5.4,3],[11,5.4,3]]];
+  h=.8+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.3*Math.cos(z*.7+x*.2)+roll;
+ }else if(area===2){
+  const shift=[0,1.2,-1.2][variant];h=1.1;
+  for(const c of [-10+shift,9+shift])h+=dune(c-3,4.6,2.1)+dune(c+3,4.6,2.1);
+  h+=dune(0,2.8,2.6)+.35*Math.cos(z*.65)+roll;
+ }else{
+  const profiles=[[[0,4.4,3],[-10,4.7,3.1],[10,4.7,3.1]],[[0,5.4,3.5],[-9,3.9,2.6],[10,4.3,2.9]],[[0,3.7,2.7],[-11,5.3,3.4],[9,5.2,3.2]]];
+  h=.7+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.24*Math.cos(z*.55+x*.18)+roll;
+ }
+ for(const spawn of AREAS[area].spawns){const blend=Math.exp(-1*((x-spawn)/2.6)**4);h=h*(1-blend)+(2.1+.05*Math.cos(z*.6))*blend;}
+ return Math.max(.5,h);
 }
 export function windForRound(seed,turn,difficulty='tactical',area=0){const round=Math.floor((turn-1)/2);let n=(seed+round*2654435761)>>>0;n=Math.imul(n^(n>>>16),2246822507)>>>0;const unit=(n%10001)/10000;return Math.round((unit*2-1)*CHALLENGES[difficulty].wind*AREAS[area].wind*10)/10||0;}
 export function consumeAmmo(ammo,index){if(ammo[index]<=0)return false;if(Number.isFinite(ammo[index]))ammo[index]--;return true;}
 export class Terrain {
- constructor(area=0){this.reset(area);}
- reset(area=this.area??0){this.area=area;this.heights=new Float32Array((WORLD.nx+1)*(WORLD.nz+1));for(let z=0;z<=WORLD.nz;z++)for(let x=0;x<=WORLD.nx;x++){const wx=WORLD.minX+x/WORLD.nx*54,wz=WORLD.minZ+z/WORLD.nz*14;this.heights[z*(WORLD.nx+1)+x]=baseHeight(wx,wz,area);}}
+ constructor(area=0,layout=0){this.reset(area,layout);}
+ reset(area=this.area??0,layout=this.layout??0){this.area=area;this.layout=layout;this.heights=new Float32Array((WORLD.nx+1)*(WORLD.nz+1));for(let z=0;z<=WORLD.nz;z++)for(let x=0;x<=WORLD.nx;x++){const wx=WORLD.minX+x/WORLD.nx*54,wz=WORLD.minZ+z/WORLD.nz*14;this.heights[z*(WORLD.nx+1)+x]=baseHeight(wx,wz,area,layout);}}
  height(x,z=0){const fx=clamp((x+27)/54*WORLD.nx,0,WORLD.nx-.00001),fz=clamp((z+7)/14*WORLD.nz,0,WORLD.nz-.00001);const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,n=WORLD.nx+1,h=this.heights;return h[iz*n+ix]*(1-u)*(1-v)+h[iz*n+ix+1]*u*(1-v)+h[(iz+1)*n+ix]*(1-u)*v+h[(iz+1)*n+ix+1]*u*v;}
  deform(cx,cz,r,build=false){for(let z=0;z<=WORLD.nz;z++)for(let x=0;x<=WORLD.nx;x++){const wx=-27+x/WORLD.nx*54,wz=-7+z/WORLD.nz*14,d=Math.hypot(wx-cx,wz-cz);if(d>=r)continue;const i=z*(WORLD.nx+1)+x,q=1-d/r;if(build)this.heights[i]+=1.7*q*q;else this.heights[i]=Math.max(.14,this.heights[i]-r*.65*Math.sqrt(1-(d/r)**2));}}
 }
