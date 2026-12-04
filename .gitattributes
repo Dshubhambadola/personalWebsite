@@ -2,3 +2,6 @@
 # Preserve upstream Three.js formatting without whitespace diagnostics.
 games/backyard-battalion/vendor/three.module.js -whitespace
 games/little-tides/vendor/*.js -whitespace
+
+# Preserve upstream vendored Three.js formatting.
+games/gully-cricket/vendor/** -whitespace

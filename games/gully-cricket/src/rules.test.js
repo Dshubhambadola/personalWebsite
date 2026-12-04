@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{judgeTiming,matchStatus,boundaryRuns,overLabel,outgoingVelocity}from'./rules.js';
+test('timing accepts edges and rejects misses',()=>{assert.equal(judgeTiming(0).quality,1);for(const e of[-.18,.18])assert.equal(judgeTiming(e).hit,true);for(const e of[-.181,.181])assert.equal(judgeTiming(e).hit,false)});
+test('chase wins on last ball, losses use balls or wickets',()=>{assert.equal(matchStatus(24,3,12),'won');assert.equal(matchStatus(23,0,12),'lost');assert.equal(matchStatus(0,3,2),'lost');assert.equal(matchStatus(0,0,0),'playing')});
+test('wall distinguishes boundaries',()=>{assert.equal(boundaryRuns(3.18),4);assert.equal(boundaryRuns(3.19),6)});
+test('overs roll over',()=>{assert.deepEqual([0,5,6,11,12].map(overLabel),['0.0','0.5','1.0','1.5','2.0'])});
+test('direction and loft change trajectory',()=>{const a=outgoingVelocity(1,-30,false),b=outgoingVelocity(1,30,true);assert.ok(a.x<0&&b.x>0&&a.z<0&&b.z<0&&b.y>a.y);assert.ok(Math.abs(Math.hypot(a.x,a.z)-25)<1e-8)});
+test('valid late swings reach contact before wicket resolution',async()=>{const{deliveryEvent,CONTACT_DELAY}=await import('./rules.js');const arrival=1.4,swing=arrival-CONTACT_DELAY+.12;assert.equal(deliveryEvent(arrival+.08,arrival,swing,{hit:true}),null);assert.equal(deliveryEvent(swing+CONTACT_DELAY+.001,arrival,swing,{hit:true}),'hit');assert.equal(deliveryEvent(arrival+.08,arrival,null,null),'miss');assert.equal(deliveryEvent(arrival+.08,arrival,swing,{hit:false}),'miss');});
