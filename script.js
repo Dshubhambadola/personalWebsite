@@ -1,4 +1,18 @@
 (() => {
+  const copyEmail = document.querySelector(".contact__copy-email");
+  const emailLink = document.querySelector(".contact__email-link");
+  const emailStatus = document.querySelector(".contact__email-status");
+  if (copyEmail && emailLink && emailStatus && navigator.clipboard?.writeText) {
+    copyEmail.hidden = false;
+    copyEmail.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(emailLink.getAttribute("href").slice("mailto:".length));
+        emailStatus.textContent = "Email copied.";
+      } catch {
+        emailStatus.textContent = "Copy unavailable. You can select the address above.";
+      }
+    });
+  }
   "use strict";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
