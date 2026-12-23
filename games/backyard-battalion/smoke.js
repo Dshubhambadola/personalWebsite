@@ -1,6 +1,6 @@
 // Smoke, fire and sparks: camera-facing puffs drawn in one call. Heat makes a puff glow and add light.
 import * as THREE from './vendor/three.module.js';
-import {NOISE} from './surfaces.js';
+import {NOISE} from './surfaces.js?v=2fdf2842';
 const MAX=420;
 export class Puffs{
  constructor(scene){
