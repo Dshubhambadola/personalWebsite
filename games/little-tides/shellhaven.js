@@ -16,6 +16,7 @@ export function buildShellhaven(api){
  house(-32,-17,2.7,2.8,'#e1d9b9','#879a94','KEEPER’S COTTAGE');collisions.push([-32,-17,2.7,2.8]);path(-30,-12,1.5,7);path(-30,-13,5,1.4);
  const add=(id,name,shop,x,z,color,greeting,options)=>{let r={id,name,shop,x,z,color,greeting,options,kind:'neighbour',model:person(x,z,color,false)};residents.push(r);return r;};
  add('hana','Hana','The little tea garden',-39,26,'#ae967e','Welcome to Shellhaven. Sit a moment—the kettle has only just begun to sing.',[
+  {label:'Shall we light the lanterns?',when:api.festivalReady,farewell:'Let’s light the first one.',reply:()=>api.festival()},
   {label:'Could I help with anything?',reply:()=>api.parcel()},
   {label:'Tell me about this place.',reply:'Six cottages, a boat shed, and more stories than we have teacups. Mara gathers shells by the western shore. Jun can mend almost anything that floats.'}
  ]);
@@ -24,14 +25,16 @@ export function buildShellhaven(api){
   {label:'Any advice for the crossing?',reply:'Keep the lighthouse on your right when you head home. After dusk, its beam will find you long before you find the shore.'}
  ]);
  add('mara','Mara','Shell collector',-43,23.5,'#ba9b7e','Every shell is a little house the sea has left behind. I’m making a garland for the village.',[
-  {label:'I can help gather shells.',reply:'Look for the pale shells scattered along our paths. Five will make a lovely garland. Bring them back and I’ll give you 25 coins.'},
+  {label:'I can help gather shells.',reply:'Look for the pale shells scattered along our paths. The tide leaves new ones each morning. Five will make a lovely garland. Bring them back and I’ll give you 25 coins.'},
   {label:'I brought some shells.',reply:()=>api.tradeShells()}
  ]);
  add('ivo','Ivo','Lighthouse keeper',-29.8,-11.5,'#879b8c','The sea looks empty until you learn what to look for. A little light can mean a great deal out there.',[
+  {label:'I brought you a lanternfish.',when:api.hasLanternfish,reply:()=>api.beacon()},
+  {label:'The light looks a little tired.',when:api.beaconDim,reply:'Aye, the lens has lost its heart. If I could study how a lanternfish carries its glow, I could mend it. They rise in the bay and the cove, once it’s properly dark.'},
   {label:'May I see the beacon at night?',reply:()=>api.night()},
   {label:'What’s the safest way home?',reply:'The long jetty at Willow is southeast of here. You can also take a ferry from the harbour chart. Our skiffs are always tied up for a neighbour.'}
  ]);
  const spots=[[-43,20],[-40,21.8],[-40.5,27.8],[-33,21.1],[-29.5,22],[-37,28.1]];
- spots.forEach(([x,z],i)=>{let g=group(x,1.16,z);let s=ball(.16,'#eee1bf',0,.07,0,g);s.scale.set(1,.3,.8);for(let j=0;j<3;j++)line([-.11+j*.07,.13,-.09],[0,.13,.1],'#ad9f7f',g);shells.push({id:'shell-'+i,x,z,g});});
+ spots.forEach(([x,z],i)=>{let g=group(x,1.16,z);g.userData.dynamic=true;let s=ball(.16,'#eee1bf',0,.07,0,g);s.scale.set(1,.3,.8);for(let j=0;j<3;j++)line([-.11+j*.07,.13,-.09],[0,.13,.1],'#ad9f7f',g);shells.push({id:'shell-'+i,x,z,g});});
  return {collisions,residents,shells,update(t,collected){shells.forEach((s,i)=>{s.g.visible=!collected.includes(s.id);s.g.position.y=1.16+Math.sin(t*1.2+i)*.015;});}};
 }

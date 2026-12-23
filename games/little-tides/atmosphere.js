@@ -1,6 +1,6 @@
 // Small, shared batches keep the sea alive without adding shadow passes.
 export function createAtmosphere({THREE,scene,islands,boat}){
- const root=new THREE.Group();root.name='Harbour atmosphere';scene.add(root);
+ const root=new THREE.Group();root.name='Harbour atmosphere';root.userData.keep=true;scene.add(root);
  const dummy=new THREE.Object3D();
  const waterMaterial=new THREE.MeshBasicMaterial({color:'#e4edcf',transparent:true,opacity:.22,depthWrite:false});
  const flecks=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),waterMaterial,180);flecks.frustumCulled=false;root.add(flecks);

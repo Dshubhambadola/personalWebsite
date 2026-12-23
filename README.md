@@ -54,7 +54,7 @@ Updates use the existing Cloudflare Pages pipeline: merge a tested release branc
 
 Play at [/games/little-tides/](https://shubhambadola.com/games/little-tides/). The static game source and local assets live in `games/little-tides/`.
 
-- Fishing, changing vendor wishes, conversational sales, equipment upgrades, and browser-local saves.
+- An eleven-chapter story, nineteen species shaped by place, hour and weather, changing vendor wishes, friendships, upgrades, and browser-local saves.
 - Willow Harbour and Shellhaven, four ferry landings, shell collecting, and a letter delivery.
 - A natural day–night cycle, moonlight, warm village and boat lanterns, and a rotating lighthouse beam.
 - Three original flute-and-string music pieces, local to the game, with crossfades and independent ambience volume.

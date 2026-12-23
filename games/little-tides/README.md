@@ -4,35 +4,39 @@ A cozy browser fishing game built with Three.js and plain JavaScript. Walk throu
 
 ## Run locally
 
-Requires Python 3 and a modern browser with WebGL support. From the repository root:
+Requires Python 3 and a modern browser with WebGL 2. From the repository root:
 
 ```sh
-python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:4173/. The game requires no application server, database, or API credentials. Progress saves in the browser's local storage.
+Open http://127.0.0.1:4173/games/little-tides/. The game needs no build step, application server, database, or API credentials. Progress saves in the browser's local storage; saves from earlier versions carry over.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| WASD / arrow keys | Walk or row |
+| WASD / arrow keys | Walk or row (up is up the screen) |
+| Shift | Hurry |
 | E | Talk, collect, board, or dock |
-| Space | Cast, hook, and reel |
-| B | Open the fish basket |
-| J | Fishing journal |
-| O | Vendor wishes |
-| M | Harbour chart and ferry crossings |
-| Q | Wider camera view |
-| N | Switch between daylight and moonlight |
+| Space | Cast, hook, and hold to reel |
+| B / J / O / M | Basket, journal, wishes, harbour chart |
+| N | Wait for nightfall or morning |
+| Q / mouse wheel | Wider view, zoom |
+| P | Hide the interface for a picture |
 | Escape | Close a conversation or stop fishing |
 
-Settings include music selection, independent music and ambience volume, relaxed fishing, and a natural day–night cycle.
+Touch screens get a thumb stick and on-screen buttons. Settings include separate music and ambience volumes, relaxed fishing, a fixed time of day, and starting over.
 
 ## World and gameplay
 
 - Willow Harbour, Shellhaven, Reedwater, and Lighthouse Landing, with ferry routes and working skiffs.
-- Fishing, fish baskets, vendor sales, changing requests, boat and equipment upgrades.
+- An eleven-chapter story with a guiding arrow, from a first hello to the lantern festival and the oldest fish in the bay.
+- Nineteen species that depend on place, hour, weather and rippling water, with sizes, records and an illustrated journal. Cast from any shore, jetty or boat.
+- Reeling: hold while the fish rests, ease off when it tugs, and keep the line in the green to land it sooner.
+- Clear skies, breeze, mist and rain; golden dusk; a sea with shallows, foam and rain rings.
+- Friendships that open up new conversations and better rewards, a cottage to furnish, five bottled letters, and a cat.
+- Fish baskets, vendor sales, changing requests, boat and equipment upgrades.
 - Character conversations, shell collecting, and a letter delivery between villages.
 - Animated neighbours, gulls, skiffs, a schooner, and a passing ferry. Meet Elin by the bakery for local stories and directions.
 - Animated shoreline foam, drifting water glints, fading boat trails, garden butterflies, and stylized lantern reflections.
@@ -41,30 +45,21 @@ Settings include music selection, independent music and ambience volume, relaxed
 
 ## Files
 
-- `dist/`: deployable game, JavaScript modules, CSS, and local assets; application source is edited directly here.
-- `dist/audio/`: original music recordings used by the game.
-- `scripts/compose_music.py`: deterministic synthesis of the music; optional, requires NumPy and FFmpeg.
-- `.openai/hosting.json`: static Sites hosting configuration.
+- `game.js`: scenery, interface, input and the main loop.
+- `fish.js`, `story.js`: species, weather, line tension, chapters and save migration. No DOM or Three.js.
+- `fishing.js`, `conversations.js`: the fishing sequence and dialogue.
+- `village.js`, `shellhaven.js`, `life.js`, `atmosphere.js`, `lighting.js`, `water.js`: the world and its moods.
+- `bake.js`: joins still scenery into a few meshes at startup. Anything that moves must set `userData.dynamic = true`, or it will be joined in place; `userData.keep` leaves an object untouched.
+- `soundtrack.js`, `audio/`: music, ambience and effects. The music can be regenerated with `scripts/compose-little-tides-music.py`.
 
-Three.js is bundled locally; its license is in `dist/vendor/THREE-LICENSE.txt`. Google Fonts are optional; the interface includes local font fallbacks. The generated, self-contained `Little-Tides.html` export is excluded from Git because it duplicates the game and audio assets.
+Three.js is bundled locally; its license is in `vendor/THREE-LICENSE.txt`. Google Fonts are optional; the interface includes local font fallbacks.
 
 ## Validation
 
-Check JavaScript syntax with Node.js:
+From this folder, with Node.js:
 
 ```sh
-for file in dist/game.js dist/village.js dist/shellhaven.js dist/lighting.js dist/conversations.js dist/soundtrack.js dist/atmosphere.js; do
-  node --check "$file" || exit 1
-done
+for test in tests/rules.mjs tests/story.mjs tests/game-smoke.mjs tests/atmosphere.mjs; do node "$test" || exit 1; done
 ```
 
-Browser checks have covered fishing, inventory updates, conversational sales, ferry travel, docking, night lighting, shell pickups, letter delivery, and soundtrack selection. Lighting, transaction, and soundtrack transition logic have also been checked programmatically.
-
-Run the atmosphere and startup checks:
-
-```sh
-node tests/atmosphere.mjs
-node tests/game-smoke.mjs
-```
-
-The startup check uses a mock renderer; it verifies game integration rather than rendered appearance or audio output.
+`story` and `game-smoke` play the real game loop against a mock page and renderer. They verify behaviour, not rendered appearance or audio output.
