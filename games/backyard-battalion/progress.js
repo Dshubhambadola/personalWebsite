@@ -1,5 +1,5 @@
-import {TANKS,PAINTS,RIVALS} from './roster.js?v=2fdf2842';
-import {WEAPONS} from './physics.js?v=2fdf2842';
+import {TANKS,PAINTS,RIVALS} from './roster.js?v=01a1694c';
+import {WEAPONS} from './physics.js?v=01a1694c';
 export const SAVE_KEY='backyard-battalion-v1';
 const whole=(v,min,max,fallback)=>Number.isInteger(v)&&v>=min&&v<=max?v:fallback;
 // Accept anything found in storage and return a complete, sensible save.

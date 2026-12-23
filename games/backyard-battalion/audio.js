@@ -1,4 +1,4 @@
-import {WEAPONS} from './physics.js?v=2fdf2842';
+import {WEAPONS} from './physics.js?v=01a1694c';
 // Every sound is made here from noise and simple waves; there are no audio files.
 export function createAudio(settings){
  let ctx=null,out=null,musicGain=null,noise=null,timer=null,beat=0,nextAt=0,night=false,tense=false;

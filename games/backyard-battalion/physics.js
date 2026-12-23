@@ -1,4 +1,4 @@
-import {sin,cos,exp,hypot} from './exact.js?v=2fdf2842';
+import {sin,cos,exp,hypot} from './exact.js?v=01a1694c';
 const square=v=>v*v;
 export const GRAVITY = 10.5;
 export const WORLD = {minX:-27,maxX:27,minZ:-7,maxZ:7,nx:216,nz:48};

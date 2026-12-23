@@ -1,6 +1,6 @@
 // Scenery around each battlefield, built once and merged. Things that move are returned as "lively".
 import * as THREE from './vendor/three.module.js';
-import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge,NOISE} from './surfaces.js?v=2fdf2842';
+import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge,NOISE} from './surfaces.js?v=01a1694c';
 let seed=90210;const rnd=(a=1,b=0)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return b+(a-b)*seed/4294967296;};
 const live=o=>(o.userData.live=true,o),shift=(c,h=0,s=0,l=0)=>new THREE.Color(c).offsetHSL(h,s,l).getHex(),dummy=new THREE.Object3D(),tint=new THREE.Color();
 export const wind={value:0};

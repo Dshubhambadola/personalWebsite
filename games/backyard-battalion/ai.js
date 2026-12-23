@@ -1,5 +1,5 @@
-import {Battle} from './battle.js?v=2fdf2842';
-import {Terrain,WEAPONS,AREAS,clamp} from './physics.js?v=2fdf2842';
+import {Battle} from './battle.js?v=01a1694c';
+import {Terrain,WEAPONS,AREAS,clamp} from './physics.js?v=01a1694c';
 export const AI_LEVELS={easy:{name:'Easy',angleError:7,powerError:8,moves:[0],angles:[30,45,60,75],powers:[25,40,55,70]},medium:{name:'Medium',angleError:2.5,powerError:3,moves:[0,-1.5,1.5],angles:[25,40,55,70],powers:[25,35,45,55,65]},hard:{name:'Hard',angleError:.35,powerError:.5,moves:[0,-3,3],angles:[20,30,40,50,60,70,80,85],powers:[25,40,55,70,85]}};
 function randomGenerator(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
 export function serializeBattle(b){return {area:b.area,rules:b.rules,seed:b.seed,turn:b.turn,active:b.active,wind:b.wind,calm:b.calm,boost:b.boost,crates:b.crates.map(c=>({...c})),fuel:b.fuel,layout:b.terrain.layout,heights:Array.from(b.terrain.heights),players:b.players.map(p=>({...p,ammo:[...p.ammo]})),hazards:b.hazards.map(h=>({...h})),barrels:b.barrels.map(h=>({...h}))};}
