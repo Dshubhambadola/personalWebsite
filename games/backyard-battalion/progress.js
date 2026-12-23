@@ -11,7 +11,7 @@ export function readSave(text){
   tank:whole(raw.tank,0,TANKS.length-1,0),paints:TANKS.map((_,i)=>{const p=whole(raw.paints?.[i],0,PAINTS.length-1,0);return PAINTS[p].stars<=earned?p:0;}),stars,
   favourites:Array.isArray(raw.favourites)?[...new Set(raw.favourites.filter(n=>whole(n,1,WEAPONS.length-1,0)))].slice(0,3):[7,1,3],
   tutorial:raw.tutorial===true,
-  settings:{sound:settings.sound!==false,music:settings.music!==false,release:settings.release===true,shake:settings.shake!==false},
+  settings:{sound:settings.sound!==false,music:settings.music!==false,release:settings.release===true,shake:settings.shake!==false,quality:['low','medium','high'].includes(settings.quality)?settings.quality:'auto'},
   custom:{mode:custom.mode==='local'?'local':'computer',level:['easy','medium','hard'].includes(custom.level)?custom.level:'medium',rules:['relaxed','tactical','expert'].includes(custom.rules)?custom.rules:'tactical',rival:whole(custom.rival,0,2,2),area:whole(custom.area,0,3,0)},
   totals:{wins:whole(totals.wins,0,1e9,0),battles:whole(totals.battles,0,1e9,0),best:whole(totals.best,0,1e4,0)}
  };

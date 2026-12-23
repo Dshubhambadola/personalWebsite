@@ -33,7 +33,8 @@ The game is served at [/games/backyard-battalion/](https://shubhambadola.com/gam
 - Three tanks with their own health, fuel and once-per-battle ability; a ten-rival campaign with stars and unlockable paint; quick battles, custom matches and local two-player play.
 - 20 weapons, four arenas with three selectable multi-peak layouts each, falls, supply crates, and a sprinkler finale from turn 21.
 - Slingshot aiming with sliders and keys for fine-tuning, a trace of your last shot, and tips during the first battle.
-- Rules are separate from the page: `battle.js`, `physics.js`, `ai.js`, `roster.js` (tanks, rivals, paint) and `progress.js` (saves) have no DOM or Three.js. `stage.js`, `tank-models.js`, `areas.js` and `weapon-fx.js` draw; `audio.js` synthesises every sound and the music; `game.js` ties them together.
+- Rules are separate from the page: `battle.js`, `physics.js`, `ai.js`, `roster.js` (tanks, rivals, paint) and `progress.js` (saves) have no DOM or Three.js. `stage.js`, `tank-models.js`, `areas.js`, `weapon-fx.js` and `smoke.js` draw, using the finishes in `surfaces.js` and the lens effects in `post.js`; `audio.js` synthesises every sound and the music; `game.js` ties them together.
+- Graphics settings: High adds contact shadows and background blur, Medium keeps glow and colour grading, Low draws directly. Auto starts High on computers and Medium on touch devices, then steps down when frames are slow. Scenery is merged at load; mark anything that moves with `userData.live`.
 - Progress and settings stay in the browser's local storage. Fredoka and Nunito are bundled under the SIL Open Font License in `fonts/`.
 - All gameplay and computer planning run in the visitor's browser. No account, backend, analytics, remote API or external CDN is required.
 - The portfolio loads only a lightweight promo stylesheet; the game renderer loads only when a visitor opens the game.
