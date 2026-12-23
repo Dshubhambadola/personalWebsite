@@ -9,7 +9,7 @@
 <header class="topbar"><button class="brand" id="brand" aria-label="Backyard Battalion home"><span class="brand-icon">✦</span><span>Backyard<b>Battalion</b></span></button><div class="top-actions"><a class="game-home" href="/" aria-label="Back to Shubham Badola’s website">Portfolio</a><button id="sound" class="icon-button" aria-label="Sound effects"></button><button id="music" class="icon-button" aria-label="Music"></button><button id="gear" class="icon-button" aria-label="Settings">⚙</button><button id="help" class="icon-button" aria-label="How to play">?</button><button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen">⛶</button></div></header>
 
 <section id="home" class="screen hidden">
-<div class="home-title"><h1>Tiny tanks.<em>Big trouble.</em></h1><div class="home-play"><button id="play-campaign" class="primary big"><span id="campaign-label">Play campaign</span><small id="campaign-sub"></small></button><div class="pair"><button id="play-quick" class="secondary">Quick battle</button><button id="play-custom" class="secondary">Custom &amp; 2 player</button></div></div></div>
+<div class="home-title"><h1>Tiny tanks.<em>Big trouble.</em></h1><div class="home-play"><button id="play-campaign" class="primary big"><span id="campaign-label">Play campaign</span><small id="campaign-sub"></small></button><button id="play-online" class="secondary">Play a friend online</button><div class="pair"><button id="play-quick" class="secondary">Quick battle</button><button id="play-custom" class="secondary">Custom &amp; 2 player</button></div></div></div>
 <div class="panel tank-panel" id="tank-panel"><div class="tank-tabs" role="group" aria-label="Choose your tank"><button data-tank="0">Scout</button><button data-tank="1">Bruiser</button><button data-tank="2">Speedster</button></div><h2 id="tank-name"></h2><p id="tank-line"></p><dl class="stats"><dt>Health</dt><dd><i id="stat-hp"></i></dd><dt>Fuel</dt><dd><i id="stat-fuel"></i></dd><dt>Aim guide</dt><dd><i id="stat-guide"></i></dd></dl><div class="ability-note"><span id="tank-ability-icon"></span><p><b id="tank-ability"></b><span id="tank-ability-tip"></span></p></div><div class="paint-row"><span>Paint</span><div id="paints" role="group" aria-label="Paint"></div></div><p id="paint-note"></p></div>
 </section>
 
@@ -28,11 +28,21 @@
 <p id="area-note"></p><div class="pair"><button id="new-terrain" class="secondary">Shuffle hills</button><button id="start-match" class="primary">Let’s battle</button></div></div>
 </section>
 
+<section id="online" class="screen hidden">
+<div class="panel custom-panel" id="online-panel"><button class="back" data-home>‹ Garage</button><h2>Play a friend online</h2>
+<div id="online-start"><p id="online-note" role="status"></p><button id="online-create" class="primary">Create an invite link</button><form id="join-form"><label for="join-code">Or enter a room code</label><div class="pair"><input id="join-code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button id="online-join" class="secondary">Join</button></div></form></div>
+<div id="online-lobby" class="hidden"><div class="room-code"><span>Room</span><b id="room-code"></b><button id="copy-link" class="secondary">Copy link</button><button id="share-link" class="secondary">Share</button></div>
+<div class="seats"><p class="here"><b>You</b><span id="seat-you"></span></p><p><b>Friend</b><span id="seat-them"></span></p></div>
+<div class="field"><span>Your tank</span><div class="segment" role="group"><button data-online-tank="0">Scout</button><button data-online-tank="1">Bruiser</button><button data-online-tank="2">Speedster</button></div></div><div class="field"><span>Arena</span><div class="segment" role="group"><button data-room-area="-1">Any</button><button data-room-area="0">Sand</button><button data-room-area="1">Toys</button><button data-room-area="2">Moon</button><button data-room-area="3">Bath</button></div></div><div class="field"><span>Rules</span><div class="segment" role="group"><button data-room-rules="relaxed">Relaxed</button><button data-room-rules="tactical">Tactical</button><button data-room-rules="expert">Expert</button></div></div>
+<p id="lobby-note" role="status"></p><div class="pair"><button id="online-leave" class="secondary">Leave</button><button id="online-ready" class="primary"></button></div></div></div>
+</section>
+
 <section id="battle" class="screen hidden">
 <div class="scoreboard" id="scoreboard"><div class="player-score" id="score0"><div><b id="name0"></b><span id="hp0"></span></div><div class="health-track"><i class="lag" id="lag0"></i><i id="bar0"></i></div><small id="tag0"></small></div>
 <div class="conditions"><span id="turn-count"></span><span class="wind" id="wind"><i></i><b id="wind-value"></b></span><span id="extra-value"></span></div>
 <div class="player-score right" id="score1"><div><b id="name1"></b><span id="hp1"></span></div><div class="health-track"><i class="lag" id="lag1"></i><i id="bar1"></i></div><small id="tag1"></small></div></div>
-<div class="side-buttons"><button id="camera" class="icon-button" aria-label="Change camera"></button><button id="pause" class="icon-button" aria-label="Pause">❚❚</button></div>
+<div class="side-buttons"><button id="emote" class="icon-button online-only" aria-label="Send a reaction">☺</button><button id="camera" class="icon-button" aria-label="Change camera"></button><button id="pause" class="icon-button" aria-label="Pause">❚❚</button></div>
+<div id="emotes" class="hidden" role="group" aria-label="Reactions"></div><div id="line-note" role="status"></div>
 <canvas id="minimap" width="720" height="110" aria-hidden="true"></canvas>
 <div id="hazard-status" aria-live="polite"></div>
 <div id="shot-banner" aria-live="polite"><b id="shot-name"></b><span id="shot-description"></span></div>

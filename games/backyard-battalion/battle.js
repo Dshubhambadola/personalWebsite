@@ -1,3 +1,4 @@
+import {exp,hypot} from './exact.js';
 import {TANKS} from './roster.js';
 import {Terrain,WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,stepProjectile,windForRound,consumeAmmo,blastDamage} from './physics.js';
 export const HITBOX={halfWidth:1.08,bottom:.1,top:1.65};
@@ -10,7 +11,7 @@ export function collision(p,players,terrain,barriers=[]){
 export function bounceProjectile(p,hit,terrain){
  const kind=WEAPONS[p.weapon].kind;
  if(hit.kind!=='ground'||!['bounce','duck','disc'].includes(kind))return false;
- if(kind==='disc'){if(p.bounces>=3||Math.hypot(p.vx,p.vy)<3)return false;const slope=clamp((terrain.height(p.x+.2)-terrain.height(p.x-.2))/.4,-2,2),length=Math.hypot(slope,1),nx=-slope/length,ny=1/length,dot=p.vx*nx+p.vy*ny;p.vx=(p.vx-2*dot*nx)*.86;p.vy=Math.max(3,(p.vy-2*dot*ny)*.86);p.bounces++;return true;}
+ if(kind==='disc'){if(p.bounces>=3||hypot(p.vx,p.vy)<3)return false;const slope=clamp((terrain.height(p.x+.2)-terrain.height(p.x-.2))/.4,-2,2),length=hypot(slope,1),nx=-slope/length,ny=1/length,dot=p.vx*nx+p.vy*ny;p.vx=(p.vx-2*dot*nx)*.86;p.vy=Math.max(3,(p.vy-2*dot*ny)*.86);p.bounces++;return true;}
  const limit=kind==='duck'?1:2;if(p.bounces>=limit||Math.abs(p.vx)<1.2)return false;
  p.bounces++;p.vy=Math.max(kind==='duck'?9:3,Math.abs(p.vy)*(kind==='duck'?1.05:.62));p.vx*=kind==='duck'?.88:.82;return true;
 }
@@ -37,14 +38,14 @@ export class Battle{
  displace(index,delta){if(this.players[index].guard)return;const p=this.players[index],other=this.players[1-index],start=p.x;let next=clamp(start+delta,...this.bounds);if(Math.abs(next-other.x)<2.7)next=other.x+(start<other.x?-2.7:2.7);p.x=clamp(next,...this.bounds);p.y=this.terrain.height(p.x);this.emit('displace',{player:index,from:start,to:p.x});this.collect(index);}
  spawn(weapon,x,y,vx,vy,owner,extra={}){const b={id:++this.serial,weapon,x,y,z:0,vx,vy,age:0,bounces:0,owner,...extra};this.bodies.push(b);this.emit('projectile',{body:b});return b;}
  fire(angle,power,weapon){if(this.phase!=='aim'||!WEAPONS[weapon]||!Number.isFinite(angle)||!Number.isFinite(power)||!consumeAmmo(this.players[this.active].ammo,weapon))return false;const p=this.players[this.active],b=launch(p.x,p.y,clamp(angle,10,85),clamp(power,15,100),p.direction,weapon);this.phase='flight';this.actionDone=false;this.spawn(weapon,b.x,b.y,b.vx,b.vy,this.active);this.stats[this.active].shots++;this.power=this.boost;this.boost=1;if(this.encoreReady){this.encoreReady=false;this.encore={delay:.55,shot:{...launch(p.x,p.y,clamp(angle,10,85),clamp(power,15,100),p.direction,0)}};}this.emit('fire',{weapon,owner:this.active});return true;}
- hitDamage(x,y,z,config,{ground=false}={}){let total=0;for(let i=0;i<2;i++){const p=this.players[i],distance=ground?Math.abs(p.x-x):Math.hypot(p.x-x,p.y+.65-y,z);total+=this.hurt(i,Math.round(blastDamage(distance,config)*this.power),this.source);}return total;}
+ hitDamage(x,y,z,config,{ground=false}={}){let total=0;for(let i=0;i<2;i++){const p=this.players[i],distance=ground?Math.abs(p.x-x):hypot(p.x-x,p.y+.65-y,z);total+=this.hurt(i,Math.round(blastDamage(distance,config)*this.power),this.source);}return total;}
  settlePlayers(){for(const p of this.players)p.y=this.terrain.height(p.x);}
  // Losing the ground beneath you hurts once the drop is big enough.
  fall(i,from){const p=this.players[i],drop=from-p.y;if(drop<=FALL_SAFE)return;this.emit('fall',{player:i,drop,x:p.x,y:p.y});this.hurt(i,Math.min(16,Math.round((drop-FALL_SAFE)*9)),this.source);}
  dropPlayers(){this.players.forEach((p,i)=>{const from=p.y;p.y=this.terrain.height(p.x);this.fall(i,from);});}
  explode(x,y,w,config=WEAPONS[w]){this.terrain.deform(x,0,config.radius);const damage=this.hitDamage(x,y,0,config);this.dropPlayers();for(const c of [...this.crates])if(Math.abs(c.x-x)<config.radius)this.openCrate(c,this.source??this.active);for(const h of this.hazards)if(['plant','fortress'].includes(h.kind)&&h.hp>0){h.hp-=blastDamage(Math.abs(h.x-x),config);if(h.hp<=0)this.emit(h.kind==='fortress'?'fortress-break':'plant-break',{x:h.x,y:this.terrain.height(h.x),weapon:h.kind==='fortress'?18:11});}
  this.emit('blast',{x,y,weapon:w,radius:config.radius,damage});this.emit('terrain');
- for(const barrel of this.barrels)if(!barrel.dead&&Math.hypot(barrel.x-x,barrel.z)<config.radius+.6){barrel.dead=true;this.emit('barrel',{x:barrel.x,z:barrel.z});this.explode(barrel.x,this.terrain.height(barrel.x),0,{radius:2.6,damage:20});}
+ for(const barrel of this.barrels)if(!barrel.dead&&hypot(barrel.x-x,barrel.z)<config.radius+.6){barrel.dead=true;this.emit('barrel',{x:barrel.x,z:barrel.z});this.explode(barrel.x,this.terrain.height(barrel.x),0,{radius:2.6,damage:20});}
  }
  effectAt(x,y,w,owner){const def=WEAPONS[w],kind=def.kind;x=clamp(x,WORLD.minX+.2,WORLD.maxX-.2);const dir=this.players[owner].direction;
  if(kind==='foam'){this.terrain.deform(x,0,def.radius,true);this.settlePlayers();this.emit('terrain');this.emit('foam',{x,y:this.terrain.height(x),weapon:w});}
@@ -54,7 +55,7 @@ export class Battle{
  else if(kind==='firefly'){const h={id:++this.serial,kind:'firefly-fuse',x,y,age:0,delay:.2+this.serial%5*.16,weapon:w};this.hazards.push(h);this.emit('firefly-armed',{...h,weapon:w});}
  else if(kind==='gravity'){this.hazards.push({id:++this.serial,kind:'gravity',x,owner,age:0,weapon:w});this.emit('gravity',{x,y,weapon:w,radius:def.radius});}
  else if(kind==='fortress'){let center=x;for(const p of this.players)if(Math.abs(center-p.x)<3)center=p.x+dir*4;center=clamp(center,this.bounds[0]+2,this.bounds[1]-2);for(let i=-1;i<=1;i++){const px=center+i*1.35;if(this.players.some(p=>Math.abs(px-p.x)<1.8))continue;this.hazards.push({id:++this.serial,kind:'fortress',x:px,owner,hp:28,height:i===0?3.8:2.9,width:.72,expires:this.turn+3});}this.emit('fortress',{x:center,y:this.terrain.height(center),weapon:w});}
- else if(kind==='thunder'){const targets=this.players.map((p,i)=>({p,i,d:Math.hypot(p.x-x,p.y+.7-y)})).sort((a,b)=>a.d-b.d);const arcs=[];const first=targets[0];if(first.d<def.radius+1){this.hurt(first.i,Math.round(blastDamage(first.d,def)*this.power));arcs.push({x:first.p.x,y:first.p.y+1});const second=targets[1];if(Math.hypot(first.p.x-second.p.x,first.p.y-second.p.y)<=7){this.hurt(second.i,12);arcs.push({x:second.p.x,y:second.p.y+1});}}for(const h of this.hazards)if(['plant','fortress'].includes(h.kind)&&Math.abs(h.x-x)<3.5)h.hp=Math.max(0,h.hp-25);this.emit('thunder',{x,y,weapon:w,arcs});}
+ else if(kind==='thunder'){const targets=this.players.map((p,i)=>({p,i,d:hypot(p.x-x,p.y+.7-y)})).sort((a,b)=>a.d-b.d);const arcs=[];const first=targets[0];if(first.d<def.radius+1){this.hurt(first.i,Math.round(blastDamage(first.d,def)*this.power));arcs.push({x:first.p.x,y:first.p.y+1});const second=targets[1];if(hypot(first.p.x-second.p.x,first.p.y-second.p.y)<=7){this.hurt(second.i,12);arcs.push({x:second.p.x,y:second.p.y+1});}}for(const h of this.hazards)if(['plant','fortress'].includes(h.kind)&&Math.abs(h.x-x)<3.5)h.hp=Math.max(0,h.hp-25);this.emit('thunder',{x,y,weapon:w,arcs});}
  else if(kind==='sticky'){const h={id:++this.serial,kind:'sticky',x,owner,due:this.turn+1};this.hazards.push(h);this.emit('sticky',{...h,y:this.terrain.height(x)});}
  else if(kind==='marbles'){for(let i=0;i<5;i++)this.spawn(w,clamp(x+(i-2)*.25,...this.bounds),this.terrain.height(x)+.25,dir*(2+i*.8)+(i-2)*1.1,1.4,owner,{rolling:true});this.emit('marble-scatter',{x,y,weapon:w});}
  else if(kind==='punch'){const damage=this.hitDamage(x,y,0,def);for(let i=0;i<2;i++){const d=this.players[i].x-x;if(Math.abs(d)<def.radius+1){const from=this.players[i].y;this.displace(i,(Math.sign(d)||dir)*3.8*(1-Math.abs(d)/(def.radius+1)));this.fall(i,from);}}this.emit('punch',{x,y,weapon:w,direction:dir,damage});}
@@ -70,7 +71,7 @@ export class Battle{
   if(this.encore&&(this.encore.delay-=dt)<=0){const {shot}=this.encore;this.encore=null;this.spawn(0,shot.x,shot.y,shot.vx,shot.vy,this.active,{weak:.6});this.emit('encore',{owner:this.active});}
   const strength=this.power;
   for(const b of [...this.bodies]){this.power=strength*(b.weak??1);
-   const def=WEAPONS[b.weapon];if(b.rolling){b.age+=dt;const slope=(this.terrain.height(b.x+.25)-this.terrain.height(b.x-.25))/.5;b.vx=clamp((b.vx-slope*this.gravity*dt)*Math.exp(-dt*.32),-9,9);b.x+=b.vx*dt;b.y=this.terrain.height(b.x)+.23;const tankHit=this.players.some((p,i)=>(i!==b.owner||b.age>.4)&&Math.abs(p.x-b.x)<1.15);const barrierHit=this.hazards.some(h=>['plant','fortress'].includes(h.kind)&&h.hp>0&&Math.abs(h.x-b.x)<.75);if(tankHit||barrierHit||b.age>3.3||Math.abs(b.x)>26.5){this.explode(b.x,b.y,b.weapon);this.removeBody(b);}continue;}
+   const def=WEAPONS[b.weapon];if(b.rolling){b.age+=dt;const slope=(this.terrain.height(b.x+.25)-this.terrain.height(b.x-.25))/.5;b.vx=clamp((b.vx-slope*this.gravity*dt)*exp(-dt*.32),-9,9);b.x+=b.vx*dt;b.y=this.terrain.height(b.x)+.23;const tankHit=this.players.some((p,i)=>(i!==b.owner||b.age>.4)&&Math.abs(p.x-b.x)<1.15);const barrierHit=this.hazards.some(h=>['plant','fortress'].includes(h.kind)&&h.hp>0&&Math.abs(h.x-b.x)<.75);if(tankHit||barrierHit||b.age>3.3||Math.abs(b.x)>26.5){this.explode(b.x,b.y,b.weapon);this.removeBody(b);}continue;}
    stepProjectile(b,dt,this.wind,this.gravity*(def.kind==='rocket'?.62:1));
    if(['cluster','firefly'].includes(def.kind)&&!b.child&&b.vy<=0){for(let i=0;i<5;i++)this.spawn(b.weapon,b.x,b.y,b.vx+(i-2)*(def.kind==='firefly'?3.1:2.2),-1-Math.abs(i-2)*.3,b.owner,{child:true});this.emit('split',{x:b.x,y:b.y,weapon:b.weapon});this.removeBody(b);continue;}
    if(Math.abs(b.x)>WORLD.maxX+1||b.y<-.6||b.age>14){this.emit('miss',{weapon:b.weapon});this.removeBody(b);continue;}
