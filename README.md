@@ -30,10 +30,12 @@ Please report security issues privately through GitHub's Security tab rather tha
 
 The game is served at [/games/backyard-battalion/](https://shubhambadola.com/games/backyard-battalion/). Its static code, original procedural models, animations and locally bundled Three.js dependency live in `games/backyard-battalion/`. Three.js's MIT license is included at `vendor/THREE-LICENSE.txt`.
 
-- Three tanks with their own health, fuel and once-per-battle ability; a ten-rival campaign with stars and unlockable paint; quick battles, custom matches and local two-player play.
-- 20 weapons, four arenas with three selectable multi-peak layouts each, falls, supply crates, and a sprinkler finale from turn 21.
+- Three tanks with their own health, fuel and once-per-battle ability; a ten-rival campaign with stars and unlockable paint; quick battles, custom matches, target practice, and local or online two-player play.
+- **Classic:** both sides draft ten weapons from a pool of twenty, fire each once, and the highest score wins. Damage to yourself scores for your rival.
+- **Daily challenge:** one three-shot puzzle, the same for everyone, changing at midnight UTC, with a shareable result. Achievements unlock hats, flags and shot trails.
+- 29 weapons, five arenas with three selectable multi-peak layouts each, arena features (bouncy mushrooms, bubbles, a jack-in-the-box, snowmen), falls, supply crates, and a sprinkler finale from turn 21.
 - Slingshot aiming with sliders and keys for fine-tuning, a trace of your last shot, and tips during the first battle.
-- Rules are separate from the page: `battle.js`, `physics.js`, `ai.js`, `roster.js` (tanks, rivals, paint) and `progress.js` (saves) have no DOM or Three.js. `stage.js`, `tank-models.js`, `areas.js`, `weapon-fx.js` and `smoke.js` draw, using the finishes in `surfaces.js` and the lens effects in `post.js`; `audio.js` synthesises every sound and the music; `game.js` ties them together.
+- Rules are separate from the page: `battle.js`, `physics.js`, `ai.js`, `roster.js` (tanks, rivals, paint), `modes.js` (drafts, daily challenge, achievements) and `progress.js` (saves) have no DOM or Three.js. `stage.js`, `tank-models.js`, `areas.js`, `weapon-fx.js` and `smoke.js` draw, using the finishes in `surfaces.js` and the lens effects in `post.js`; `audio.js` synthesises every sound and the music; `game.js` ties them together.
 - Graphics settings: High adds contact shadows and background blur, Medium keeps glow and colour grading, Low draws directly. Auto starts High on computers and Medium on touch devices, then steps down when frames are slow. Scenery is merged at load; mark anything that moves with `userData.live`.
 - Progress and settings stay in the browser's local storage. Fredoka and Nunito are bundled under the SIL Open Font License in `fonts/`.
 - Solo and same-device play run entirely in the visitor's browser. No account, analytics or external CDN is used. Only **Play a friend online** contacts a server: the small room server in `server/battalion-rooms/`.
@@ -42,9 +44,11 @@ The game is served at [/games/backyard-battalion/](https://shubhambadola.com/gam
 - The portfolio's original security policy continues to apply outside the game. No inline scripts, inline style attributes or `unsafe-eval` are needed.
 - Every script and stylesheet link carries a version taken from the code, because browsers and Cloudflare can keep old copies for hours. **After changing any Backyard Battalion file, run `node scripts/stamp-game.mjs`**; `check-game.mjs` fails if you forget.
 
+Tank and weapon numbers were set from computer-vs-computer matches; every tank pairing finished within 41–59%. `WORTH` in `modes.js` holds each weapon's average score and guides the computer's draft, so update it if weapon damage changes.
+
 ### Online rooms
 
-Two browsers run the same match. The server (`server/battalion-rooms/`, a Cloudflare Worker with one SQLite-backed Durable Object per room) only decides who sits where and the order of moves. Because both sides must reach the same result, `battle.js` and `physics.js` may only use basic arithmetic, `Math.sqrt` and the functions in `exact.js`; a test enforces this. Refreshing replays the match from its move list. Rooms hold tank choices and moves, no personal details, and are cleared about an hour after the last activity.
+Two browsers run the same match. The server (`server/battalion-rooms/`, a Cloudflare Worker with one SQLite-backed Durable Object per room) only decides who sits where and the order of moves. Because both sides must reach the same result, `battle.js` and `physics.js` may only use basic arithmetic, `Math.sqrt` and the functions in `exact.js`; a test enforces this. Refreshing replays the match from its move list. If a change alters the rules or messages, raise `PROTOCOL` in `room.js` and the matching `v` in `game.js`, so mismatched copies are asked to refresh instead of drifting apart. Rooms hold tank choices and moves, no personal details, and are cleared about an hour after the last activity.
 
 Deploy once, and again whenever that folder changes. `shubhambadola.com` must be a zone in the same Cloudflare account:
 

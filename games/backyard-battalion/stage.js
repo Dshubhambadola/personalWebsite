@@ -1,23 +1,23 @@
 // The battlefield you can see: light, sand, sky, scenery and the small lives around it.
 import * as THREE from './vendor/three.module.min.js';
-import {Terrain,WORLD,AREAS,baseHeight} from './physics.js';
-import {createAreas,toyBlock,wind} from './areas.js';
-import {finish,lathe,mesh,node,sphere,decal,merge,NOISE} from './surfaces.js';
-import {createLens,createReflections} from './post.js';
-const SKY=[['#5fa8cf','#bfe0df','#f6e7c1'],['#b9a08c','#e6cdb0','#f6e6cc'],['#0a1230','#1c2f5c','#46629a'],['#a9d5da','#cfeae8','#e9f6f1']];
-const MOOD=[{sun:3.5,env:.62,hemi:.35},{sun:3.3,env:.6,hemi:.35},{sun:1.9,env:.95,hemi:.5},{sun:2.7,env:.72,hemi:.4}];
-const SAND=[0xd3ad78,0xc69a72,0x96a0b8,0xf0b9ca],DEEP=[0x6a4a2e,0x5c3a26,0x2c3450,0xb06f86];
+import {Terrain,WORLD,AREAS,baseHeight} from './physics.js?v=5a7e5bf1';
+import {areaScenery,toyBlock,wind} from './areas.js?v=5a7e5bf1';
+import {finish,lathe,mesh,node,sphere,decal,merge,NOISE} from './surfaces.js?v=5a7e5bf1';
+import {createLens,createReflections} from './post.js?v=5a7e5bf1';
+const SKY=[['#5fa8cf','#bfe0df','#f6e7c1'],['#b9a08c','#e6cdb0','#f6e6cc'],['#0a1230','#1c2f5c','#46629a'],['#a9d5da','#cfeae8','#e9f6f1'],['#7fa9cf','#c3d9ea','#f4e6dc']];
+const MOOD=[{sun:3.5,env:.62,hemi:.35},{sun:3.3,env:.6,hemi:.35},{sun:1.9,env:.95,hemi:.5},{sun:2.7,env:.72,hemi:.4},{sun:2.5,env:.62,hemi:.45}];
+const SAND=[0xd3ad78,0xc69a72,0x96a0b8,0xf0b9ca,0xe3ecf5],DEEP=[0x6a4a2e,0x5c3a26,0x2c3450,0xb06f86,0x7b8ca6];
 export function createStage(canvas){
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;
 // Aiming marks and damage numbers are drawn after the lens, so they are never blurred.
 const overlay=new THREE.Scene(),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(41,1,.5,220);scene.fog=new THREE.Fog(0xbdd4c4,60,150);
-const reflections=createReflections(renderer),lens=createLens(renderer);
+const reflect=createReflections(renderer),lens=createLens(renderer);
 const skies=SKY.map(([top,mid,low])=>{const c=document.createElement('canvas');c.width=4;c.height=512;const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,512);g.addColorStop(0,top);g.addColorStop(.34,mid);g.addColorStop(.6,low);g.addColorStop(1,low);ctx.fillStyle=g;ctx.fillRect(0,0,4,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;});
 const hemi=new THREE.HemisphereLight(0xe5f5ee,0x8b754c,.4),sun=new THREE.DirectionalLight(0xffe7bb,3.4);sun.position.set(-19,23,15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-34,right:34,top:20,bottom:-20,near:.5,far:85});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=2.5;scene.add(hemi,sun,sun.target);
 let seed=7823;function rng(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 let currentArea=0;const terrain=new Terrain(),arena=new THREE.Group();scene.add(arena);
-const areas=createAreas();areas.forEach((a,i)=>{a.g.visible=!i;scene.add(a.g);});
+const areas=[];
 
 // ---- Sand. Collisions use the height field; everything else here is for the eye ----
 const marks=document.createElement('canvas');marks.width=1080;marks.height=280;const pen=marks.getContext('2d'),marksMap=new THREE.CanvasTexture(marks);marksMap.flipY=false;marksMap.anisotropy=4;
@@ -57,22 +57,26 @@ function track(x0,x1){pen.globalCompositeOperation='lighter';pen.fillStyle='rgba
 const rockGeo=[0,1,2].map(k=>{const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const r=.82+.2*Math.sin(v.x*3.1+k*2)*Math.cos(v.y*2.7+k)+.1*Math.sin(v.z*6+k);p.setXYZ(i,v.x*r,v.y*r*.72,v.z*r);}g.computeVertexNormals();return g;});
 const star=decal((x,w,h)=>{x.fillStyle='#f6e3b0';x.beginPath();x.arc(w/2,h/2,w*.44,0,7);x.fill();x.strokeStyle='#4b3524';x.lineWidth=9;x.stroke();x.fillStyle='#d2482f';x.font='700 170px Fredoka, Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('!',w/2,h/2+10);});
 function makeProps(){for(const p of props){arena.remove(p.g);p.g.traverse(o=>{if(o.geometry&&!rockGeo.includes(o.geometry))o.geometry.dispose();if(o.material?.map&&o.material!==star){o.material.map.dispose();o.material.dispose();}});}props.length=0;seed=772+currentArea*312;
- for(let i=0;i<46;i++){const x=(rng()-.5)*51,z=(rng()-.5)*12.6,s=.1+rng()**2*.42;if(Math.abs(z)<1.5)continue;const g=node(arena,x,terrain.height(x,z)+s*.3,z),r=mesh(rockGeo[i%3],finish(currentArea===2?[0x6e7c9c,0x8793b2][i%2]:currentArea===3?[0xf6e6ea,0xd7b7c3][i%2]:[0xa39a88,0xc2a37d,0x8a8b84][i%3],currentArea===3?'plastic':'stone'),g);r.scale.setScalar(s);r.rotation.set(rng()*3,rng()*6,rng());props.push({g,x,z,fall:0,rest:s*.3});}
+ for(let i=0;i<46;i++){const x=(rng()-.5)*51,z=(rng()-.5)*12.6,s=.1+rng()**2*.42;if(Math.abs(z)<1.5)continue;const g=node(arena,x,terrain.height(x,z)+s*.3,z),r=mesh(rockGeo[i%3],finish(currentArea===2?[0x6e7c9c,0x8793b2][i%2]:currentArea===3?[0xf6e6ea,0xd7b7c3][i%2]:currentArea===4?[0x9fb0c2,0xf4f8fc][i%2]:[0xa39a88,0xc2a37d,0x8a8b84][i%3],currentArea===3?'plastic':'stone'),g);r.scale.setScalar(s);r.rotation.set(rng()*3,rng()*6,rng());props.push({g,x,z,fall:0,rest:s*.3});}
  for(let i=0;i<5;i++){const x=4+(i%2)*.4,z=-2.8,g=node(arena,x,terrain.height(x,z)+.5+i*.95,z);toyBlock(g,0,0,0,.94,[0xd1553f,0x2f8c88,0xe0a12c,0x5b7fb5,0x7a9c46][i],'BOOM!'[i],(i*1.7)%1-.4);merge(g);props.push({g,x,z,fall:0,tower:true,base:i*.95});}
  for(const [x,z] of [[-5,-3],[8,3]]){const g=node(arena,x,terrain.height(x,z),z);mesh(lathe([[0,0],[.5,0],[.5,0],[.55,.04],[.52,.1],[.52,.42],[.56,.46],[.52,.5],[.52,.86],[.56,.9],[.52,.94],[.52,1.26],[.55,1.32],[.5,1.36],[.5,1.36],[.46,1.31],[0,1.31]],36),finish(0xd9532f,'dusty'),g);const cap=mesh(lathe([[.1,0],[.1,.06],[0,.07]],14),finish(0xb9beb8,'metal'),g,.22,1.31,.1);const b=mesh(new THREE.PlaneGeometry(.62,.62),star,g,0,.68,.555);b.castShadow=false;props.push({g,x,z,barrel:true,fall:0,dead:false,rest:0});}}
 
 // ---- Small moving things, one set per arena ----
-const ambient=[[],[],[],[]],add=(i,o)=>{o.userData.live=true;areas[i].g.add(o);ambient[i].push(o);return o;};
+const ambient=[[],[],[],[],[]],add=(i,o)=>{o.userData.live=true;areas[i].g.add(o);ambient[i].push(o);return o;};
+function motes(area,n,color,size,opacity){const p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([(rng()-.5)*56,rng()*12,(rng()-.5)*20],i*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));add(area,new THREE.Points(g,new THREE.PointsMaterial({color,size,transparent:true,opacity,depthWrite:false}))).userData.motes=true;}
+const DRESS=[()=>{motes(0,70,0xfff3cc,.075,.75);
 for(let i=0;i<5;i++){const g=new THREE.Group(),m=finish([0xf6b93c,0xfbf3e2,0xf07f5f,0x7fb2de,0xf6b93c][i],'cloth',{side:THREE.DoubleSide});g.userData.wings=[-1,1].map(s=>{const p=node(g),shape=new THREE.Shape();shape.moveTo(-.14,0);shape.bezierCurveTo(.1,.05,.42,.2,.3,.46);shape.bezierCurveTo(.12,.55,0,.32,-.02,.26);shape.bezierCurveTo(-.2,.46,-.38,.3,-.3,.16);shape.bezierCurveTo(-.26,.05,-.2,0,-.14,0);const w=mesh(new THREE.ShapeGeometry(shape,8),m,p);w.rotation.x=s*Math.PI/2;w.castShadow=false;p.userData.s=s;return p;});sphere(g,0,0,0,.045,0x2f2a26,8).scale.x=4;add(0,g);}
 const cloud=decal((x,w,h)=>{for(let i=0;i<60;i++){const a=rng()*6.28,d=rng()**.7,cx=w/2+Math.cos(a)*d*w*.33,cy=h*.58+Math.sin(a)*d*h*.2-(1-d)*h*.12,r=h*(.1+.17*(1-d)),g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'#fffdf455');g.addColorStop(1,'#fffdf400');x.fillStyle=g;x.fillRect(0,0,w,h);}},512,256);const cloudMat=new THREE.MeshBasicMaterial({map:cloud.map,transparent:true,depthWrite:false,fog:false});for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(26+i%3*8,12+i%3*3),cloudMat);m.position.set(-60+i*24,19+i%2*6,-70);add(0,m).userData.cloud=true;}
-function motes(area,n,color,size,opacity){const p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([(rng()-.5)*56,rng()*12,(rng()-.5)*20],i*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));add(area,new THREE.Points(g,new THREE.PointsMaterial({color,size,transparent:true,opacity,depthWrite:false}))).userData.motes=true;}
-motes(0,70,0xfff3cc,.075,.75);motes(1,90,0xffedc4,.07,.8);motes(2,150,0xd6e6ff,.1,.9);
+},()=>motes(1,90,0xffedc4,.07,.8),()=>motes(2,150,0xd6e6ff,.1,.9),()=>{
 const bubbleMat=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.02,metalness:0,transparent:true,opacity:.3,iridescence:1,iridescenceIOR:1.45,iridescenceThicknessRange:[180,620],clearcoat:1,envMapIntensity:2.2,depthWrite:false}),bubbleGeo=new THREE.SphereGeometry(1,28,18);for(let i=0;i<30;i++){const b=new THREE.Mesh(bubbleGeo,bubbleMat);Object.assign(b.userData,{bubble:true,x:(rng()-.5)*60,z:-9+rng()*17,speed:.4+rng()*.8,phase:rng()*20,size:.16+rng()**2*.7});add(3,b);}
+},()=>{motes(4,420,0xffffff,.15,.95);ambient[4][0].userData.snow=true;}];
+function visit(i){if(!areas[i]){areas[i]=areaScenery(i);scene.add(areas[i].g);DRESS[i]();}return areas[i];}
 const rainGeo=new THREE.BufferGeometry(),rainP=new Float32Array(420*6),drops=[...Array(420)].map(()=>[(rng()-.5)*56,rng()*20,(rng()-.5)*14]);rainGeo.setAttribute('position',new THREE.BufferAttribute(rainP,3));const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xe5f6ff,transparent:true,opacity:.5}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
 function update(t,dt){wind.value=t;areas[currentArea].update?.(t,dt);
  for(const [i,o] of ambient[currentArea].entries()){const u=o.userData;
   if(u.wings){const a=t*.32+i*1.7;o.position.set(Math.sin(a)*17+Math.sin(a*2.7)*4,3.4+Math.sin(t*1.3+i*2)*1.1,-8+Math.cos(a*1.3)*1.6);o.rotation.y=Math.atan2(-Math.sin(a*1.3),Math.cos(a));u.wings.forEach(w=>w.rotation.x=w.userData.s*(.25+Math.sin(t*14+i)*.85));}
   else if(u.cloud){o.position.x+=dt*.45;if(o.position.x>84)o.position.x=-84;}
+  else if(u.snow){const p=o.geometry.attributes.position;for(let k=0;k<p.count;k++){let y=p.getY(k)-dt*(1.1+k%5*.22);if(y<0)y+=13;p.setY(k,y);p.setX(k,p.getX(k)+Math.sin(t*.9+k)*dt*.35);}p.needsUpdate=true;}
   else if(u.motes){o.position.y=Math.sin(t*.25)*.7;o.position.x=Math.sin(t*.11)*1.6;}
   else if(u.bubble){const k=(t*u.speed+u.phase)%16;o.position.set(u.x+Math.sin(t+u.phase)*.6,.4+k,u.z);const s=u.size*(k>15.7?.01:Math.min(1,k)),w=Math.sin(t*5+u.phase)*.05;o.scale.set(s*(1+w),s*(1-w),s);}}
  if(rain.visible){drops.forEach((d,i)=>{d[1]-=dt*22;if(d[1]<0)d[1]+=20;rainP.set([d[0],d[1],d[2],d[0]+.06,d[1]+.7,d[2]],i*6);});rainGeo.attributes.position.needsUpdate=true;}
@@ -80,7 +84,7 @@ function update(t,dt){wind.value=t;areas[currentArea].update?.(t,dt);
 // Things left standing over a new crater drop into it.
 function settleProps(){for(const p of props)if(!p.fall&&p.g.visible){const floor=terrain.height(p.g.position.x,p.g.position.z);if(p.g.position.y>floor+(p.base??0)+1){p.fall=1;p.vx=0;p.vz=0;p.vy=0;}}}
 function toss(x,radius){for(const p of props)if(Math.hypot(p.g.position.x-x,p.g.position.z)<radius+1){p.fall=1;p.vx=(p.g.position.x-x)*1.2;p.vz=p.g.position.z*1.2;p.vy=3+Math.random()*3;}}
-function applyArea(index,layout=0,display=false){currentArea=index;areas.forEach((a,i)=>a.g.visible=i===index);terrain.reset(index,layout);if(display)terrain.heights.fill(.65);lift.fill(0);pen.globalCompositeOperation='source-over';pen.fillStyle='#000';pen.fillRect(0,0,1080,280);marksMap.needsUpdate=true;rain.visible=false;const a=AREAS[index],m=MOOD[index];scene.background=skies[index];scene.environment=reflections[index];scene.environmentIntensity=m.env;scene.fog.color.set(SKY[index][index===2?1:2]);sight.tanks=[];sun.color.setHex([0xffecc9,0xffe4c2,0xd3defa,0xfff4e4][index]);sun.intensity=m.sun;hemi.intensity=m.hemi;hemi.color.setHex(index===2?0x9db8ee:0xe5f5ee);hemi.groundColor.setHex([0x9c7a4a,0x8f5f3c,0x4b5a80,0xd6a5b3][index]);looks.uGrain.value=index===3?.45:1;looks.uSpark.value=index===3?.5:1;looks.uDeep.value.setHex(DEEP[index]);sideMat.color.setHex(SAND[index]);updateGround();makeProps();for(const p of props)p.g.visible=!display;}
+function applyArea(index,layout=0,display=false){currentArea=index;visit(index);areas.forEach((a,i)=>{if(a)a.g.visible=i===index;});terrain.reset(index,layout);if(display)terrain.heights.fill(.65);lift.fill(0);pen.globalCompositeOperation='source-over';pen.fillStyle='#000';pen.fillRect(0,0,1080,280);marksMap.needsUpdate=true;rain.visible=false;const a=AREAS[index],m=MOOD[index];scene.background=skies[index];scene.environment=reflect(index);scene.environmentIntensity=m.env;scene.fog.color.set(SKY[index][index===2?1:2]);sight.tanks=[];sun.color.setHex([0xffecc9,0xffe4c2,0xd3defa,0xfff4e4,0xffe9d2][index]);sun.intensity=m.sun;hemi.intensity=m.hemi;hemi.color.setHex(index===2?0x9db8ee:0xe5f5ee);hemi.groundColor.setHex([0x9c7a4a,0x8f5f3c,0x4b5a80,0xd6a5b3,0xb9cbe0][index]);looks.uGrain.value=index===3?.45:index===4?.4:1;looks.uSpark.value=[1,1,1,.5,1.5][index];looks.uDeep.value.setHex(DEEP[index]);sideMat.color.setHex(SAND[index]);updateGround();makeProps();for(const p of props)p.g.visible=!display;}
 function setQuality(level){lens.level=level;const size=level==='low'?1024:2048;if(sun.shadow.mapSize.x!==size){sun.shadow.mapSize.set(size,size);sun.shadow.map?.dispose();sun.shadow.map=null;}}
 return{THREE,sight,renderer,scene,camera,arena,terrain,props,rain,update,updateGround,burn,track,toss,settleProps,applyArea,setQuality,overlay,draw:o=>{lens.render(scene,camera,{area:currentArea,...o});const auto=renderer.autoClear;renderer.autoClear=false;renderer.render(overlay,camera);renderer.autoClear=auto;},kit:{node,mesh},sand:()=>SAND[currentArea],get area(){return currentArea}};
 }

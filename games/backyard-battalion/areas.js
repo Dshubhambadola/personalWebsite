@@ -1,6 +1,6 @@
 // Scenery around each battlefield, built once and merged. Things that move are returned as "lively".
 import * as THREE from './vendor/three.module.min.js';
-import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge,NOISE} from './surfaces.js';
+import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge,NOISE} from './surfaces.js?v=5a7e5bf1';
 let seed=90210;const rnd=(a=1,b=0)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return b+(a-b)*seed/4294967296;};
 const live=o=>(o.userData.live=true,o),shift=(c,h=0,s=0,l=0)=>new THREE.Color(c).offsetHSL(h,s,l).getHex(),dummy=new THREE.Object3D(),tint=new THREE.Color();
 export const wind={value:0};
@@ -64,4 +64,17 @@ function bath(){
  const boat=live(node(g,-29.5,.5,-8.6));boat.rotation.y=.25;const hull=mesh(cut([[-2.1,.75],[2.5,.75],[1.7,-.25],[-1.75,-.25]],1.35,.12),finish(0xd9563f,'enamel'),boat);box(boat,.1,.86,0,4.1,.1,1.5,0xf4e4c0,'wood',.04);cyl(boat,.1,3,0,.07,.09,4.4,0xc49a62,16,'woody');for(const [d,pts,c] of [[.03,[[.25,1.4],[2.2,1.4],[.25,4.9]],0xfaf4e4],[-.03,[[-.1,1.5],[-1.7,1.5],[-.1,4.3]],0xf3c45a]])mesh(cut(pts,.04,.02),finish(c,'cloth'),boat,0,0,d);
  merge(g);return{g,update(t){time.value=t;duck.position.y=.5+Math.sin(t*1.2)*.13;duck.rotation.z=Math.sin(t*.9)*.05;boat.position.y=.5+Math.sin(t*1.1+2)*.12;boat.rotation.z=Math.sin(t*.8)*.06;}};
 }
-export const createAreas=()=>[garden(),toybox(),moon(),bath()];
+function snowy(){
+ const g=new THREE.Group(),snow=0xf3f7fb;const lawn=mesh(new THREE.PlaneGeometry(220,150),finish(0xe9f0f7,'stone'),g,0,-.09,-20);lawn.geometry.rotateX(-Math.PI/2);lawn.castShadow=false;frame(g,0x8a5a3a);for(const z of [-7.7,7.7])box(g,0,.95,z,57,.2,.82,snow,'cloth',.09);
+ fence(g,-14.2,0x7c94a6,4.9);for(let x=-46;x<=46;x+=1.12){const c=sphere(g,x,4.78,-14.2,.42,snow,12,'cloth');c.scale.set(1,.42,.5);}
+ foliage(g,[...Array(15)].map((_,i)=>[-48+i*7,2.2+rnd(1.5),-20-rnd(2),3+rnd(1)]),0xdfe9f2,.8,15);
+ for(const [x,z,s] of [[-32,-24,1.25],[-19,-23,.95],[17,-24,1.15],[29,-23,1.35],[38,-26,1]]){cyl(g,x,1.2*s,z,.4*s,.55*s,2.6*s,0x6d4b33,14,'woody');for(let k=0;k<4;k++){const y=(3+k*2.1)*s,q=(3.6-k*.75)*s;const cone=mesh(new THREE.ConeGeometry(q,3*s,18),finish(shift(0x3f6b52,0,0,k*.02),'leaf'),g,x,y,z);cone.rotation.y=k;const top=mesh(new THREE.ConeGeometry(q*.84,1.9*s,18),finish(snow,'cloth'),g,x,y+.72*s,z);top.rotation.y=k*2;}}
+ const house=node(g,-6,0,-46);box(house,0,6,0,22,12,8,0xc97f63,'clay',.1);const roof=mesh(cut([[-12.4,0],[12.4,0],[7.5,6],[-7.5,6]],9.6,.1),finish(snow,'cloth'),house,0,12,0);roof.castShadow=false;box(house,6,18,0,1.8,4,1.8,0x9b5a47,'clay');box(house,6,20.1,0,2.1,.5,2.1,snow,'cloth');for(const x of [-7,0,7]){box(house,x,8.2,4.1,3.1,3.5,.2,0xfffaf0,'enamel');const w=mesh(new THREE.PlaneGeometry(2.6,3),shine(0xffc870,1.5),house,x,8.2,4.3);w.castShadow=false;}
+ const bulbs=[],tones=[0xff6a5a,0xffd25e,0x6fd0ff,0x8be28a];for(let i=0;i<41;i++){const x=-28+i*1.4,y=5.55-Math.abs(Math.sin(i*Math.PI/8))*.6,m=new THREE.MeshStandardMaterial({color:tones[i%4],emissive:tones[i%4],emissiveIntensity:2}),b=live(sphere(g,x,y,-13.85,.13,m,12));b.castShadow=false;bulbs.push(m);}
+ const sled=node(g,22,.1,-10.3);sled.rotation.y=.4;for(const z of [-.7,.7]){const run=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-2,.12,z],[1.6,.1,z],[2.4,.5,z],[2.3,1,z]].map(v=>new THREE.Vector3(...v))),24,.07,8),finish(0xb5bcc0,'metal'),sled);run.castShadow=true;}for(let i=0;i<4;i++)box(sled,-.1,.62,-.54+i*.36,3.7,.1,.3,0xc4553f,'wood',.03);
+ const heap=(x,z,q)=>{const m=sphere(g,x,-.3*q,z,q,snow,20,'cloth');m.scale.set(1.7,.5,1);};for(let i=0;i<26;i++)heap(rnd(42,-42),i%2?rnd(20,9.5):rnd(-9.6,-13),rnd(1.7,.6));merge(g);
+ return{g,update(t){bulbs.forEach((b,i)=>b.emissiveIntensity=(Math.floor(t*1.6)+i)%4?1.1:3.4);}};
+}
+// Arenas are built the first time somebody visits them, which keeps loading short.
+const BUILDERS=[garden,toybox,moon,bath,snowy],built=[];
+export function areaScenery(i){if(!built[i]){seed=90210+i*7919;built[i]=BUILDERS[i]();}return built[i];}

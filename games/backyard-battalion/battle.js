@@ -1,6 +1,6 @@
-import {sin,exp,hypot} from './exact.js';
-import {TANKS} from './roster.js';
-import {Terrain,WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,fly,windForRound,consumeAmmo,blastDamage} from './physics.js';
+import {sin,exp,hypot} from './exact.js?v=5a7e5bf1';
+import {TANKS} from './roster.js?v=5a7e5bf1';
+import {Terrain,WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,fly,windForRound,consumeAmmo,blastDamage} from './physics.js?v=5a7e5bf1';
 export const HITBOX={halfWidth:1.08,bottom:.1,top:1.65};
 export function collision(p,players,terrain,barriers=[],features=[]){
  for(const f of features){if(f.rest>0||f.id===p.last)continue;if(f.kind==='bubble'&&hypot(p.x-f.x,p.y-f.y)<f.r)return{kind:'bubble',feature:f};if(f.kind==='mushroom'){const top=terrain.height(f.x)+2.3;if(Math.abs(p.x-f.x)<1.5&&p.y>top-.9&&p.y<top+.5)return{kind:'mushroom',feature:f};}}

@@ -1,6 +1,6 @@
-import {TANKS,PAINTS,RIVALS} from './roster.js';
-import {WEAPONS} from './physics.js';
-import {ACHIEVEMENTS,HATS,FLAGS,TRAILS} from './modes.js';
+import {TANKS,PAINTS,RIVALS} from './roster.js?v=5a7e5bf1';
+import {WEAPONS} from './physics.js?v=5a7e5bf1';
+import {ACHIEVEMENTS,HATS,FLAGS,TRAILS} from './modes.js?v=5a7e5bf1';
 const ids=ACHIEVEMENTS.map(a=>a.id),list=(v,allowed)=>Array.isArray(v)?[...new Set(v.filter(x=>allowed.includes(x)))]:[];
 export const SAVE_KEY='backyard-battalion-v1';
 const whole=(v,min,max,fallback)=>Number.isInteger(v)&&v>=min&&v<=max?v:fallback;

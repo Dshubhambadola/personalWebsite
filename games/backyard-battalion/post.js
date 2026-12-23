@@ -2,7 +2,7 @@
 // Low skips all of this and draws straight to the screen.
 import * as THREE from './vendor/three.module.min.js';
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const LOOKS=[{warm:[1.02,1,.97],cool:[.95,1,1.07],sat:1.06,con:1.07,exp:1},{warm:[1.03,1,.95],cool:[.97,.98,1.06],sat:1.05,con:1.07,exp:.95},{warm:[1.02,1,1.02],cool:[.95,.99,1.07],sat:.82,con:1.06,exp:1.3},{warm:[1.02,1,.99],cool:[.94,1.01,1.05],sat:1.1,con:1.06,exp:.86}];
+const LOOKS=[{warm:[1.02,1,.97],cool:[.95,1,1.07],sat:1.06,con:1.07,exp:1},{warm:[1.03,1,.95],cool:[.97,.98,1.06],sat:1.05,con:1.07,exp:.95},{warm:[1.02,1,1.02],cool:[.95,.99,1.07],sat:.82,con:1.06,exp:1.3},{warm:[1.02,1,.99],cool:[.94,1.01,1.05],sat:1.1,con:1.06,exp:.86},{warm:[1.03,1,.97],cool:[.93,.99,1.09],sat:1.08,con:1.06,exp:.86}];
 export function createLens(renderer){
  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),flat=new THREE.Scene(),eye=new THREE.OrthographicCamera(-1,1,1,-1,0,1);flat.add(quad);quad.frustumCulled=false;
  const pass=(fragmentShader,uniforms)=>new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:'varying vec2 vUv;\n'+fragmentShader,uniforms:Object.fromEntries(Object.entries(uniforms).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false});
@@ -47,8 +47,8 @@ void main(){vec3 c=texture2D(tMap,vUv).rgb;if(!(c.r+c.g+c.b<1e4))c=vec3(0);float
 }
 // Something for glossy things to reflect: a soft sky, a low sun and the ground.
 export function createReflections(renderer){
- const maker=new THREE.PMREMGenerator(renderer),looks=[{top:[.42,.72,1],mid:[1,.95,.8],low:[.42,.4,.2],sun:[24,21,16]},{top:[.8,.68,.56],mid:[1.1,.93,.74],low:[.45,.32,.22],sun:[23,18,12]},{top:[.13,.17,.29],mid:[.36,.43,.6],low:[.15,.17,.24],sun:[12,14,19]},{top:[.75,.95,1.05],mid:[1.05,1.08,1.05],low:[.55,.6,.62],sun:[18,17,15]}];
- return looks.map(l=>{const s=new THREE.Scene(),g=new THREE.SphereGeometry(50,32,20),p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const y=p.getY(i)/50,a=y>0?l.mid:l.low,b=y>0?l.top:l.low.map(v=>v*.6),k=Math.min(1,Math.abs(y)*(y>0?1.5:3));c.push(...a.map((v,j)=>y<0&&y>-.06?l.mid[j]*.7:v+(b[j]-v)*k));}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,toneMapped:false})));
+ const maker=new THREE.PMREMGenerator(renderer),looks=[{top:[.42,.72,1],mid:[1,.95,.8],low:[.42,.4,.2],sun:[24,21,16]},{top:[.8,.68,.56],mid:[1.1,.93,.74],low:[.45,.32,.22],sun:[23,18,12]},{top:[.13,.17,.29],mid:[.36,.43,.6],low:[.15,.17,.24],sun:[12,14,19]},{top:[.75,.95,1.05],mid:[1.05,1.08,1.05],low:[.55,.6,.62],sun:[18,17,15]},{top:[.55,.7,.95],mid:[1.1,1,.92],low:[.8,.86,.95],sun:[20,16,11]}],done=[];
+ return i=>done[i]??=(l=>{const s=new THREE.Scene(),g=new THREE.SphereGeometry(50,32,20),p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const y=p.getY(i)/50,a=y>0?l.mid:l.low,b=y>0?l.top:l.low.map(v=>v*.6),k=Math.min(1,Math.abs(y)*(y>0?1.5:3));c.push(...a.map((v,j)=>y<0&&y>-.06?l.mid[j]*.7:v+(b[j]-v)*k));}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,toneMapped:false})));
   const panel=(x,y,z,w,h,rgb)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(...rgb),side:THREE.DoubleSide,toneMapped:false}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);};panel(-24,30,24,13,13,l.sun);panel(30,16,20,9,20,l.mid.map(v=>v*2.6));panel(0,14,-34,40,7,l.mid.map(v=>v*1.7));
-  const t=maker.fromScene(s,.02).texture;s.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});return t;});
+  const t=maker.fromScene(s,.02).texture;s.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});return t;})(looks[i]);
 }

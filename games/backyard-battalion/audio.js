@@ -1,4 +1,4 @@
-import {WEAPONS} from './physics.js';
+import {WEAPONS} from './physics.js?v=5a7e5bf1';
 // Every sound is made here from noise and simple waves; there are no audio files.
 export function createAudio(settings){
  let ctx=null,out=null,musicGain=null,noise=null,timer=null,beat=0,nextAt=0,night=false,tense=false;
@@ -39,6 +39,7 @@ export function createAudio(settings){
   win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.34,{gain:.12,at:i*.12,type:'triangle'})),
   lose:()=>[392,370,349,294].forEach((f,i)=>tone(f,.4,{gain:.1,at:i*.2,type:'triangle'})),
   star:i=>tone(784*2**((i*4)/12),.4,{gain:.12,type:'triangle'})
+ ,pop:()=>{hiss(3000,.08,{gain:.2,type:'highpass'});tone(900,.12,{to:1700,gain:.08});},boing:()=>{for(let i=0;i<4;i++)tone(200+i*60,.16,{to:480-i*40,type:'triangle',gain:.14,at:i*.06});},buzz:()=>{for(let i=0;i<8;i++)tone(170+i%3*22,.24,{to:190,type:'sawtooth',gain:.05,at:i*.26});},spray:()=>hiss(4200,1.5,{to:2600,gain:.1,type:'highpass'}),march:()=>{for(let i=0;i<9;i++)tone(i%2?210:260,.06,{type:'square',gain:.05,at:i*.2});},cheer:()=>[523,659,784].forEach((f,i)=>tone(f,.16,{gain:.09,type:'square',at:i*.07})),aww:()=>tone(330,.4,{to:200,type:'triangle',gain:.1}),pick:()=>{tone(620,.09,{gain:.08,type:'triangle'});tone(930,.14,{gain:.08,type:'triangle',at:.06});},unlock:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,{gain:.12,type:'triangle',at:i*.09}))
  };
  const LAUNCH={rocket:()=>hiss(900,.7,{to:3800,gain:.2,type:'bandpass'}),duck:()=>{tone(700,.12,{to:430,type:'sawtooth',gain:.07});tone(640,.16,{to:360,type:'sawtooth',gain:.07,at:.13});},thunder:()=>tone(1300,.25,{to:300,type:'sawtooth',gain:.06}),disc:()=>tone(500,.4,{to:1300,gain:.08}),gravity:()=>tone(500,.5,{to:90,gain:.12}),magnet:()=>tone(300,.4,{to:150,gain:.12})};
  // A shuffling toy band: plucked melody, bass and a brushed box. Quieter chords at night.
