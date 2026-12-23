@@ -25,7 +25,8 @@ export const WEAPONS = [
 export const AREAS = [
  {id:'sandpit',name:'Backyard Sandpit',tag:'DUNES & TWIN PEAKS',gravity:10.5,wind:1,color:0xd8b077,sky:0xbdd4c4,light:0xffe7bb,spawns:[-17,17]},
  {id:'toybox',name:'Toybox Ridge',tag:'STEEP RIDGES & VALLEYS',gravity:10.5,wind:1.2,color:0xc78d61,sky:0xdcbfa5,light:0xffd7ad,spawns:[-18.5,18.5]},
- {id:'moon',name:'Moon Garden',tag:'CRATER RIMS · LOW GRAVITY',gravity:7.2,wind:1.35,color:0x929eb6,sky:0x24374e,light:0xc2d9ff,spawns:[-17.5,17.5]}
+ {id:'moon',name:'Moon Garden',tag:'CRATER RIMS · LOW GRAVITY',gravity:7.2,wind:1.35,color:0x929eb6,sky:0x24374e,light:0xc2d9ff,spawns:[-17.5,17.5]},
+ {id:'bath',name:'Bathtub Bay',tag:'BUBBLE HILLS · SLIPPERY',gravity:10.5,wind:.8,slide:1.5,color:0xf0c9d4,sky:0xbfe0e6,light:0xfff3df,spawns:[-17.5,17.5]}
 ];
 export const CHALLENGES = {
  relaxed:{name:'Relaxed',wind:0,guide:30,ammo:WEAPONS.map(()=>Infinity),time:0},
@@ -47,6 +48,9 @@ export function baseHeight(x,z,area=0,layout=0){
   const shift=[0,1.2,-1.2][variant];h=1.1;
   for(const c of [-10+shift,9+shift])h+=dune(c-3,4.6,2.1)+dune(c+3,4.6,2.1);
   h+=dune(0,2.8,2.6)+.35*Math.cos(z*.65)+roll;
+ }else if(area===3){
+  const profiles=[[[0,5.2,4.2],[-8.5,3.2,2.2],[8.5,3.2,2.2]],[[-4,5.6,2.6],[4,5.6,2.6],[-11,3.4,2],[11,3.4,2]],[[0,3.2,2],[-7,5.4,3.2],[7,5.4,3.2]]];
+  h=.8+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.3*Math.cos(z*.8+x*.9)*Math.sin(x*.7)+roll;
  }else{
   const profiles=[[[0,4.4,3],[-10,4.7,3.1],[10,4.7,3.1]],[[0,5.4,3.5],[-9,3.9,2.6],[10,4.3,2.9]],[[0,3.7,2.7],[-11,5.3,3.4],[9,5.2,3.2]]];
   h=.7+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.24*Math.cos(z*.55+x*.18)+roll;
@@ -60,7 +64,7 @@ export class Terrain {
  constructor(area=0,layout=0){this.reset(area,layout);}
  reset(area=this.area??0,layout=this.layout??0){this.area=area;this.layout=layout;this.heights=new Float32Array((WORLD.nx+1)*(WORLD.nz+1));for(let z=0;z<=WORLD.nz;z++)for(let x=0;x<=WORLD.nx;x++){const wx=WORLD.minX+x/WORLD.nx*54,wz=WORLD.minZ+z/WORLD.nz*14;this.heights[z*(WORLD.nx+1)+x]=baseHeight(wx,wz,area,layout);}}
  height(x,z=0){const fx=clamp((x+27)/54*WORLD.nx,0,WORLD.nx-.00001),fz=clamp((z+7)/14*WORLD.nz,0,WORLD.nz-.00001);const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,n=WORLD.nx+1,h=this.heights;return h[iz*n+ix]*(1-u)*(1-v)+h[iz*n+ix+1]*u*(1-v)+h[(iz+1)*n+ix]*(1-u)*v+h[(iz+1)*n+ix+1]*u*v;}
- deform(cx,cz,r,build=false){for(let z=0;z<=WORLD.nz;z++)for(let x=0;x<=WORLD.nx;x++){const wx=-27+x/WORLD.nx*54,wz=-7+z/WORLD.nz*14,d=Math.hypot(wx-cx,wz-cz);if(d>=r)continue;const i=z*(WORLD.nx+1)+x,q=1-d/r;if(build)this.heights[i]+=1.7*q*q;else this.heights[i]=Math.max(.14,this.heights[i]-r*.65*Math.sqrt(1-(d/r)**2));}}
+ deform(cx,cz,r,build=false){const x0=Math.max(0,Math.floor((cx-r+27)*4)),x1=Math.min(WORLD.nx,Math.ceil((cx+r+27)*4)),kz=WORLD.nz/14,z0=Math.max(0,Math.floor((cz-r+7)*kz)),z1=Math.min(WORLD.nz,Math.ceil((cz+r+7)*kz));for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const wx=-27+x/WORLD.nx*54,wz=-7+z/WORLD.nz*14,d=Math.hypot(wx-cx,wz-cz);if(d>=r)continue;const i=z*(WORLD.nx+1)+x,q=1-d/r;if(build)this.heights[i]+=1.7*q*q;else this.heights[i]=Math.max(.14,this.heights[i]-r*.65*Math.sqrt(1-(d/r)**2));}}
 }
 export function launch(x,y,angle,power,direction,weapon=0){const a=angle*Math.PI/180,speed=(8+power*.22)*(weapon===7?1.28:1);return {x:x+direction*Math.cos(a)*1.55,y:y+1.26+Math.sin(a)*1.55,vx:direction*Math.cos(a)*speed,vy:Math.sin(a)*speed,z:0,age:0,bounces:0};}
 export function stepProjectile(p,dt,wind=0,gravity=GRAVITY){p.x+=p.vx*dt+.5*wind*dt*dt;p.vx+=wind*dt;p.y+=p.vy*dt-.5*gravity*dt*dt;p.vy-=gravity*dt;p.age+=dt;}

@@ -30,9 +30,11 @@ Please report security issues privately through GitHub's Security tab rather tha
 
 The game is served at [/games/backyard-battalion/](https://shubhambadola.com/games/backyard-battalion/). Its static code, original procedural models, animations and locally bundled Three.js dependency live in `games/backyard-battalion/`. Three.js's MIT license is included at `vendor/THREE-LICENSE.txt`.
 
-- 20 weapons with distinct projectile and impact animations, three arenas, Easy/Medium/Hard computer opponents and local two-player play.
-- Each arena has three selectable multi-peak layouts with small reproducible ridge variations, higher hills and level spawn shelves. Choose **New terrain** before starting a match.
-- The seven added weapons are Firefly Cluster, Burrow Rocket, Skyfall Beacon, Ricochet Disc, Gravity Marble, Foam Fortress and Thunder Thread. Foam walls block shots, take damage and expire after three turns.
+- Three tanks with their own health, fuel and once-per-battle ability; a ten-rival campaign with stars and unlockable paint; quick battles, custom matches and local two-player play.
+- 20 weapons, four arenas with three selectable multi-peak layouts each, falls, supply crates, and a sprinkler finale from turn 21.
+- Slingshot aiming with sliders and keys for fine-tuning, a trace of your last shot, and tips during the first battle.
+- Rules are separate from the page: `battle.js`, `physics.js`, `ai.js`, `roster.js` (tanks, rivals, paint) and `progress.js` (saves) have no DOM or Three.js. `stage.js`, `tank-models.js`, `areas.js` and `weapon-fx.js` draw; `audio.js` synthesises every sound and the music; `game.js` ties them together.
+- Progress and settings stay in the browser's local storage. Fredoka and Nunito are bundled under the SIL Open Font License in `fonts/`.
 - All gameplay and computer planning run in the visitor's browser. No account, backend, analytics, remote API or external CDN is required.
 - The portfolio loads only a lightweight promo stylesheet; the game renderer loads only when a visitor opens the game.
 - Computer planning uses a same-origin module Worker. Its scoped CSP allows only local scripts/styles/workers and retains blocked network connections, frames and privileged browser permissions.
