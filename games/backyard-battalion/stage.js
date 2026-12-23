@@ -1,9 +1,9 @@
 // The battlefield you can see: light, sand, sky, scenery and the small lives around it.
-import * as THREE from './vendor/three.module.js';
-import {Terrain,WORLD,AREAS,baseHeight} from './physics.js?v=01a1694c';
-import {createAreas,toyBlock,wind} from './areas.js?v=01a1694c';
-import {finish,lathe,mesh,node,sphere,decal,merge,NOISE} from './surfaces.js?v=01a1694c';
-import {createLens,createReflections} from './post.js?v=01a1694c';
+import * as THREE from './vendor/three.module.min.js';
+import {Terrain,WORLD,AREAS,baseHeight} from './physics.js';
+import {createAreas,toyBlock,wind} from './areas.js';
+import {finish,lathe,mesh,node,sphere,decal,merge,NOISE} from './surfaces.js';
+import {createLens,createReflections} from './post.js';
 const SKY=[['#5fa8cf','#bfe0df','#f6e7c1'],['#b9a08c','#e6cdb0','#f6e6cc'],['#0a1230','#1c2f5c','#46629a'],['#a9d5da','#cfeae8','#e9f6f1']];
 const MOOD=[{sun:3.5,env:.62,hemi:.35},{sun:3.3,env:.6,hemi:.35},{sun:1.9,env:.95,hemi:.5},{sun:2.7,env:.72,hemi:.4}];
 const SAND=[0xd3ad78,0xc69a72,0x96a0b8,0xf0b9ca],DEEP=[0x6a4a2e,0x5c3a26,0x2c3450,0xb06f86];

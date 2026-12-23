@@ -1,6 +1,6 @@
 // Three homemade tanks: a lunch tin on bottle caps, a flowerpot on tracks and a soda can on toy tyres.
-import * as THREE from './vendor/three.module.js';
-import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge} from './surfaces.js?v=01a1694c';
+import * as THREE from './vendor/three.module.min.js';
+import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge} from './surfaces.js';
 const along=m=>(m.rotation.z=-Math.PI/2,m),across=m=>(m.rotation.x=Math.PI/2,m),live=o=>(o.userData.live=true,o);
 const tone=(c,k,s=1)=>{const o=new THREE.Color(c),h={};o.getHSL(h);return o.setHSL(h.h,Math.min(1,h.s*s),Math.min(.95,h.l*k)).getHex();};
 const STEEL=0xaeb4ae,BRASS=0xd2a254,DARK=0x353d3a,CREAM=0xf2e2ba;

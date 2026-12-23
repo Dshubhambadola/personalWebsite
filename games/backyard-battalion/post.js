@@ -1,6 +1,6 @@
 // The camera's lens: contact shadows, glow, a shallow focus and a colour grade per arena.
 // Low skips all of this and draws straight to the screen.
-import * as THREE from './vendor/three.module.js';
+import * as THREE from './vendor/three.module.min.js';
 const VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const LOOKS=[{warm:[1.02,1,.97],cool:[.95,1,1.07],sat:1.06,con:1.07,exp:1},{warm:[1.03,1,.95],cool:[.97,.98,1.06],sat:1.05,con:1.07,exp:.95},{warm:[1.02,1,1.02],cool:[.95,.99,1.07],sat:.82,con:1.06,exp:1.3},{warm:[1.02,1,.99],cool:[.94,1.01,1.05],sat:1.1,con:1.06,exp:.86}];
 export function createLens(renderer){

@@ -1,7 +1,7 @@
-import * as THREE from './vendor/three.module.js';
-import {WEAPONS} from './physics.js?v=01a1694c';
-import {finish,rounded,drum} from './surfaces.js?v=01a1694c';
-import {Puffs,Ribbon} from './smoke.js?v=01a1694c';
+import * as THREE from './vendor/three.module.min.js';
+import {WEAPONS} from './physics.js';
+import {finish,rounded,drum} from './surfaces.js';
+import {Puffs,Ribbon} from './smoke.js';
 const POOL=900,dummy=new THREE.Object3D(),shade=new THREE.Color();
 // Hundreds of grains and smoke puffs share one mesh; the oldest is reused when it runs out.
 class Grit{
