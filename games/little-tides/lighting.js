@@ -1,8 +1,8 @@
 const clamp=v=>Math.max(0,Math.min(1,v));
 export function timeOfDay(minutes){
  const hour=((minutes%1440)+1440)%1440/60;
- const height=Math.sin((hour-6)/24*Math.PI*2),a=clamp((height+.18)/.4),day=a*a*(3-2*a);
- return {hour,day,night:1-day,period:hour<5.5||hour>=19?'Moonlit waters':hour<8?'A gentle morning':hour<16.5?'A peaceful afternoon':hour<19?'Lanterns at dusk':'Moonlit waters'};
+ const height=Math.sin((hour-6)/24*Math.PI*2),a=clamp((height+.3)/.45),day=a*a*(3-2*a);
+ return {hour,day,night:1-day,period:hour<5.5||hour>=19?'Moonlit waters':hour<8?'A gentle morning':hour<11.5?'A bright morning':hour<16.5?'A peaceful afternoon':hour<19?'Lanterns at dusk':'Moonlit waters'};
 }
 export function createLighting({THREE,scene,sun,hemisphere,water,boat,vessels,beacon}){
  const warm=[],glows=[],lights=[];
@@ -21,12 +21,14 @@ export function createLighting({THREE,scene,sun,hemisphere,water,boat,vessels,be
  let starsPos=[];for(let i=0;i<130;i++){let s=i*127.1;starsPos.push(Math.sin(s)*70,18+(Math.sin(s*1.7)*.5+.5)*20,-45+Math.cos(s*.7)*17);}
  const starMaterial=new THREE.PointsMaterial({color:'#d8e5ee',size:.09,transparent:true,opacity:0,depthWrite:false});const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(starsPos,3)),starMaterial);scene.add(stars);
  const fireflies=[];for(let i=0;i<30;i++){let m=new THREE.MeshBasicMaterial({color:'#ecdc9d',transparent:true,opacity:0});let f=new THREE.Mesh(new THREE.SphereGeometry(.035,4,3),m);f.position.set(-42+i%8*1.6,1.6,-(i%3)+23);scene.add(f);fireflies.push(f);}
- const dayWater=new THREE.Color('#79b9b4'),nightWater=new THREE.Color('#183d52'),daySky=new THREE.Color('#a8c5b4'),nightSky=new THREE.Color('#14273d');
+ const dayWater=new THREE.Color('#79b9b4'),nightWater=new THREE.Color('#2b5d78'),daySky=new THREE.Color('#a8c5b4'),nightSky=new THREE.Color('#14273d');
  let darkness=0;
- return {get night(){return darkness},update(minutes,dt,t){const sky=timeOfDay(minutes);darkness=THREE.MathUtils.lerp(darkness,sky.night,1-Math.exp(-dt*1.7));let day=1-darkness;
-  sun.intensity=2.3*day;sun.color.set(sky.hour>16&&sky.hour<19?'#ffd2a1':'#ffdfaa');hemisphere.intensity=1.9*day+.53*darkness;hemisphere.color.set('#fff4cf').lerp(new THREE.Color('#8ba7d6'),darkness);hemisphere.groundColor.set('#537c77').lerp(new THREE.Color('#263e5b'),darkness);moonlight.intensity=darkness*.95;
-  water.material.color.copy(dayWater).lerp(nightWater,darkness);scene.background.copy(daySky).lerp(nightSky,darkness);scene.fog.color.copy(scene.background);windowMaterial.emissiveIntensity=darkness*2.1;warm.forEach(m=>m.emissiveIntensity=.1+darkness*2.5);glows.forEach(m=>m.opacity=darkness*.8);lights.forEach(({p,power})=>p.intensity=power*darkness);
-  lighthouse.intensity=darkness*620;let angle=t*.12;lighthouse.target.position.set(-28+Math.cos(angle)*38,.0,-15-Math.sin(angle)*38);if(beacon){beacon.group.rotation.y=angle;beacon.material.opacity=.003+darkness*.13;}
-  moon.material.opacity=darkness*.9;starMaterial.opacity=darkness*.8;fireflies.forEach((f,i)=>{f.material.opacity=darkness*(.35+Math.sin(t*1.4+i)*.3);f.position.y=1.8+Math.sin(t*.6+i)*.35;});return sky;
+ const duskSky=new THREE.Color('#eab58c'),greySky=new THREE.Color('#93a9a8'),duskSun=new THREE.Color('#ff9d62'),bell=(h,centre,width)=>Math.exp(-(((h-centre)/width)**2));
+ return {get night(){return darkness},update(minutes,dt,t,{rain=0,mist=0,beaconPower=1}={}){const sky=timeOfDay(minutes);darkness=THREE.MathUtils.lerp(darkness,sky.night,1-Math.exp(-dt*1.7));let day=1-darkness;
+  const golden=Math.max(bell(sky.hour,17.9,1.2),bell(sky.hour,6.3,1)*.7)*(1-rain*.7),grey=Math.min(1,rain*.9+mist*.6);
+  sun.intensity=2.3*day*(1-grey*.65);sun.visible=sun.intensity>.02;sun.color.set('#ffdfaa').lerp(duskSun,golden*.45);hemisphere.intensity=1.9*day+.53*darkness;hemisphere.color.set('#fff4cf').lerp(new THREE.Color('#8ba7d6'),darkness);hemisphere.groundColor.set('#537c77').lerp(new THREE.Color('#263e5b'),darkness);moonlight.intensity=darkness*.95;
+  water.material.color.copy(dayWater).lerp(nightWater,darkness);scene.background.copy(daySky).lerp(duskSky,golden*.6).lerp(greySky,grey*.7).lerp(nightSky,darkness*.96);water.material.color.lerp(duskSky,golden*.13*day).lerp(greySky,grey*.35*day);scene.fog.near=65-mist*32;scene.fog.far=145-mist*62;scene.fog.color.copy(scene.background);windowMaterial.emissiveIntensity=darkness*2.1;warm.forEach(m=>m.emissiveIntensity=.1+darkness*2.5);glows.forEach(m=>m.opacity=darkness*.8);const lit=darkness>.02;lights.forEach(({p,power})=>{p.intensity=power*darkness;p.visible=lit;});lighthouse.visible=moonlight.visible=lit;
+  lighthouse.intensity=darkness*620*beaconPower;let angle=t*.12;lighthouse.target.position.set(-28+Math.cos(angle)*38,.0,-15-Math.sin(angle)*38);if(beacon){beacon.group.rotation.y=angle;beacon.material.opacity=.003+darkness*.13*beaconPower;}
+  moon.material.opacity=darkness*.9;starMaterial.opacity=darkness*.8;fireflies.forEach((f,i)=>{f.visible=lit;f.material.opacity=darkness*(.35+Math.sin(t*1.4+i)*.3);f.position.y=1.8+Math.sin(t*.6+i)*.35;});return sky;
  }};
 }

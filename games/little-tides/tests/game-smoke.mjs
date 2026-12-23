@@ -1,27 +1,17 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import * as RealThree from '../dist/vendor/three.module.js';
-const nodes=new Map(),events={};let frame;
-function el(s){if(!nodes.has(s))nodes.set(s,{style:{setProperty(){}},dataset:{},hidden:false,textContent:'',innerHTML:'',open:false,addEventListener(){},classList:{add(){},remove(){},toggle(){}},remove(){},focus(){},click(){this.onclick?.()},showModal(){this.open=true},close(){this.open=false}});return nodes.get(s);}
-globalThis.document={querySelector:el,querySelectorAll:()=>[],body:el('body'),createElement:()=>({getContext:()=>({fillRect(){},strokeRect(){},fillText(){},createRadialGradient:()=>({addColorStop(){}})})})};
-globalThis.window=globalThis;globalThis.innerWidth=1200;globalThis.innerHeight=800;globalThis.devicePixelRatio=1;
-globalThis.addEventListener=(k,fn)=>events[k]=fn;globalThis.requestAnimationFrame=fn=>frame=fn;
-globalThis.setTimeout=()=>1;globalThis.setInterval=()=>1;globalThis.clearInterval=()=>{};globalThis.clearTimeout=()=>{};
-globalThis.Audio=class{addEventListener(){}pause(){}play(){return Promise.resolve()}};
-globalThis.localStorage={getItem:()=>JSON.stringify({fish:[],position:{x:6,z:-13.2}}),setItem(){}};
-globalThis.__testThree={...RealThree,WebGLRenderer:class{shadowMap={};setPixelRatio(){}setSize(){}render(){}}};
-const dist=new URL('../dist/',import.meta.url);let source=await readFile(new URL('game.js',dist),'utf8');
-source=source.replace("import * as THREE from './vendor/three.module.js';",'const THREE=globalThis.__testThree;');
-source=source.replace(/from '\.\/([^']+)'/g,(_,name)=>"from '"+new URL(name,dist).href+"'");
-await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
-el('#begin').onclick();let t=performance.now();for(let i=0;i<5;i++){t+=50;frame(t);}
-assert.match(el('#interact').textContent,/Elin/,'Bakery neighbour is reachable and prompts interaction');
-el('#interact').onclick();assert.equal(el('#speaker-name').textContent,'Elin');el('#dialogue-line').click();assert.match(el('#dialogue-line').textContent,/warm bread/);assert.match(el('#dialogue-choices').innerHTML,/quiet afternoon/);
-el('#dialogue-close').onclick();el('#time-toggle').onclick();
-for(let i=0;i<120;i++){t+=50;frame(t);}
-const world=globalThis.__littleTides.scene;const atmosphere=world.getObjectByName('Harbour atmosphere');assert.ok(atmosphere);
-assert.ok(atmosphere.children.filter(o=>o.isInstancedMesh)[1].visible,'Reflections appear at night');
-assert.equal(el('#weather-icon').textContent,'☾');
-el('#time-toggle').onclick();for(let i=0;i<120;i++){t+=50;frame(t);}
-assert.equal(el('#weather-icon').textContent,'☀');
-console.log('Game smoke passed: complete scene startup, bakery conversation, day/night toggles, atmosphere integration. WebGL output and audio are not tested by these mocks.');
+import {start} from './harness.mjs';
+{
+ const {game,el,run,key,walkTo,catchOne,state}=await start({fish:[],position:{x:6,z:-13.2}});
+ assert.match(el('#interact').textContent,/Elin/,'Bakery neighbour is reachable and prompts interaction');
+ el('#interact').onclick();assert.equal(el('#speaker-name').textContent,'Elin');el('#dialogue-line').click();assert.match(el('#dialogue-line').textContent,/warm bread/);assert.match(el('#dialogue-choices').innerHTML,/quiet afternoon/);el('#dialogue-close').onclick();
+ el('#time-toggle').onclick();run(120);
+ const atmosphere=game.scene.getObjectByName('Harbour atmosphere');assert.ok(atmosphere.children.filter(o=>o.isInstancedMesh)[1].visible,'Reflections appear at night');assert.equal(el('#weather-icon').textContent,'☾');
+ el('#time-toggle').onclick();run(120);assert.equal(el('#time-toggle').ariaLabel,'Wait for moonlight');assert.equal(state().day,2,'Waiting for daylight begins a new day');
+ assert.ok(game.drawn.after<game.drawn.before/3,`Still scenery is joined: ${game.drawn.before} to ${game.drawn.after}`);
+ walkTo(6.4,-9.4);walkTo(4,-7.5);walkTo(4,4);
+ const p={...state().player};key('w');run(12);key('w','keyup');run(6);const q=state().player,side=(q.x-p.x)*29-(q.z-p.z)*23,ahead=-(q.x-p.x)*23-(q.z-p.z)*29;assert.ok(ahead>0&&Math.abs(side)<ahead*.05,'Up walks straight up the screen');
+ walkTo(-5.5,2.8);assert.match(el('#interact').textContent,/Mina/);key('e');el('#dialogue-line').click();el('#dialogue-close').onclick();assert.equal(state().story,1);
+ walkTo(0,5);walkTo(0,14.6);catchOne();assert.equal(state().story,2);catchOne();
+ key('e');assert.equal(state().onBoat,true);key('s');run(60);key('s','keyup');run(40);catchOne();assert.equal(state().fish.length,3);
+}
+console.log('Game smoke passed: startup, conversation, day and night, camera-relative walking, fishing from jetty and boat. WebGL output and audio are not tested by these mocks.');

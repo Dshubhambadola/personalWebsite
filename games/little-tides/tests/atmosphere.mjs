@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import * as THREE from '../dist/vendor/three.module.js';
-import {createAtmosphere} from '../dist/atmosphere.js';
+import * as THREE from '../vendor/three.module.js';
+import {createAtmosphere} from '../atmosphere.js';
 const scene=new THREE.Scene(),boat=new THREE.Group();
 const islands=[{x:0,z:-4,rx:21,rz:16},{x:25,z:-1,rx:9,rz:8},{x:-28,z:-15,rx:8,rz:7},{x:-36,z:21,rx:12,rz:9}];
 const atmosphere=createAtmosphere({THREE,scene,islands,boat});
