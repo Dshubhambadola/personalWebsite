@@ -1,6 +1,6 @@
-import {exp,hypot} from './exact.js?v=2fdf2842';
-import {TANKS} from './roster.js?v=2fdf2842';
-import {Terrain,WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,stepProjectile,windForRound,consumeAmmo,blastDamage} from './physics.js?v=2fdf2842';
+import {exp,hypot} from './exact.js?v=01a1694c';
+import {TANKS} from './roster.js?v=01a1694c';
+import {Terrain,WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,stepProjectile,windForRound,consumeAmmo,blastDamage} from './physics.js?v=01a1694c';
 export const HITBOX={halfWidth:1.08,bottom:.1,top:1.65};
 export function collision(p,players,terrain,barriers=[]){
  for(let i=0;i<players.length;i++){if(i===p.owner&&p.age<.3)continue;const t=players[i];if(Math.abs(p.x-t.x)<HITBOX.halfWidth&&p.y>t.y+HITBOX.bottom&&p.y<t.y+HITBOX.top)return {kind:'tank',index:i};}
