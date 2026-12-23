@@ -1,14 +1,14 @@
-import {createStage} from './stage.js';
-import {createTankFactory} from './tank-models.js';
-import {finish,mesh,cut,decal} from './surfaces.js';
-import {WeaponFX} from './weapon-fx.js';
-import {createAudio} from './audio.js';
-import {Battle,SUDDEN_TURN} from './battle.js';
-import {AI_LEVELS,serializeBattle,planAction} from './ai.js';
-import {WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,stepProjectile} from './physics.js';
-import {TANKS,PAINTS,RIVALS,WEAPON_GROUPS} from './roster.js';
-import {connect,makeCode,tidyCode,inviteLink} from './net.js';
-import {SAVE_KEY,readSave,totalStars,unlocked,nextRival,record} from './progress.js';
+import {createStage} from './stage.js?v=2fdf2842';
+import {createTankFactory} from './tank-models.js?v=2fdf2842';
+import {finish,mesh,cut,decal} from './surfaces.js?v=2fdf2842';
+import {WeaponFX} from './weapon-fx.js?v=2fdf2842';
+import {createAudio} from './audio.js?v=2fdf2842';
+import {Battle,SUDDEN_TURN} from './battle.js?v=2fdf2842';
+import {AI_LEVELS,serializeBattle,planAction} from './ai.js?v=2fdf2842';
+import {WORLD,WEAPONS,AREAS,CHALLENGES,clamp,launch,stepProjectile} from './physics.js?v=2fdf2842';
+import {TANKS,PAINTS,RIVALS,WEAPON_GROUPS} from './roster.js?v=2fdf2842';
+import {connect,makeCode,tidyCode,inviteLink} from './net.js?v=2fdf2842';
+import {SAVE_KEY,readSave,totalStars,unlocked,nextRival,record} from './progress.js?v=2fdf2842';
 
 const asked=new URLSearchParams(location.search).get('room')??'';
 const $=id=>document.getElementById(id),$$=s=>[...document.querySelectorAll(s)],pick=n=>Math.floor(Math.random()*n);
@@ -231,7 +231,7 @@ function thinkAhead(){
  cancelAI();const epoch=aiEpoch,snapshot=serializeBattle(battle),seed=(battle.seed+battle.turn*97)>>>0,options=match.options??{};snapshot.players=snapshot.players.map(({model,view,...p})=>p);aiWait=.9;let used=false;
  const take=plan=>{if(epoch===aiEpoch&&battle?.phase==='aim'&&battle.active===1)aiPlan=plan;};
  const fallback=()=>{if(used||epoch!==aiEpoch)return;used=true;aiWorker?.terminate();aiWorker=null;setTimeout(()=>{if(epoch!==aiEpoch)return;try{take(planAction(snapshot,match.level,seed,options));}catch{take({angle:45,power:50,weapon:0,move:0});}},0);};
- try{aiWorker=new Worker(new URL('./ai-worker.js',import.meta.url),{type:'module'});aiWorker.onmessage=({data})=>{if(data.epoch!==aiEpoch)return;data.error?fallback():take(data.action);};aiWorker.onerror=fallback;aiWorker.postMessage({epoch,snapshot,level:match.level,seed,options});}catch{fallback();}
+ try{aiWorker=new Worker(new URL('./ai-worker.js?v=2fdf2842',import.meta.url),{type:'module'});aiWorker.onmessage=({data})=>{if(data.epoch!==aiEpoch)return;data.error?fallback():take(data.action);};aiWorker.onerror=fallback;aiWorker.postMessage({epoch,snapshot,level:match.level,seed,options});}catch{fallback();}
 }
 // The computer drives over, swings its barrel into place, then fires.
 function computerTurn(dt){

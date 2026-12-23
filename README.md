@@ -40,7 +40,7 @@ The game is served at [/games/backyard-battalion/](https://shubhambadola.com/gam
 - The portfolio loads only a lightweight promo stylesheet; the game renderer loads only when a visitor opens the game.
 - Computer planning uses a same-origin module Worker. Its scoped CSP allows only local scripts/styles/workers and a WebSocket to `rooms.shubhambadola.com`, and retains blocked frames and privileged browser permissions.
 - The portfolio's original security policy continues to apply outside the game. No inline scripts, inline style attributes or `unsafe-eval` are needed.
-- Game assets revalidate on each visit to avoid stale code after an automatic deployment.
+- Every script and stylesheet link carries a version taken from the code, because browsers and Cloudflare can keep old copies for hours. **After changing any Backyard Battalion file, run `node scripts/stamp-game.mjs`**; `check-game.mjs` fails if you forget.
 
 ### Online rooms
 
