@@ -1,6 +1,6 @@
 // Three homemade tanks: a lunch tin on bottle caps, a flowerpot on tracks and a soda can on toy tyres.
-import * as THREE from './vendor/three.module.js';
-import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge} from './surfaces.js?v=01a1694c';
+import * as THREE from './vendor/three.module.min.js';
+import {finish,shine,rounded,lathe,drum,cut,starPoints,mesh,node,box,cyl,sphere,decal,merge} from './surfaces.js?v=5a7e5bf1';
 const along=m=>(m.rotation.z=-Math.PI/2,m),across=m=>(m.rotation.x=Math.PI/2,m),live=o=>(o.userData.live=true,o);
 const tone=(c,k,s=1)=>{const o=new THREE.Color(c),h={};o.getHSL(h);return o.setHSL(h.h,Math.min(1,h.s*s),Math.min(.95,h.l*k)).getHex();};
 const STEEL=0xaeb4ae,BRASS=0xd2a254,DARK=0x353d3a,CREAM=0xf2e2ba;
@@ -64,12 +64,20 @@ function speedster(u,body,turret,pivot,col){
  along(mesh(new THREE.CylinderGeometry(.13,.13,1.5,32,1,true),stripes,pivot,.82));along(mesh(drum(.16,.16,.1,28),finish(0xd8483c,'plastic'),pivot,1.54));along(mesh(drum(.1,.1,.02,20),finish(0x151a18,'rubber'),pivot,1.59));const bend=[[.13,-.02]];for(let i=0;i<5;i++)bend.push([.17,.02+i*.055],[.14,.047+i*.055]);along(mesh(lathe(bend,28),finish(0xfff0cf,'plastic'),pivot,.12));
  eyes(body,u,1.03,.93,0xffc873);brows(body,u,1.12,1.21,tone(col,.6,1.1));box(body,1.02,.46,0,.12,.14,.8,STEEL,'metal',.05);
 }
+function wearHat(n,turret,u,type){
+ const h=live(node(turret,...[[.06,.45,0],[-.02,.78,0],[-.02,.36,0]][type]));u.hat=h;if(type===1&&u.plant)u.plant.visible=false;h.rotation.z=.1;
+ if(n===1){mesh(new THREE.ConeGeometry(.3,.78,28),finish(0xef5fa0,'plastic'),h,0,.4,0);for(let i=0;i<9;i++){const a=i*2.4,y=.1+i*.065,q=.3*(1-y/.8);sphere(h,Math.cos(a)*q,y+.02,Math.sin(a)*q,.045,[0xfff2b8,0x7fe0ff,0xffffff][i%3],10,'plastic');}sphere(h,0,.82,0,.1,0xffe066,14,'cloth');}
+ else if(n===2){const c=sphere(h,0,.05,0,.38,0x8a5f3a,24,'stone');c.scale.y=.72;cyl(h,.03,.4,0,.035,.05,.2,0x6b4526,10,'woody');const l=mesh(cut([[0,0],[.16,.09],[.36,.02],[.2,-.09]],.015,.008),finish(0x7fae48,'leaf'),h,.05,.4,0);l.rotation.y=.6;}
+ else if(n===3){const pts=[];for(let i=0;i<=40;i++)pts.push(i);const g=new THREE.CylinderGeometry(.36,.33,.42,40,1,true),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0){const a=Math.atan2(p.getZ(i),p.getX(i));p.setY(i,.06+.26*Math.abs(Math.cos(a*4)));}g.computeVertexNormals();mesh(g,finish(0xf6c744,'plastic',{side:THREE.DoubleSide}),h,0,.2,0);for(let i=0;i<8;i++){const a=i*Math.PI/4;sphere(h,Math.cos(a)*.35,.12,Math.sin(a)*.35,.05,[0xd9443a,0x3f8fd0][i%2],12,'glazed');}}
+ else if(n===4){const cap=mesh(new THREE.SphereGeometry(.36,28,14,0,Math.PI*2,0,Math.PI/2),finish(0xe0483a,'cloth'),h);cap.scale.y=.75;box(h,.36,.03,0,.3,.05,.44,0x3f6fc0,'plastic',.02);cyl(h,0,.36,0,.02,.02,.2,0xb9bfbb,10,'metal');const spin=u.spin=live(node(h,0,.47,0));for(const s of [-1,1]){const b=box(spin,s*.2,0,0,.36,.02,.12,s>0?0xffd34d:0x59b56a,'plastic',.01);b.rotation.x=s*.35;}}
+ else if(n===5){const w=sphere(h,0,.1,0,.38,0x3f7fb5,26,'cloth');w.scale.y=.85;const band=mesh(new THREE.TorusGeometry(.35,.085,12,34),finish(0xf6efe0,'cloth'),h,0,.04,0);band.rotation.x=Math.PI/2;const s=mesh(new THREE.TorusGeometry(.33,.03,8,34),finish(0xe0503f,'cloth'),h,0,.23,0);s.rotation.x=Math.PI/2;sphere(h,0,.48,0,.13,0xf6efe0,16,'stone');}
+}
 export function createTankFactory(){
- function makeTank(type,team=0,colour=null){
+ function makeTank(type,team=0,colour=null,{hat=0,flag=null}={}){
   const root=new THREE.Group(),body=live(node(root)),turret=live(node(body,-.1,1.24,0)),pivot=live(node(turret,.1,.15,0)),u=root.userData={body,turret,pivot,wheels:[],type,team};
   [scout,bruiser,speedster][type](u,body,turret,pivot,colour??[0x1f8f86,0xe0a32e,0xe0573d][type]);
   // Team flag on a cocktail stick.
-  cyl(body,-.92,1.72,-.5,.02,.024,1.3,0xe0bf86,10,'woody');sphere(body,-.92,2.39,-.5,.05,team?0xf2682a:0x23a093,14,'plastic');const flag=u.flag=live(node(body,-.92,2.18,-.5)),cloth=new THREE.PlaneGeometry(.62,.34,10,3);cloth.translate(.33,0,0);u.clothRest=cloth.attributes.position.array.slice();u.cloth=mesh(cloth,finish(team?0xf2682a:0x23a093,'cloth',{side:THREE.DoubleSide}),flag);u.cloth.userData.live=true;
+  cyl(body,-.92,1.72,-.5,.02,.024,1.3,0xe0bf86,10,'woody');sphere(body,-.92,2.39,-.5,.05,team?0xf2682a:0x23a093,14,'plastic');if(hat)wearHat(hat,turret,u,type);const mast=u.flag=live(node(body,-.92,2.18,-.5)),cloth=new THREE.PlaneGeometry(.62,.34,10,3);cloth.translate(.33,0,0);u.clothRest=cloth.attributes.position.array.slice();u.cloth=mesh(cloth,finish(flag??(team?0xf2682a:0x23a093),'cloth',{side:THREE.DoubleSide}),mast);u.cloth.userData.live=true;
   u.roll=d=>{for(const w of u.wheels)w.rotation.z-=d/w.userData.r;u.walk?.(d);};pivot.rotation.z=Math.PI/4;merge(root);return root;
  }
  // Moods move the brows and squash the eyes; the pupils follow whatever is worth watching.
@@ -78,7 +86,7 @@ export function createTankFactory(){
   let dy=0,dz=.03;if(look){const p=root.position,d=Math.hypot(look.x-p.x,look.y-p.y)||1;dy=Math.max(-.075,Math.min(.085,(look.y-p.y-1)/d*.1));}
   for(const e of u.eyes){e.g.scale.y+=(open*blink-e.g.scale.y)*.4;e.pupil.position.y+=(dy-e.pupil.position.y)*.2;e.pupil.position.z+=(e.home+dz-e.pupil.position.z)*.2;}
   for(const b of u.brows){b.m.rotation.x+=((b.z>0?1:-1)*tilt-b.m.rotation.x)*.15;b.m.position.y+=(b.y+(mood==='worried'?.07:mood==='cross'?-.06:0)-b.m.position.y)*.15;}
-  if(u.key)u.key.rotation.x=t*1.4;if(u.plant)u.plant.rotation.z=Math.sin(t*1.7)*.09;
+  if(u.key)u.key.rotation.x=t*1.4;if(u.spin)u.spin.rotation.y=t*9;if(u.plant)u.plant.rotation.z=Math.sin(t*1.7)*.09;
   const p=u.cloth.geometry.attributes.position,r=u.clothRest;for(let i=0;i<p.count;i++){const x=r[i*3];p.setZ(i,Math.sin(x*9-t*5)*x*.14);p.setY(i,r[i*3+1]+Math.sin(x*6-t*4)*x*.05);}p.needsUpdate=true;
  }
  function dispose(root){root.traverse(o=>{o.geometry?.dispose();if(o.material?.map){o.material.map.dispose();o.material.dispose();}if(o.isInstancedMesh)o.dispose();});root.removeFromParent();}

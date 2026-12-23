@@ -1,6 +1,6 @@
 // What things are made of. Every finish is worked out per pixel from the object's own shape,
 // so there are no texture files and nothing needs unwrapping.
-import * as THREE from './vendor/three.module.js';
+import * as THREE from './vendor/three.module.min.js';
 export const NOISE=`
 float h31(vec3 p){p=fract(p*vec3(127.1,311.7,74.7));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+1.),f.x),f.y),f.z);}

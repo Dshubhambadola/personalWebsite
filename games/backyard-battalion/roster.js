@@ -1,8 +1,8 @@
 // Tanks, paints and campaign rivals: plain data, shared by the rules, the computer and the page.
 export const TANKS=[
- {name:'Scrap Scout',line:'A little wonky. A lot of heart.',hp:106,fuel:3.4,guide:7,ability:{name:'Double Tap',icon:'✌',tip:'Your next shot is chased by a second shell at 60% strength.'}},
- {name:'Garden Bruiser',line:'Flowerpot armour. Backyard muscle.',hp:113,fuel:2.6,guide:0,ability:{name:'Dig In',icon:'⛨',tip:'Halves damage and stops pushes until your next turn.'}},
- {name:'Soda Speedster',line:'Shaken up and ready to roll.',hp:90,fuel:6,guide:0,ability:{name:'Fizz Boost',icon:'↯',tip:'Refills your fuel. Your next shot hits 20% harder.'}}
+ {name:'Scrap Scout',line:'A little wonky. A lot of heart.',hp:114,fuel:3.4,guide:7,ability:{name:'Double Tap',icon:'✌',tip:'Your next shot fires twice. The second hits at 60% strength.'}},
+ {name:'Garden Bruiser',line:'Flowerpot armour. Backyard muscle.',hp:108,fuel:2.6,guide:0,ability:{name:'Dig In',icon:'⛨',tip:'Blocks 40% of damage and all pushes until your next turn.'}},
+ {name:'Soda Speedster',line:'Shaken up and ready to roll.',hp:85,fuel:6,guide:0,ability:{name:'Fizz Boost',icon:'↯',tip:'Refills your fuel. Your next shot hits 20% harder.'}}
 ];
 export const PAINTS=[
  {name:'Factory fresh',stars:0,color:null},{name:'Pool party',stars:3,color:0x3f9fd0},{name:'Bubblegum',stars:7,color:0xe37fa8},
@@ -22,9 +22,10 @@ export const RIVALS=[
  {name:'General Mayhem',title:'King of the backyard',tank:1,area:1,layout:2,level:'hard',rules:'tactical',favour:[12,17,15],error:2,hp:140,paint:0x3b3f46,boss:true,par:14,line:'“This whole garden, from the shed to the washing line, is mine.”'}
 ];
 export const WEAPON_GROUPS=[
- {name:'Blast',tip:'Straightforward trouble',items:[0,7,10,16,5,19]},
- {name:'Scatter',tip:'Several small bangs',items:[3,13,6,15]},
+ {name:'Blast',tip:'Straightforward trouble',items:[0,7,28,24,25,16,5,19]},
+ {name:'Scatter',tip:'Several small bangs',items:[3,26,27,23,6,15]},
+ {name:'Critters',tip:'They have minds of their own',items:[10,20,22,13]},
  {name:'Dig',tip:'Through or under the hills',items:[1,14,12]},
- {name:'Move',tip:'Push, pull and slip',items:[4,8,17,9]},
+ {name:'Move',tip:'Push, pull and slip',items:[4,8,17,9,21]},
  {name:'Defend',tip:'Something to hide behind',items:[2,11,18]}
 ];
