@@ -1,3 +1,5 @@
+import {sin,cos,exp,hypot} from './exact.js';
+const square=v=>v*v;
 export const GRAVITY = 10.5;
 export const WORLD = {minX:-27,maxX:27,minZ:-7,maxZ:7,nx:216,nz:48};
 export const WEAPONS = [
@@ -37,25 +39,25 @@ export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Three authored silhouettes per arena, with reproducible small ridge offsets.
 // Spawn shelves stay level so every layout is playable from either side.
 export function baseHeight(x,z,area=0,layout=0){
- const variant=((layout%3)+3)%3,jitter=Math.sin(Math.floor(layout/3)*12.9898)*.65;
- const dune=(cx,h,width)=>h*Math.exp(-1*((x-cx-jitter*Math.sin(cx))/width)**2);
- const roll=.13*Math.sin(x*.95+z*.4)+.1*Math.cos(z*1.1+x*.3);
+ const variant=((layout%3)+3)%3,jitter=sin(Math.floor(layout/3)*12.9898)*.65;
+ const dune=(cx,h,width)=>h*exp(-square((x-cx-jitter*sin(cx))/width));
+ const roll=.13*sin(x*.95+z*.4)+.1*cos(z*1.1+x*.3);
  let h;
  if(area===1){
   const profiles=[[[0,7.8,3],[-10,4.9,2.8],[10,4.9,2.8]],[[0,8,2.8],[-7,5.5,2.5],[8,6,2.5]],[[0,7.6,2.5],[-11,5.4,3],[11,5.4,3]]];
-  h=.8+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.3*Math.cos(z*.7+x*.2)+roll;
+  h=.8+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.3*cos(z*.7+x*.2)+roll;
  }else if(area===2){
   const shift=[0,1.2,-1.2][variant];h=1.1;
   for(const c of [-10+shift,9+shift])h+=dune(c-3,4.6,2.1)+dune(c+3,4.6,2.1);
-  h+=dune(0,2.8,2.6)+.35*Math.cos(z*.65)+roll;
+  h+=dune(0,2.8,2.6)+.35*cos(z*.65)+roll;
  }else if(area===3){
   const profiles=[[[0,5.2,4.2],[-8.5,3.2,2.2],[8.5,3.2,2.2]],[[-4,5.6,2.6],[4,5.6,2.6],[-11,3.4,2],[11,3.4,2]],[[0,3.2,2],[-7,5.4,3.2],[7,5.4,3.2]]];
-  h=.8+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.3*Math.cos(z*.8+x*.9)*Math.sin(x*.7)+roll;
+  h=.8+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.3*cos(z*.8+x*.9)*sin(x*.7)+roll;
  }else{
   const profiles=[[[0,4.4,3],[-10,4.7,3.1],[10,4.7,3.1]],[[0,5.4,3.5],[-9,3.9,2.6],[10,4.3,2.9]],[[0,3.7,2.7],[-11,5.3,3.4],[9,5.2,3.2]]];
-  h=.7+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.24*Math.cos(z*.55+x*.18)+roll;
+  h=.7+profiles[variant].reduce((sum,[c,a,w])=>sum+dune(c,a,w),0)+.24*cos(z*.55+x*.18)+roll;
  }
- for(const spawn of AREAS[area].spawns){const blend=Math.exp(-1*((x-spawn)/2.6)**4);h=h*(1-blend)+(2.1+.05*Math.cos(z*.6))*blend;}
+ for(const spawn of AREAS[area].spawns){const blend=exp(-square(square((x-spawn)/2.6)));h=h*(1-blend)+(2.1+.05*cos(z*.6))*blend;}
  return Math.max(.5,h);
 }
 export function windForRound(seed,turn,difficulty='tactical',area=0){const round=Math.floor((turn-1)/2);let n=(seed+round*2654435761)>>>0;n=Math.imul(n^(n>>>16),2246822507)>>>0;const unit=(n%10001)/10000;return Math.round((unit*2-1)*CHALLENGES[difficulty].wind*AREAS[area].wind*10)/10||0;}
@@ -64,8 +66,8 @@ export class Terrain {
  constructor(area=0,layout=0){this.reset(area,layout);}
  reset(area=this.area??0,layout=this.layout??0){this.area=area;this.layout=layout;this.heights=new Float32Array((WORLD.nx+1)*(WORLD.nz+1));for(let z=0;z<=WORLD.nz;z++)for(let x=0;x<=WORLD.nx;x++){const wx=WORLD.minX+x/WORLD.nx*54,wz=WORLD.minZ+z/WORLD.nz*14;this.heights[z*(WORLD.nx+1)+x]=baseHeight(wx,wz,area,layout);}}
  height(x,z=0){const fx=clamp((x+27)/54*WORLD.nx,0,WORLD.nx-.00001),fz=clamp((z+7)/14*WORLD.nz,0,WORLD.nz-.00001);const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,n=WORLD.nx+1,h=this.heights;return h[iz*n+ix]*(1-u)*(1-v)+h[iz*n+ix+1]*u*(1-v)+h[(iz+1)*n+ix]*(1-u)*v+h[(iz+1)*n+ix+1]*u*v;}
- deform(cx,cz,r,build=false){const x0=Math.max(0,Math.floor((cx-r+27)*4)),x1=Math.min(WORLD.nx,Math.ceil((cx+r+27)*4)),kz=WORLD.nz/14,z0=Math.max(0,Math.floor((cz-r+7)*kz)),z1=Math.min(WORLD.nz,Math.ceil((cz+r+7)*kz));for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const wx=-27+x/WORLD.nx*54,wz=-7+z/WORLD.nz*14,d=Math.hypot(wx-cx,wz-cz);if(d>=r)continue;const i=z*(WORLD.nx+1)+x,q=1-d/r;if(build)this.heights[i]+=1.7*q*q;else this.heights[i]=Math.max(.14,this.heights[i]-r*.65*Math.sqrt(1-(d/r)**2));}}
+ deform(cx,cz,r,build=false){const x0=Math.max(0,Math.floor((cx-r+27)*4)),x1=Math.min(WORLD.nx,Math.ceil((cx+r+27)*4)),kz=WORLD.nz/14,z0=Math.max(0,Math.floor((cz-r+7)*kz)),z1=Math.min(WORLD.nz,Math.ceil((cz+r+7)*kz));for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const wx=-27+x/WORLD.nx*54,wz=-7+z/WORLD.nz*14,d=hypot(wx-cx,wz-cz);if(d>=r)continue;const i=z*(WORLD.nx+1)+x,q=1-d/r;if(build)this.heights[i]+=1.7*q*q;else this.heights[i]=Math.max(.14,this.heights[i]-r*.65*Math.sqrt(1-square(d/r)));}}
 }
-export function launch(x,y,angle,power,direction,weapon=0){const a=angle*Math.PI/180,speed=(8+power*.22)*(weapon===7?1.28:1);return {x:x+direction*Math.cos(a)*1.55,y:y+1.26+Math.sin(a)*1.55,vx:direction*Math.cos(a)*speed,vy:Math.sin(a)*speed,z:0,age:0,bounces:0};}
+export function launch(x,y,angle,power,direction,weapon=0){const a=angle*Math.PI/180,speed=(8+power*.22)*(weapon===7?1.28:1);return {x:x+direction*cos(a)*1.55,y:y+1.26+sin(a)*1.55,vx:direction*cos(a)*speed,vy:sin(a)*speed,z:0,age:0,bounces:0};}
 export function stepProjectile(p,dt,wind=0,gravity=GRAVITY){p.x+=p.vx*dt+.5*wind*dt*dt;p.vx+=wind*dt;p.y+=p.vy*dt-.5*gravity*dt*dt;p.vy-=gravity*dt;p.age+=dt;}
 export function blastDamage(distance,weapon){return Math.round(weapon.damage*clamp(1-distance/(weapon.radius+1.0),0,1));}

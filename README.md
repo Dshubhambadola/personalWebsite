@@ -36,11 +36,29 @@ The game is served at [/games/backyard-battalion/](https://shubhambadola.com/gam
 - Rules are separate from the page: `battle.js`, `physics.js`, `ai.js`, `roster.js` (tanks, rivals, paint) and `progress.js` (saves) have no DOM or Three.js. `stage.js`, `tank-models.js`, `areas.js`, `weapon-fx.js` and `smoke.js` draw, using the finishes in `surfaces.js` and the lens effects in `post.js`; `audio.js` synthesises every sound and the music; `game.js` ties them together.
 - Graphics settings: High adds contact shadows and background blur, Medium keeps glow and colour grading, Low draws directly. Auto starts High on computers and Medium on touch devices, then steps down when frames are slow. Scenery is merged at load; mark anything that moves with `userData.live`.
 - Progress and settings stay in the browser's local storage. Fredoka and Nunito are bundled under the SIL Open Font License in `fonts/`.
-- All gameplay and computer planning run in the visitor's browser. No account, backend, analytics, remote API or external CDN is required.
+- Solo and same-device play run entirely in the visitor's browser. No account, analytics or external CDN is used. Only **Play a friend online** contacts a server: the small room server in `server/battalion-rooms/`.
 - The portfolio loads only a lightweight promo stylesheet; the game renderer loads only when a visitor opens the game.
-- Computer planning uses a same-origin module Worker. Its scoped CSP allows only local scripts/styles/workers and retains blocked network connections, frames and privileged browser permissions.
+- Computer planning uses a same-origin module Worker. Its scoped CSP allows only local scripts/styles/workers and a WebSocket to `rooms.shubhambadola.com`, and retains blocked frames and privileged browser permissions.
 - The portfolio's original security policy continues to apply outside the game. No inline scripts, inline style attributes or `unsafe-eval` are needed.
 - Game assets revalidate on each visit to avoid stale code after an automatic deployment.
+
+### Online rooms
+
+Two browsers run the same match. The server (`server/battalion-rooms/`, a Cloudflare Worker with one SQLite-backed Durable Object per room) only decides who sits where and the order of moves. Because both sides must reach the same result, `battle.js` and `physics.js` may only use basic arithmetic, `Math.sqrt` and the functions in `exact.js`; a test enforces this. Refreshing replays the match from its move list. Rooms hold tank choices and moves, no personal details, and are cleared about an hour after the last activity.
+
+Deploy once, and again whenever that folder changes. `shubhambadola.com` must be a zone in the same Cloudflare account:
+
+```bash
+cd server/battalion-rooms
+npx wrangler@4 login
+npx wrangler@4 deploy
+```
+
+Open https://rooms.shubhambadola.com to confirm it says the rooms are open. Until then the game explains that online rooms can't be reached, and everything else works. To try it locally, run this beside the usual preview server:
+
+```bash
+cd server/battalion-rooms && npx wrangler@4 dev --var ORIGINS:localhost,127.0.0.1
+```
 
 Run these checks from the repository root with Node.js 22 or later:
 
