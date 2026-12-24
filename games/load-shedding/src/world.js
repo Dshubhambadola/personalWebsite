@@ -1,13 +1,17 @@
 // Shanti Sadan as you see it: rooms, rain, lamps and neighbours. It only draws; the rules live in shared/.
-import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=7f39fd82';
-import {free,CEIL,ROOMS,WALLS,LOWS,OPENINGS,PROPS,SPOTS,BULBS,ALTAR,METER,cell,sees} from './shared/house.js?v=7f39fd82';
-import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=7f39fd82';
-import {bakePlan,lit,U} from './light.js?v=7f39fd82';
-import {Kit} from './build.js?v=7f39fd82';
-import {furnish,HATCH} from './furniture.js?v=7f39fd82';
-import {Person,scareFace,itemMesh} from './people.js?v=7f39fd82';
-import {Lens} from './lens.js?v=7f39fd82';
-export const QUALITY={high:{ratio:1.6,shadow:1024,others:2,samples:4,tex:512,rain:520},medium:{ratio:1.15,shadow:1024,others:1,samples:2,tex:512,rain:360},low:{ratio:1,out:1.5,grain:.5,shadow:512,others:0,samples:0,tex:256,rain:200}};
+import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=c4be09a9';
+import {free,CEIL,ROOMS,WALLS,LOWS,OPENINGS,PROPS,SPOTS,BULBS,ALTAR,METER,cell,sees} from './shared/house.js?v=c4be09a9';
+import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=c4be09a9';
+import {bakePlan,lit,U} from './light.js?v=c4be09a9';
+import {Kit} from './build.js?v=c4be09a9';
+import {furnish,HATCH} from './furniture.js?v=c4be09a9';
+import {Person,itemMesh,eyeMat} from './people.js?v=c4be09a9';
+import {hairMap} from './faces.js?v=c4be09a9';
+import {Woman,Haunting} from './spirit.js?v=c4be09a9';
+import {torchHand,claw} from './hands.js?v=c4be09a9';
+import {ease} from './glide.js?v=c4be09a9';
+import {Lens} from './lens.js?v=c4be09a9';
+export const QUALITY={high:{ratio:1.6,shadow:1024,others:2,samples:4,tex:512,rain:520},medium:{ratio:1.15,shadow:1024,others:1,samples:2,tex:512,rain:360,body:.8},low:{ratio:1,out:1.5,grain:.5,shadow:512,others:0,samples:0,tex:256,rain:200,body:.6}};
 const PAINT={T:['#6f4d38','#c7ae7e'],K:['#c9cdbd','#b7bd9f'],J:['#5d7a5e','#d0a890'],S:['#4c6f86','#c3c9ba'],P:['#a7482a','#dc9a4a'],W:['#6d756c','#949a8e'],M:['#4c5a55','#9aa394'],L:['#6b5746','#8f7d66'],D:['#5c8591','#c2cfca'],C:['#7a6a3a','#cdb97c'],R:['#4d2630','#8a5b58'],N:['#a97a85','#d3b9ad'],h:['#3e706c','#d2c193'],c:['#3e706c','#d2c193'],'#':['#5e574a','#6d6556']};
 const FLOOR={T:['wood','#8e6b4c'],K:['tile','#a8a48d'],J:['tile','#a7705a'],S:['stone','#8f8c7c'],P:['tile','#b88a5a'],W:['stone','#6f7770'],M:['stone','#73776c'],L:['stone','#6c6252'],D:['stone','#7f8a86'],C:['tile','#9c8f63'],R:['wood','#6b4a40'],N:['tile','#a18a8c']};
 const ONE=new Vector3(1,1,1);
@@ -21,6 +25,7 @@ export class World{
   const pause=()=>new Promise(r=>setTimeout(r));step(.1);const tex=surfaces(this.q.tex);U.uGrime.value=tex.plaster;await pause();step(.35);bakePlan();await pause();step(.55);
   const ROUGH={plaster:.93,tile:.42,stone:.5,wood:.72,cloth:.97,metal:.48,plain:.62},BUMP={plaster:1.6,tile:1.2,stone:2.2,wood:1.2,cloth:.8,metal:.5,plain:.2};this.mat={};
   for(const k of Object.keys(ROUGH))this.mat[k]=lit(new MeshStandardMaterial({map:tex[k],vertexColors:true,roughness:ROUGH[k],metalness:k==='metal'?.25:0,bumpMap:this.q.tex>300?tex[k]:null,bumpScale:BUMP[k]}),{grime:k==='plaster'?.75:k==='stone'||k==='tile'?.4:0});
+  this.mat.hair=lit(new MeshStandardMaterial({map:hairMap(this.q.tex/2),vertexColors:true,roughness:.42}));this.mat.eye=eyeMat();
   this.pics=pictures();this.board=signs();this.mat.pic=lit(new MeshStandardMaterial({map:this.pics.map,vertexColors:true,roughness:.7}));this.mat.sign=lit(new MeshStandardMaterial({map:this.board.map,vertexColors:true,roughness:.8}));this.glow=glow();
   this.scene.add(this.shell());await pause();step(.75);const k=new Kit();furnish(k,PROPS);this.decor(k);this.scene.add(k.group(this.mat));await pause();step(.88);
   this.doors();this.hatches();this.lamps();this.rainfall();this.sheets();this.torches();this.grille();this.fuseLamps();this.extras();step(1);
@@ -95,21 +100,24 @@ export class World{
  setFuses(done,need){if(this.pips.children.length!==need){this.pips.clear();for(let i=0;i<need;i++){const m=new Mesh(new SphereGeometry(.022,10,8),new MeshBasicMaterial());m.position.set(29.42,1.72-Math.floor(i/4)*.16,9.42-(i%4)*.13);this.pips.add(m);}}this.pips.children.forEach((m,i)=>i<done?m.material.color.setRGB(2.6,1.3,.25):m.material.color.setRGB(.12,.03,.02));}
  extras(){
   const k=new Kit();for(const x of[-.06,.06]){k.box('plain','#7a4a2a',x,.02,0,.08,.03,.23,0,x*3);k.box('plain','#a3271b',x,.045,.04,.085,.02,.04,0,x*3);}this.slippers=Array.from({length:6},()=>{const kk=new Kit();for(const x of[-.06,.06]){kk.box('plain','#7a4a2a',x,.02,0,.08,.03,.23,0,x*3);kk.box('plain','#a3271b',x,.045,.04,.085,.02,.04,0,x*3);}const g=kk.group(this.mat);g.visible=false;this.scene.add(g);return g;});k.parts.clear();
-  this.face=scareFace(this.mat);this.face.visible=false;this.camera.add(this.face);
+  const d=this.q.body??1;this.woman=new Woman(this.mat,d);this.haunting=new Haunting(this.woman);this.scene.add(this.woman.root);
   // Somebody upstairs, seen only by lightning.
-  const w=new Kit();w.tube('cloth','#0a0a0b',0,.75,0,.16,.3,1.5,10);w.ball('plain','#0a0a0b',0,1.6,0,.14,1,1.2,1);this.watcher=w.group(this.mat);this.watcher.position.set(18.8,CEIL+.15,14.45);this.watcher.visible=false;this.scene.add(this.watcher);
-  const v=new Kit();v.tube('metal','#9aa29d',0,0,0,.02,.022,.17,10,Math.PI/2);v.tube('metal','#c3c9c4',0,0,-.1,.026,.038,.05,12,Math.PI/2);v.ball('plain','#7c4e31',.004,-.03,.03,.034,1,.85,1.4);v.tube('cloth','#5a6068',.03,-.07,.2,.035,.05,.28,10,Math.PI/2+.35);this.near={};for(const k of['metal','plain','cloth','wood'])this.near[k]=new MeshBasicMaterial({map:this.mat[k].map,vertexColors:true,fog:false});this.fist=v.group(this.near,{cast:false});this.fist.position.set(.24,-.21,-.42);this.camera.add(this.fist);this.carry=new Group();this.carry.position.set(-.22,-.2,-.45);this.camera.add(this.carry);
+  this.watcher=new Woman(this.mat,.4,{shadow:true}).root;this.watcher.position.set(18.8,CEIL+.15,14.45);this.watcher.rotation.y=Math.PI;this.scene.add(this.watcher);
+  this.near={};for(const k of['metal','plain','cloth','wood'])this.near[k]=new MeshBasicMaterial({map:this.mat[k].map,vertexColors:true,fog:false});this.fist=new Group();this.fist.position.set(.21,-.2,-.4);this.camera.add(this.fist);this.dress(0);
+  this.grim=Object.fromEntries(['plain','cloth'].map(k=>[k,new MeshBasicMaterial({map:this.mat[k].map,vertexColors:true,fog:false,color:new Color(.3,.31,.33)})]));this.claws=[-1,1].map(s=>{const g=claw(s,this.grim);g.visible=false;this.camera.add(g);return g;});this.reach=0;this.carry=new Group();this.carry.position.set(-.22,-.2,-.45);this.camera.add(this.carry);
  }
  // The scene may be drawn small on a slow machine, but the last step, with its grain, is always drawn sharp.
  resize(w,h){this.w=w;this.h=h;const dpr=Math.min(devicePixelRatio||1,2),p=Math.min(dpr,this.q.ratio)*this.scale,o=Math.min(dpr,this.q.out??this.q.ratio),px=(v,k)=>Math.max(2,Math.round(v*k)),c=this.renderer.domElement;this.renderer.setPixelRatio(1);if(c.width!==px(w,o)||c.height!==px(h,o))this.renderer.setSize(px(w,o),px(h,o),false);this.lens.size(px(w,p),px(h,p));this.camera.aspect=w/h;this.camera.fov=w<h?84:72;this.camera.updateProjectionMatrix();}
  // Drop the picture size a little when frames are slow, and win it back when they are not.
  pacing(ms){this.slow=(this.slow??16)*.96+ms*.04;this.sinceScale=(this.sinceScale??0)+ms;if(this.sinceScale<2500||document.hidden)return;if(this.slow>24&&this.scale>.5){if(this.raised===this.scale)this.best=this.scale-.06;this.scale=Math.max(.5,this.scale-.12);this.sinceScale=0;this.resize(this.w,this.h);}else if(this.slow<18&&this.scale<(this.best??1)){this.scale=Math.min(this.best??1,this.scale+.06);this.sinceScale=-5000;this.raised=this.scale;this.resize(this.w,this.h);}}
- setPeople(list){for(const [seat,p]of this.people)if(!list.some(q=>q.seat===seat&&q.look===p.look&&q.name===p.name)){p.dispose();this.people.delete(seat);}for(const q of list)if(!this.people.has(q.seat)){const p=new Person(q.look,q.name,this.mat,this.glow);p.root.visible=false;this.scene.add(p.root);this.people.set(q.seat,p);}}
+ setPeople(list){for(const [seat,p]of this.people)if(!list.some(q=>q.seat===seat&&q.look===p.look&&q.name===p.name)){p.dispose();this.people.delete(seat);}for(const q of list)if(!this.people.has(q.seat)){const p=new Person(q.look,q.name,this.mat,this.glow,{detail:this.q.body??1});p.root.visible=false;this.scene.add(p.root);this.people.set(q.seat,p);}}
  setItem(holder,kind){if(holder.kind===kind)return;holder.kind=kind;const mesh=kind?itemMesh(kind,holder.hold?this.mat:this.near):null;if(holder.hold)holder.hold(mesh);else{holder.clear();if(mesh)holder.add(mesh);}}
  setSpots(list){list.forEach((s,i)=>{this.want[i]=s?1:0;const b=this.bundles[i];if(s===2&&!b){const k=new Kit();k.ball('cloth','#b0843c',0,0,0,.07,1.2,.7,1);const g=k.group(this.mat),p=SPOTS[i].prop;g.position.set(p.x+p.fx*(p.d/2+.16),HATCH[p.k][0]+.12,p.z+p.fz*(p.d/2+.16));this.scene.add(g);this.bundles[i]=g;}else if(s!==2&&b){this.scene.remove(b);this.bundles[i]=null;}});}
  strike(){this.bolt=1;this.nextBolt=16+Math.random()*30;this.watcher.visible=Math.random()<.4;return 600+Math.random()*2200;}
  knock(x,z){this.dim=1;U.uDim.value.set(x,z,0,1);let best=-1,far=5;this.leafs.forEach((l,i)=>{const d=Math.hypot(l.x-x,l.z-z);if(d<far){far=d;best=i;}});if(best>=0)this.rattle.push({i:best,t:0});}
- scare(on){this.face.visible=on;this.scareT=0;}
+ // Your own sleeve, and your own skin.
+ dress(look){if(this.dressed===look)return;this.dressed=look;for(const o of this.fist.children)for(const m of o.children)m.geometry.dispose();this.fist.clear();this.fist.add(torchHand(look,this.near));}
+ scare(on){const w=this.woman;this.haunting.hide();w.mode=on?'scare':'none';w.opacity(on?1:0);w.glow(.8);this.scareT=0;}
  update(dt,s){
   this.time+=dt;const t=this.time;U.uTime.value=t;U.uCam.value.copy(this.camera.position);
   // Power: it dies with a stutter and comes back with one.
@@ -118,18 +126,20 @@ export class World{
   this.dim=Math.max(0,this.dim-dt*.75);U.uDim.value.w=this.dim*(this.calm?.6:Math.random()<.5?1:.35);
   this.nextBolt-=dt;let strike=0;if(this.nextBolt<0)strike=this.strike();this.bolt=Math.max(0,this.bolt-dt*1.7);const b=this.calm?this.bolt*.35:this.bolt*(this.bolt>.72||this.bolt<.5?1:.2);if(this.bolt<=0)this.watcher.visible=false;U.uMoon.value=.34+b*5.5;this.scene.background.setRGB(.012+b*.1,.02+b*.13,.032+b*.17);
   const lamp=s.lamp?(.86+.14*Math.sin(t*11)*Math.sin(t*6.7)):0;s.lampBlue?U.uLamp.value.setRGB(.16*lamp,.45*lamp,1.5*lamp):U.uLamp.value.setRGB(1.3*lamp,.62*lamp,.2*lamp);this.flame.visible=!!s.lamp;if(s.lamp){this.flame.material.color.setRGB(...(s.lampBlue?[.35,.8,2.4]:[2.2,1.1,.35]));this.flame.scale.set(.34+.03*Math.sin(t*13),.5+.08*Math.sin(t*9.3),1);}
-  U.uAmb.value.setRGB(...(s.ghost?[.16,.24,.3]:[.026,.036,.05]));U.uEye.value.setRGB(...(s.haunt?[.85,.5,.44]:s.ghost?[.1,.16,.2]:[.085*(this.bounce??0),.066*(this.bounce??0),.046*(this.bounce??0)]));
+  U.uAmb.value.setRGB(...(s.ghost?[.4,.58,.7]:[.026,.036,.05]));U.uEye.value.setRGB(...(s.haunt?[.85,.5,.44]:s.ghost?[.62,.86,1]:[.085*(this.bounce??0),.066*(this.bounce??0),.046*(this.bounce??0)]));
   for(let i=0;i<this.slide.length;i++)if(Math.abs(this.slide[i]-this.want[i])>.004){this.slide[i]+=(this.want[i]-this.slide[i])*Math.min(1,dt*7);this.place(i);}
   this.gateTo=s.shut?1:0;if(this.gateAt!==this.gateTo){this.gateAt+=Math.sign(this.gateTo-this.gateAt)*Math.min(Math.abs(this.gateTo-this.gateAt),dt*2.6);this.gate.position.z=12.55+.95*this.gateAt;}
   this.rattle=this.rattle.filter(r=>{r.t+=dt;this.swing(r.i,r.t<1.1?Math.abs(Math.sin(r.t*26))*.13*(1.1-r.t):0);return r.t<1.1;});
   for(const m of this.cloths){if(Math.hypot(m.position.x-this.camera.position.x,m.position.z-this.camera.position.z)>11)continue;const a=m.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){const y=-m.base[i+1],x=m.base[i];a[i+2]=(Math.sin(t*1.1+x*2.4+m.position.x*3)*.05+Math.sin(t*.53+m.position.z*5)*.08)*y;}m.geometry.attributes.position.needsUpdate=true;}
-  if(this.face.visible){this.scareT+=dt;const q=Math.min(1,this.scareT*5.5),j=.012;this.face.position.set((Math.random()-.5)*j,.05+(Math.random()-.5)*j,-1.35+q*.86);this.face.rotation.set(.1+Math.random()*.03,(Math.random()-.5)*.1,Math.sin(t*37)*.1);}
+  const w=this.woman;if(w.mode==='scare'){this.scareT+=dt;const q=this.scareT;w.pose(dt,'lunge',Math.min(1,q*4));w.lunge(this.camera.position,this.camera.rotation.y,q*4.6,q>.16?.02:.004);}
+  // Your hands, when they are not yours.
+  this.reach+=((s.grab?1:0)-this.reach)*ease(9,dt);const on=!!s.claws;this.claws.forEach((g,i)=>{const e=i?1:-1;g.visible=on;if(on){const r=this.reach,b=Math.sin(t*1.7+i)*.008,j=Math.sin(t*13+i*2)*.004*(.3+r);g.position.set(e*(.27-r*.1)+j,-.27+b+r*.1,-.4-r*.16);g.rotation.set(.22+r*.32+b,e*(.2+r*.08),e*(-.28-r*.3));}});
   return strike;
  }
  // Your own torch lags a little behind your eyes, like a hand would.
  light(on,level,wobble,scare){
   const c=this.camera,to=new Vector3(0,0,-1).applyQuaternion(c.quaternion);this.hand.lerp(to,.22).normalize();// Pulled back from walls, and softened up close, so it never burns white against one.
-  const h=this.hand,flat=Math.hypot(h.x,h.z)||1;let ahead=0;while(ahead<3.6&&free(c.position.x+h.x/flat*(ahead+.2),c.position.z+h.z/flat*(ahead+.2),.02))ahead+=.2;const o=new Vector3(.23,-.2,-Math.max(.06,Math.min(.62,ahead-.15))).applyQuaternion(c.quaternion);this.soft=(this.soft??1)+(Math.max(.13,Math.min(1,ahead/3.4))-(this.soft??1))*.12;level*=this.soft;this.mine.position.copy(c.position).add(o);this.mine.target.position.copy(c.position).addScaledVector(this.hand,6);if(scare){const f=new Vector3(0,0,-1).applyQuaternion(c.quaternion);this.hand.copy(f);this.mine.position.copy(c.position).addScaledVector(f,.05);this.mine.position.y-=.34;this.mine.target.position.copy(c.position).addScaledVector(f,.55);this.mine.target.position.y+=.06;}this.mine.intensity=scare?2.6:on?level*(wobble||1)*40:0;this.bounce=on||scare?level*(wobble||1):0;this.fist.visible=on&&!scare;const lum=.03+.42*U.uPower.value+.16*(on?1:0);for(const k in this.near)this.near[k].color.setRGB(lum,lum*.95,lum*.86);this.fist.position.y=-.21+Math.sin(this.time*7)*.004;
+  const h=this.hand,flat=Math.hypot(h.x,h.z)||1;let ahead=0;while(ahead<3.6&&free(c.position.x+h.x/flat*(ahead+.2),c.position.z+h.z/flat*(ahead+.2),.02))ahead+=.2;const o=new Vector3(.23,-.2,-Math.max(.06,Math.min(.62,ahead-.15))).applyQuaternion(c.quaternion);this.soft=(this.soft??1)+(Math.max(.13,Math.min(1,ahead/3.4))-(this.soft??1))*.12;level*=this.soft;this.mine.position.copy(c.position).add(o);this.mine.target.position.copy(c.position).addScaledVector(this.hand,6);if(scare){const f=new Vector3(0,0,-1).applyQuaternion(c.quaternion);this.hand.copy(f);this.mine.position.copy(c.position).addScaledVector(f,.05);this.mine.position.y-=.42;this.mine.target.position.copy(c.position).addScaledVector(f,.55);this.mine.target.position.y+=.06;}this.mine.intensity=scare?5.5:on?level*(wobble||1)*40:0;this.bounce=on||scare?level*(wobble||1):0;this.fist.visible=on&&!scare;const lum=.03+.42*U.uPower.value+.16*(on?1:0);for(const k in this.near)this.near[k].color.setRGB(lum,lum*.95,lum*.86);this.fist.position.y=-.2+Math.sin(this.time*1.6)*.003;
  }
  // Two of the nearest visible torches carried by others are real lights; the rest are only seen.
  borrow(list){list.sort((a,b)=>a.d-b.d);this.theirs.forEach((l,i)=>{const p=list[i];if(!p){l.intensity=0;return;}const dir=new Vector3(-Math.sin(p.yaw),-.1,-Math.cos(p.yaw));l.position.set(p.x+dir.x*.35,1.2,p.z+dir.z*.35);l.target.position.set(p.x+dir.x*6,.75,p.z+dir.z*6);l.intensity=26*p.flick;});}

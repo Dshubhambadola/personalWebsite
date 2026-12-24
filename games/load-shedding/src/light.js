@@ -1,8 +1,8 @@
 // Bulb light is worked out once on the floor plan: for every 12 cm of the building, which bulbs can be seen past
 // the walls, how bright, and from which way. Every material reads that plan, so a room full of people costs one
 // texture lookup instead of twenty lamps, and light never leaks through a wall.
-import {DataTexture,LinearFilter,Vector2,Vector3,Vector4,Color,UnsignedByteType} from '../vendor/three.js?v=7f39fd82';
-import {W,D,BULBS,WALLS,PROPS,ALTAR,sees,cell} from './shared/house.js?v=7f39fd82';
+import {DataTexture,LinearFilter,Vector2,Vector3,Vector4,Color,UnsignedByteType} from '../vendor/three.js?v=c4be09a9';
+import {W,D,BULBS,WALLS,PROPS,ALTAR,sees,cell} from './shared/house.js?v=c4be09a9';
 const STEP=.125,NX=W/STEP,NZ=D/STEP,HUE={warm:[1,.66,.34],tube:[.72,.95,.86],red:[1,.2,.13]};
 const tex=a=>{const t=new DataTexture(a,NX,NZ);t.type=UnsignedByteType;t.minFilter=t.magFilter=LinearFilter;t.needsUpdate=true;return t;};
 export const U={uPlan:{value:null},uWay:{value:null},uGrime:{value:null},uPower:{value:1},uMoon:{value:.4},uLamp:{value:new Color(0,0,0)},uAmb:{value:new Color(.01,.014,.02)},uEye:{value:new Color(0,0,0)},uDim:{value:new Vector4(0,0,0,0)},uSize:{value:new Vector2(W,D)},uTime:{value:0},uCam:{value:new Vector3()}};

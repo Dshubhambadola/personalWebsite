@@ -39,7 +39,7 @@
 # Load Shedding needs the microphone, its own room server, and Google Fonts for its signboards.
 /games/load-shedding/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'none'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src https://fonts.gstatic.com; connect-src wss://nights.shubhambadola.com; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'none'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data:; font-src https://fonts.gstatic.com; connect-src 'self' wss://nights.shubhambadola.com; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()
   ! Cache-Control

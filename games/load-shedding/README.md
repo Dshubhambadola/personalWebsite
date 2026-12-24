@@ -13,6 +13,12 @@ The living win by fitting every fuse, or by trapping the spirit enough times (tw
 
 Taken players become ghosts. They still want the living to win: they can see who it is in, talk to other ghosts, and knock to warn the living. Computer neighbours run from a knock too. A lemon and chilli charm saves its holder once, matches light the lamp in the puja room, and batteries refill the torch.
 
+## What haunts the house
+
+- **The woman in white** is only on your own screen. In the dark she stands at the edge of your view and is gone when you look properly, she comes at you if the spirit takes you, and ghosts see her leaning over whoever is possessed. She can't hurt anyone and is never a clue: where she stands is chosen without knowing who has the spirit, and How to play says so. **Softer scares** keeps her away.
+- **The house makes noises**: anklets, a hummed lullaby, creaks, a far-off dog. These are not clues either.
+- **The music follows your own danger**, the same number that makes your torch stutter, so it never tells you more than the torch does. It steps back while somebody is speaking.
+
 ## Telling players what to do
 
 - A card before the first two nights gives the goal, what is against you, and what may happen to you. A solo night waits while it is open.
@@ -49,13 +55,18 @@ All of these words live in `src/goals.js`, apart from the cards in `src/ui.js`. 
 | Torch, floor plan | F, hold Tab | Torch, Map |
 | Microphone | M, or hold V if chosen in Settings | Mic, or hold Mic if chosen in Settings |
 
-Settings include volumes, look speed, picture quality, **Softer scares** and **Less flashing**. Progress and settings stay in this browser.
+Walking is 3.1 metres a second and running 5.1, for seven seconds at a time. The possessed run at 5.5 and ghosts at 6.4. These are `PACE` in `src/shared/night.js`, and the server checks them.
+
+Settings include volumes (voices, sounds, music and rain separately), look speed, picture quality, **Softer scares** and **Less flashing**. Progress and settings stay in this browser.
 
 ## How it is built
 
 - `src/shared/` holds the whole game as plain data and functions: `house.js` (floor plan, walls, routes), `night.js` (rules), `neighbours.js` (computer players), `room.js` (seats and messages). The room server, solo play and the tests all run this same code, so it may not touch the page, the network or the clock.
 - The server decides everything and tells each browser only what that player may know. During a night only the possessed player and the dead are sent who the spirit is in.
-- `world.js`, `build.js`, `furniture.js`, `people.js`, `textures.js`, `light.js` and `lens.js` draw it. Everything is made in code, with bundled Three.js (MIT, `vendor/THREE-LICENSE.txt`). `sound.js` synthesises every sound.
+- `world.js`, `build.js`, `furniture.js`, `textures.js`, `light.js` and `lens.js` draw the house. Everything you see is made in code, with bundled Three.js (MIT, `vendor/THREE-LICENSE.txt`).
+- `people.js` moves the neighbours. `body.js` dresses them, `faces.js` paints their faces and hair, and `sculpt.js` holds the tools both use. `spirit.js` is the woman in white, and `hands.js` your own hands. Low picture quality builds them with fewer triangles.
+- `glide.js` makes movement smooth: it eases you round door frames, and draws other players along a curve through their last few updates, about a seventh of a second behind.
+- `sound.js` synthesises every sound effect. `music.js` plays the three recorded pieces in `music/`, all CC0, with sources in `music/CREDITS.txt`. They load after the game has opened, and it plays on without them.
 - `net.js` and `solo.js` offer the same interface, online and offline. `voice.js` handles calls, `goals.js` says what each player should do, `ui.js` draws the screens, and `main.js` ties it together.
 - Fonts (Yatra One and Mukta) load from Google Fonts, so opening the game contacts Google. The portfolio page itself does not.
 

@@ -1,5 +1,5 @@
 // The last step of every frame: tone, grain, and what fear, death and possession do to your sight.
-import {WebGLRenderTarget,HalfFloatType,LinearFilter,Scene,OrthographicCamera,Mesh,PlaneGeometry,ShaderMaterial,DepthTexture} from '../vendor/three.js?v=7f39fd82';
+import {WebGLRenderTarget,HalfFloatType,LinearFilter,Scene,OrthographicCamera,Mesh,PlaneGeometry,ShaderMaterial,DepthTexture} from '../vendor/three.js?v=c4be09a9';
 export class Lens{
  constructor(renderer,samples){this.renderer=renderer;this.target=new WebGLRenderTarget(4,4,{type:HalfFloatType,minFilter:LinearFilter,magFilter:LinearFilter,samples});
   this.u={map:{value:this.target.texture},time:{value:0},fear:{value:0},haunt:{value:0},ghost:{value:0},fade:{value:0},flash:{value:0},gain:{value:1.2},aspect:{value:1},grain:{value:1}};

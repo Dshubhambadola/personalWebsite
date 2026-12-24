@@ -1,7 +1,7 @@
 // A small kit for making things out of boxes and cylinders. Pieces with the same surface are merged, so the whole
 // building is drawn in a handful of calls.
-import {BoxGeometry,CylinderGeometry,SphereGeometry,PlaneGeometry,TorusGeometry,Color,Matrix4,Euler,Quaternion,Vector3,Float32BufferAttribute,Mesh,Group,mergeGeometries} from '../vendor/three.js?v=7f39fd82';
-import {SCALE} from './textures.js?v=7f39fd82';
+import {BoxGeometry,CylinderGeometry,SphereGeometry,PlaneGeometry,TorusGeometry,Color,Matrix4,Euler,Quaternion,Vector3,Float32BufferAttribute,Mesh,Group,mergeGeometries} from '../vendor/three.js?v=c4be09a9';
+import {SCALE} from './textures.js?v=c4be09a9';
 const tint=new Color(),M=new Matrix4(),E=new Euler(),Q=new Quaternion(),P=new Vector3(),S=new Vector3(1,1,1);
 export class Kit{
  constructor(){this.parts=new Map();this.here=new Matrix4();}
