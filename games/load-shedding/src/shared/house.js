@@ -1,5 +1,5 @@
 // The ground floor of Shanti Sadan, the chawl: its walls, furniture and hiding places.
-import {draw} from './plan.js?v=95520bc8';
+import {draw} from './plan.js?v=7f2a83a0';
 const row=(s,n)=>Array(n).fill(s);
 const PLAN=[
  ...row('TTTTTTTTKKKKKKKJJJJJJJSSSSSSSS',6),

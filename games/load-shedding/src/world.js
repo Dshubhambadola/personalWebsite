@@ -1,19 +1,19 @@
 // The place as you see it: rooms, lamps, weather and neighbours. It only draws; the rules live in shared/. What makes
 // one map look different from another is in chawl.js and pit.js.
-import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=95520bc8';
-import {CEIL} from './shared/plan.js?v=95520bc8';
-import {LOOK as CHAWL} from './chawl.js?v=95520bc8';
-import {LOOK as MINE} from './pit.js?v=95520bc8';
-import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=95520bc8';
-import {bakePlan,lit,U} from './light.js?v=95520bc8';
-import {Kit} from './build.js?v=95520bc8';
-import {furnish,HATCH} from './furniture.js?v=95520bc8';
-import {Person,itemMesh,eyeMat} from './people.js?v=95520bc8';
-import {hairMap} from './faces.js?v=95520bc8';
-import {Woman,Haunting} from './spirit.js?v=95520bc8';
-import {torchHand,claw} from './hands.js?v=95520bc8';
-import {ease} from './glide.js?v=95520bc8';
-import {Lens} from './lens.js?v=95520bc8';
+import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=7f2a83a0';
+import {CEIL} from './shared/plan.js?v=7f2a83a0';
+import {LOOK as CHAWL} from './chawl.js?v=7f2a83a0';
+import {LOOK as MINE} from './pit.js?v=7f2a83a0';
+import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=7f2a83a0';
+import {bakePlan,lit,U} from './light.js?v=7f2a83a0';
+import {Kit} from './build.js?v=7f2a83a0';
+import {furnish,HATCH} from './furniture.js?v=7f2a83a0';
+import {Person,itemMesh,eyeMat} from './people.js?v=7f2a83a0';
+import {hairMap} from './faces.js?v=7f2a83a0';
+import {Woman,Haunting} from './spirit.js?v=7f2a83a0';
+import {torchHand,claw} from './hands.js?v=7f2a83a0';
+import {ease} from './glide.js?v=7f2a83a0';
+import {Lens} from './lens.js?v=7f2a83a0';
 export const QUALITY={high:{ratio:1.6,shadow:1024,others:2,samples:4,tex:512,rain:520},medium:{ratio:1.15,shadow:1024,others:1,samples:2,tex:512,rain:360,body:.8},low:{ratio:1,out:1.5,grain:.5,shadow:512,others:0,samples:0,tex:256,rain:200,body:.6}};
 const LOOKS={chawl:CHAWL,mine:MINE},pause=()=>new Promise(r=>setTimeout(r));
 const ROUGH={plaster:.93,tile:.42,stone:.5,wood:.72,cloth:.97,metal:.48,plain:.62,rock:.96,gravel:.97,tin:.6},BUMP={plaster:1.6,tile:1.2,stone:2.2,wood:1.2,cloth:.8,metal:.5,plain:.2,rock:3,gravel:2.4,tin:1.4};
@@ -97,7 +97,7 @@ export class World{
   this.dim=Math.max(0,this.dim-dt*.75);U.uDim.value.w=this.dim*(this.calm?.6:Math.random()<.5?1:.35);
   this.nextBolt-=dt;let strike=0;if(this.nextBolt<0)strike=this.strike();this.bolt=Math.max(0,this.bolt-dt*1.7);const b=this.calm?this.bolt*.35:this.bolt*(this.bolt>.72||this.bolt<.5?1:.2);if(this.bolt<=0)this.watcher.visible=false;U.uMoon.value=.34+b*5.5;this.set.air(this,b,dt,s);
   const lamp=s.lamp?(.86+.14*Math.sin(t*11)*Math.sin(t*6.7)):0;s.lampBlue?U.uLamp.value.setRGB(.16*lamp,.45*lamp,1.5*lamp):U.uLamp.value.setRGB(1.3*lamp,.62*lamp,.2*lamp);this.flame.visible=!!s.lamp;if(s.lamp){this.flame.material.color.setRGB(...(s.lampBlue?[.35,.8,2.4]:[2.2,1.1,.35]));this.flame.scale.set(.34+.03*Math.sin(t*13),.5+.08*Math.sin(t*9.3),1);}
-  U.uAmb.value.setRGB(...(s.ghost?[.4,.58,.7]:[.026,.036,.05]));U.uEye.value.setRGB(...(s.haunt?[.85,.5,.44]:s.ghost?[.62,.86,1]:[.085*(this.bounce??0),.066*(this.bounce??0),.046*(this.bounce??0)]));
+  U.uAmb.value.setRGB(...(s.ghost?[1.02,1.32,1.48]:[.026,.036,.05]));U.uEye.value.setRGB(...(s.haunt?[.85,.5,.44]:s.ghost?[1.05,1.32,1.45]:[.085*(this.bounce??0),.066*(this.bounce??0),.046*(this.bounce??0)]));
   for(let i=0;i<this.slide.length;i++)if(Math.abs(this.slide[i]-this.want[i])>.004){this.slide[i]+=(this.want[i]-this.slide[i])*Math.min(1,dt*7);this.place(i);}
   this.gateTo=s.shut?1:0;if(this.gateAt!==this.gateTo){this.gateAt+=Math.sign(this.gateTo-this.gateAt)*Math.min(Math.abs(this.gateTo-this.gateAt),dt*2.6);this.gate.position[this.gateAlong]=this.gateFrom+.95*this.gateAt;}
   this.rattle=this.rattle.filter(r=>{r.t+=dt;this.swing(r.i,r.t<1.1?Math.abs(Math.sin(r.t*26))*.13*(1.1-r.t):0);return r.t<1.1;});

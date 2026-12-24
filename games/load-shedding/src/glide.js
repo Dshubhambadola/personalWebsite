@@ -1,6 +1,6 @@
 // Smooth movement: your own steps through tight doorways, and the other players between updates. Only sums here,
 // no page and no drawing, so the tests can walk about in it.
-import {here} from './here.js?v=95520bc8';
+import {here} from './here.js?v=7f2a83a0';
 export const ease=(rate,dt)=>1-Math.exp(-rate*dt); // the same feel at 30 frames a second as at 120
 export const stride=v=>.55+.2*v; // metres in one step, longer the faster you go
 // Walk, and when a door frame or the corner of a cupboard is in the way, ease round it instead of sticking.

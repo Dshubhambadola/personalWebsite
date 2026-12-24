@@ -1,9 +1,9 @@
 // How Shanti Sadan looks: painted rooms round a wet courtyard, two more floors above, washing, and rain.
-import {BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,PlaneGeometry,Color,AdditiveBlending,DoubleSide} from '../vendor/three.js?v=95520bc8';
-import {CEIL} from './shared/plan.js?v=95520bc8';
-import {dice} from './textures.js?v=95520bc8';
-import {lit,U} from './light.js?v=95520bc8';
-import {walls,doorways} from './masonry.js?v=95520bc8';
+import {BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,PlaneGeometry,Color,AdditiveBlending,DoubleSide} from '../vendor/three.js?v=7f2a83a0';
+import {CEIL} from './shared/plan.js?v=7f2a83a0';
+import {dice} from './textures.js?v=7f2a83a0';
+import {lit,U} from './light.js?v=7f2a83a0';
+import {walls,doorways} from './masonry.js?v=7f2a83a0';
 const PAINT={T:['#6f4d38','#c7ae7e'],K:['#c9cdbd','#b7bd9f'],J:['#5d7a5e','#d0a890'],S:['#4c6f86','#c3c9ba'],P:['#a7482a','#dc9a4a'],W:['#6d756c','#949a8e'],M:['#4c5a55','#9aa394'],L:['#6b5746','#8f7d66'],D:['#5c8591','#c2cfca'],C:['#7a6a3a','#cdb97c'],R:['#4d2630','#8a5b58'],N:['#a97a85','#d3b9ad'],h:['#3e706c','#d2c193'],c:['#3e706c','#d2c193'],'#':['#5e574a','#6d6556']};
 const FLOOR={T:['wood','#8e6b4c'],K:['tile','#a8a48d'],J:['tile','#a7705a'],S:['stone','#8f8c7c'],P:['tile','#b88a5a'],W:['stone','#6f7770'],M:['stone','#73776c'],L:['stone','#6c6252'],D:['stone','#7f8a86'],C:['tile','#9c8f63'],R:['wood','#6b4a40'],N:['tile','#a18a8c']};
 export const LOOK={
@@ -41,5 +41,6 @@ export const LOOK={
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('info',new Float32BufferAttribute(q,3));w.rainMat=new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,side:DoubleSide,uniforms:{time:U.uTime,moon:U.uMoon},vertexShader:'attribute vec3 info;uniform float time;varying float a;void main(){vec3 p=position;p.y=mod(p.y-time*info.z,9.);vec4 v=viewMatrix*vec4(p,1.);v.x+=info.x*.0045;v.y+=info.y*.34;a=info.y*smoothstep(26.,4.,-v.z);gl_Position=projectionMatrix*v;}',fragmentShader:'uniform float moon;varying float a;void main(){gl_FragColor=vec4(vec3(.5,.65,.8)*a*(.1+moon*.22),1.);}'});w.rain=new Mesh(g,w.rainMat);w.rain.frustumCulled=false;stage.add(w.rain);
   w.cloths=[];const c=['#d9d4c6','#c3cdd0','#d9d4c6','#a9838a','#d0c6a8','#d9d4c6'];[[2.7,18.2],[4.6,18.2],[6.4,18.2],[2.9,19.8],[4.8,19.8],[6.5,19.8]].forEach(([x,z],i)=>{const g=new PlaneGeometry(1.5,1.65,9,7);g.translate(0,-.83,0);const col=new Color(c[i]),a=new Float32Array(g.attributes.position.count*3);for(let j=0;j<a.length;j+=3)col.toArray(a,j);g.setAttribute('color',new Float32BufferAttribute(a,3));const m=new Mesh(g,w.clothMat??=Object.assign(lit(w.mat.cloth.clone()),{side:DoubleSide}));m.position.set(x,2.15,z);m.castShadow=m.receiveShadow=true;m.base=g.attributes.position.array.slice();stage.add(m);w.cloths.push(m);});
  },
- air(w,bolt){w.scene.background.setRGB(.012+bolt*.1,.02+bolt*.13,.032+bolt*.17);}
+ // The dead see further through the dark than the living.
+ air(w,bolt,dt,s){const f=w.scene.fog,k=1-Math.exp(-dt*3);f.near+=((s.ghost?18:9)-f.near)*k;f.far+=((s.ghost?75:34)-f.far)*k;w.scene.background.setRGB(.012+bolt*.1,.02+bolt*.13,.032+bolt*.17);}
 };

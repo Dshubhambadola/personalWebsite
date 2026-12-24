@@ -1,22 +1,22 @@
 // Load Shedding. This file runs the visit: menus, the connection, your own body, and what you hear and see.
-import {World} from './world.js?v=95520bc8';
-import {Sound} from './sound.js?v=95520bc8';
-import {Voice,loud} from './voice.js?v=95520bc8';
-import {Controls} from './controls.js?v=95520bc8';
-import {LOOKS} from './people.js?v=95520bc8';
-import {connect,makeCode,tidyCode} from './net.js?v=95520bc8';
-import {solo} from './solo.js?v=95520bc8';
-import {save,put} from './save.js?v=95520bc8';
-import {here,MAPS,go as moveTo} from './here.js?v=95520bc8';
-import {RULES,PACE,F_TORCH,F_RUN,ITEMS} from './shared/night.js?v=95520bc8';
-import {goal} from './goals.js?v=95520bc8';
-import {ease,stride,stroll,Pulse,Track} from './glide.js?v=95520bc8';
-import {fill,unfill,canFill,filled,awake,guard} from './phone.js?v=95520bc8';
-import * as ui from './ui.js?v=95520bc8';
+import {World} from './world.js?v=7f2a83a0';
+import {Sound} from './sound.js?v=7f2a83a0';
+import {Voice,loud} from './voice.js?v=7f2a83a0';
+import {Controls} from './controls.js?v=7f2a83a0';
+import {LOOKS} from './people.js?v=7f2a83a0';
+import {connect,makeCode,tidyCode} from './net.js?v=7f2a83a0';
+import {solo} from './solo.js?v=7f2a83a0';
+import {save,put} from './save.js?v=7f2a83a0';
+import {here,MAPS,go as moveTo} from './here.js?v=7f2a83a0';
+import {RULES,PACE,F_TORCH,F_RUN,F_CHOKED,ITEMS} from './shared/night.js?v=7f2a83a0';
+import {goal} from './goals.js?v=7f2a83a0';
+import {ease,stride,stroll,Pulse,Track} from './glide.js?v=7f2a83a0';
+import {fill,unfill,canFill,filled,awake,guard} from './phone.js?v=7f2a83a0';
+import * as ui from './ui.js?v=7f2a83a0';
 const $=ui.$,canvas=$('view'),sound=new Sound(),ctl=new Controls(canvas),me={x:15,z:9.2,vx:0,vz:0,pace:0};
-let world=null,line=null,room=null,night=null,skew=0,code=null,leaving=false,paused=false,menu='title',torch=false,flags=0,breath=1,dread=0,lampBlue=false,batt=100,holding=null,focus=null,notes={},seen={},chat=[],scare=0,sentAt=0,sentText='',lastPhase='',lastCut=0,stepAt=0,bob=0,fade=1,fadeTo=0,flash=0,thunder=[],others=new Map(),whisperAt=9,goalKey='',goalText='',tellUntil=0,rangAt=-1e9,heeded='',pulse=new Pulse(),sway=0,spectating=false,ticked=0,fps=0,outTill=0,outs=new Map();
+let world=null,line=null,room=null,night=null,skew=0,code=null,leaving=false,paused=false,menu='title',torch=false,flags=0,breath=1,dread=0,lampBlue=false,batt=100,holding=null,focus=null,notes={},seen={},chat=[],scare=0,sentAt=0,sentText='',lastPhase='',lastCut=0,stepAt=0,bob=0,fade=1,fadeTo=0,flash=0,thunder=[],others=new Map(),whisperAt=9,goalKey='',goalText='',tellUntil=0,rangAt=-1e9,heeded='',pulse=new Pulse(),sway=0,spectating=false,ticked=0,fps=0,outTill=0,outs=new Map(),press=0,dim=0,helloTill=0;
 const voice=new Voice(sound,m=>line?.send(m),()=>{if(menu==='lobby')lobby();else if(menu==='meet')council(true);else if(line&&!line.solo)voiceNews();if(line&&!line.solo)try{voice.live?sessionStorage.setItem('ls-mic',code):sessionStorage.removeItem('ls-mic');}catch{}});voice.pushToTalk=ctl.holdToTalk=save.ptt;let micSaid='',newsAt=0,stuckSaid=new Set();
-const nm=i=>room?.seats[i]?.name??'Somebody',kit=()=>({name:save.name,look:save.look,mic:voice.live}),playing=()=>!!night&&night.phase!=='over'&&!!night.you,alive=()=>!!night?.you?.alive,ghost=()=>playing()&&!alive(),isDark=()=>night?.phase==='dark',haunted=()=>isDark()&&!!night.you?.possessed,left=()=>night?Math.max(0,night.ends-(line?.clock?line.clock():Date.now()+skew)):0,live=()=>night?.phase==='lights'||night?.phase==='dark',out=()=>performance.now()<outTill,lit=()=>torch&&batt>0&&!out();
+const nm=i=>(night?ui.called(room?.seats[i]):room?.seats[i]?.name)??'Somebody',kit=()=>({name:save.name,look:save.look,mic:voice.live}),playing=()=>!!night&&night.phase!=='over'&&!!night.you,alive=()=>!!night?.you?.alive,ghost=()=>playing()&&!alive(),isDark=()=>night?.phase==='dark',haunted=()=>isDark()&&!!night.you?.possessed,left=()=>night?Math.max(0,night.ends-(line?.clock?line.clock():Date.now()+skew)):0,live=()=>night?.phase==='lights'||night?.phase==='dark',choked=()=>press>=10&&isDark()&&alive(),out=()=>performance.now()<outTill||choked(),lit=()=>torch&&batt>0&&!out();
 
 // ---- Menus
 const nav={create:()=>gate(()=>enter(makeCode(),true)),join:()=>gate(()=>{menu='join';ui.join('',c=>enter(c,false),home);}),solo:()=>gate(()=>{menu='solo';ui.soloSetup(startSolo,home);}),how:()=>{menu='how';ui.how(home);},settings:()=>{menu='settings';ui.settings(home,changed);}};
@@ -30,14 +30,15 @@ function enter(c,create){
 }
 const WHY={missing:['Nobody is home','That room is empty or the code is wrong. Check it with your friend, or start a room of your own.'],taken:['That room is in use','Try again to get a new code.'],full:['That room is full','Six people are already in that room.'],version:['Your copy is out of date','Refresh the page to get the latest version of the game, then join again.'],offline:['The online rooms can’t be reached','Check your connection and try again. The solo night works without them.'],lost:['The connection was lost','We tried for a while but couldn’t get you back in. Your friends can carry on; the invite link still works.'],elsewhere:['You opened this room in another tab','Carry on there. This copy has stepped out.']};
 function dropped(why,c){stop();const [a,b]=WHY[why]??WHY.offline;menu='problem';ui.problem(a,b,home,'Back to the start',why==='lost'||why==='offline'?ui.h('button',{type:'button',className:'plain',onclick:()=>enter(c,false)},'Try again'):null);}
-function stop(){awake(false);leaving=true;line?.close();line=null;voice.close();room=night=null;goalKey='';chat=[];notes={};seen={};others.clear();world.setPeople([]);world.scare(false);scare=0;holding=null;focus=null;paused=false;ctl.enable(false);ctl.free();torch=false;dread=0;lastPhase='';fadeTo=0;$('hud').hidden=true;$('touch').hidden=true;$('map').hidden=true;for(const s of world.slippers)s.visible=false;world.setSpots(here.SPOTS.map(()=>0));world.setItem(world.carry,0);}
+function stop(){awake(false);leaving=true;line?.close();line=null;voice.close();room=night=null;goalKey='';chat=[];notes={};seen={};others.clear();world.setPeople([]);world.scare(false);scare=0;holding=null;focus=null;paused=false;ctl.enable(false);ctl.free();torch=false;dread=press=0;lastPhase='';fadeTo=0;$('hud').hidden=true;$('touch').hidden=true;$('map').hidden=true;for(const s of world.slippers)s.visible=false;world.setSpots(here.SPOTS.map(()=>0));world.setItem(world.carry,0);}
 function leave(){stop();unfill();home();}
 // Back, on a phone, opens and closes the menu. Leaving a night takes a button.
 const step=guard(()=>{if(!line||leaving)return false;if(ctl.map)ctl.map=false;else if(menu==='pause')resume();else if(live()&&!paused)pause();else ui.toast('Still here. Use the Leave button if you want to go.',2600);return true;});
 // What changed about the microphone or the calls, for players who can't see the lobby.
 function voiceNews(){
+ if(performance.now()<helloTill)return; // who you are tonight comes first; this is asked again a moment later
  const s=voice.live?'on':voice.mic?'quiet':voice.state;if(s!==micSaid){micSaid=s;const said={off:'Your microphone is off. Tap Mic to talk to people near you.',on:voice.pushToTalk?'Hold the Mic button to talk.':'Microphone on. People near you can hear you.',quiet:'Microphone off. Nobody can hear you.',blocked:'Your browser is blocking the microphone. Allow it in the site settings, then tap Mic again.',missing:'No microphone found.',unsupported:ui.MIC.unsupported[1]}[s];if(said&&ctl.touch&&menu==='play'){const ms=s==='off'?4000:s==='blocked'||s==='unsupported'?6000:1900;newsAt=performance.now()+ms;ui.toast(said,ms);return;}}
- if(night&&menu==='play'&&performance.now()>newsAt)room?.seats.forEach((x,i)=>{if(x&&x.on&&!x.bot&&!stuckSaid.has(i)&&voice.trouble(i)){stuckSaid.add(i);ui.toast(`No voice with ${x.name}. One of you is on a network that blocks direct calls.`,5200);}});
+ if(night&&menu==='play'&&performance.now()>newsAt)room?.seats.forEach((x,i)=>{if(x&&x.on&&!x.bot&&!stuckSaid.has(i)&&voice.trouble(i)){stuckSaid.add(i);ui.toast(`No voice with ${nm(i)}. One of you is on a network that blocks direct calls.`,5200);}});
 }
 async function startSolo(n,map=here.id){fill();step();awake(true);leaving=false;code=null;room=null;menu='joining';await travel(map,true);if(menu!=='joining')return;line=solo(kit(),n,receive,map);put({nights:save.nights,map});}
 // Going to another place. The walls change at once and the picture is built behind a curtain, or behind the lobby's
@@ -50,7 +51,7 @@ function travel(id,curtain=false){
 function curtains(on){const b=$('black');if(on){$('loading').textContent=`Walking to ${MAPS[target].title}`;$('bar').hidden=true;b.hidden=false;b.classList.remove('off');}else{b.classList.add('off');b.hidden=true;}}
 function pause(){if(!live()||paused||menu==='meet')return;paused=true;ctl.enable(false);ctl.free();line.pause(true);menu='pause';const page=()=>ui.settings(resume,changed,[canFill()&&ui.h('button',{type:'button',className:'plain',onclick:()=>{filled()?unfill(true):fill(true);resume();}},filled()?'Leave full screen':'Full screen'),ui.h('button',{type:'button',className:'plain',onclick:()=>ui.how(page)},'How to play'),ui.h('button',{type:'button',className:'plain',onclick:leave},line.solo?'End this night':'Leave room')]);page();}
 // Before your first couple of nights: what you are trying to do, on one card. A solo night waits while you read.
-function brief(){menu='brief';ctl.enable(false);ctl.free();if(line.solo){paused=true;line.pause(true);}ui.brief({night,solo:line.solo,go:()=>{fill();sound.play('ui');resume();}});}
+function brief(){menu='brief';ctl.enable(false);ctl.free();if(line.solo){paused=true;line.pause(true);}ui.brief({night,solo:line.solo,who:nm(room.you),go:()=>{fill();sound.play('ui');resume();}});}
 function resume(){paused=false;line?.pause(false);phase(true);}
 
 // ---- Messages from the room
@@ -73,7 +74,7 @@ function receive(m){
 function heard(from,text){chat.push({from,text});if(chat.length>60)chat.shift();if(menu==='meet')council();else if(ghost()||menu!=='lobby'&&night?.phase==='verdict')ui.toast(`${nm(from)}: ${text}`,3600);sound.play('tick');}
 function calm(){night=null;goalKey='';$('hud').hidden=true;$('touch').hidden=true;ctl.enable(false);ctl.free();world.setPeople([]);others.clear();voice.haunt(false);dread=0;lastPhase='';fadeTo=0;scare=0;world.scare(false);chat=[];for(const s of world.slippers)s.visible=false;world.setSpots(here.SPOTS.map(()=>0));world.setItem(world.carry,0);}
 function people(){if(!room||!night)return;world.dress(room.seats[room.you]?.look??0);world.setPeople(night.people.filter(p=>p.seat!==room.you).map(p=>({seat:p.seat,look:room.seats[p.seat]?.look??0,name:nm(p.seat)})));}
-function snap(m){dread=m.d;lampBlue=!!m.b;if(alive())batt=m.e;const t=pulse.hear(performance.now()),here=new Set();for(const [seat,x,z,r,f,age=0]of m.p){if(seat===room?.you)continue;here.add(seat);let o=others.get(seat);if(!o)others.set(seat,o={x,z,r,f,track:new Track(),speed:0,flick:1});o.f=f;o.track.push(age>140?t:t-age,x,z,r);}for(const k of others.keys())if(!here.has(k))others.delete(k);}
+function snap(m){dread=m.d;const was=choked();press=m.h??0;if(choked()&&!was&&torch&&batt>0)sound.play('blow',null,null,{vol:.5});lampBlue=!!m.b;if(alive())batt=m.e;const t=pulse.hear(performance.now()),here=new Set();for(const [seat,x,z,r,f,age=0]of m.p){if(seat===room?.you)continue;here.add(seat);let o=others.get(seat);if(!o)others.set(seat,o={x,z,r,f,track:new Track(),speed:0,flick:1});o.f=f;o.track.push(age>140?t:t-age,x,z,r);}for(const k of others.keys())if(!here.has(k))others.delete(k);}
 function event(m){
  switch(m.k){
   case'cut':sound.play('cut');if(m.blown)setTimeout(()=>ui.toast('The power cut blew one of your fitted fuses.'),2600);break;
@@ -87,11 +88,11 @@ function event(m){
   case'guarded':ui.toast(m.why==='lamp'?`You can’t take anyone in ${here.say('P')} while the lamp burns.`:'Somebody else can see them. Get them alone.',2400);break;
   case'charm':sound.play('charm',m.x,m.z,{range:26});break;
   case'saved':flash=save.calm?.25:.8;ui.toast(`The charm burned up. It was ${nm(m.by)}.`,6000);break;
-  case'burned':flash=save.calm?.25:.8;ui.toast('They were holding a charm. You can’t move for a moment.',4200);break;
+  case'burned':flash=save.calm?.25:.8;ui.toast('They were holding a charm. You can’t move for a moment.',RULES.stun);break;
   // Everybody hears the same scream, from nowhere in particular, so it can't tell you who it was. Whoever was taken has just had a fright of their own.
   case'scream':if(scare>0)break;sound.play('scream',null,null,{vol:save.soft?.3:1});if(alive()&&!night.you.possessed)ui.toast('A scream. Somebody has been taken.',4500);break;
-  case'blown':outTill=performance.now()+m.ms;sound.play('blow');ui.toast('Something blew the torches out. Get right beside a friend!',m.ms-600);break;
-  case'blew':if(!m.hit.length){ui.toast('Nobody is near enough to blow their torch out.',2400);break;}tellUntil=0;outTill=performance.now()+m.ms;outs=new Map(m.hit.map(s=>[s,outTill]));sound.play('blow');ui.toast(`You blew out the torches of ${m.hit.length===1?nm(m.hit[0]):m.hit.length+' people'}. For ${m.ms/1000} seconds, only a friend right beside them protects them.`,m.ms-600);break;
+  case'blown':outTill=performance.now()+m.ms;sound.play('blow');ui.toast('Something blew the torches out. Get right beside a friend!',m.ms-300);break;
+  case'blew':if(!m.hit.length){ui.toast('Nobody is near enough to blow their torch out.',2400);break;}tellUntil=0;outTill=performance.now()+m.ms;outs=new Map(m.hit.map(s=>[s,outTill]));sound.play('blow');ui.toast(`You blew out ${m.hit.length===1?`${nm(m.hit[0])}’s torch`:m.hit.length+' torches'}. Quick: take anyone standing apart.`,m.ms-300);break;
   case'taken':{const o=others.get(m.by);if(o)ctl.yaw=Math.atan2(-(o.x-me.x),-(o.z-me.z));ctl.pitch=0;torch=false;holding=null;$('toast').classList.remove('on');scare=save.soft?2.2:1.5;if(save.soft)sound.play('hush');else{world.scare(true);sound.play('scare');}ctl.release();break;}
   case'knock':world.knock(m.x,m.z);sound.play('knock',m.x,m.z,{range:18,wet:.5});
    if(alive()&&!night.you.locked&&Math.hypot(m.x-me.x,m.z-me.z)<14&&heeded!==night.phase+night.cut){heeded=night.phase+night.cut;ui.toast(night.you.possessed?'A ghost is knocking to give you away. Move.':'A ghost is knocking to warn you. Danger is near that sound.',4200);}break;
@@ -107,8 +108,9 @@ function phase(fresh){
  if(first&&p==='lights'&&!n.cut&&!spectating&&save.nights<2){torch=false;chat=[];brief();hud();return;}
  if(p==='lights'||p==='dark'){
   menu='play';ui.hide();ctl.enable(true);ctl.lock();if(spectating){ui.toast('A night is in progress. You’ll join the next one.',6000);}
-  if(first&&p==='lights'){torch=false;chat=[];}
-  if(first&&p==='dark'){torch=alive()&&!n.you.possessed;notes={};seen={};}
+  if(first&&p==='lights'){torch=false;chat=[];if(!n.cut&&n.you){helloTill=performance.now()+3500;ui.toast(`Tonight you are ${nm(room.you)}.`,3400);}}
+  // Everybody's torch comes on by itself, the host's too, or the one without would give itself away.
+  if(first&&p==='dark'){torch=alive();notes={};seen={};}
  }else if(p==='meet'){if(first){torch=false;remember();chat=[];$('toast').classList.remove('on');sound.play('bell');}ctl.enable(false);ctl.free();menu='meet';council();}
  else if(p==='verdict'){ctl.enable(false);menu='verdict';ui.verdict({night,room});if(first)sound.play(n.verdict.right?'good':n.verdict.who>=0?'hush':'bell');}
  else if(p==='over'){ctl.enable(false);ctl.free();dread=0;voice.haunt(false);if(first){sound.play(n.winner==='living'?'good':'bad');if(n.you){const mine=ui.points(n.people.find(q=>q.seat===n.you.seat).score);put({nights:save.nights+1,wins:save.wins+(n.winner==='living'?1:0),best:Math.max(save.best,mine)});}}setTimeout(()=>{if(night?.phase==='over'){menu='morning';ui.morning({night,room,solo:line.solo,go:{lobby:()=>line.send({t:'lobby'}),leave,again:()=>{const c=night.people.length,map=here.id;stop();startSolo(c,map);}}});}},first?scare>0?2100:900:0);}
@@ -132,7 +134,7 @@ const inFront=(x,z,min=.45)=>{const d=Math.hypot(x-me.x,z-me.z);return d<.35||(-
 // The nearest living neighbour a knock would reach, leaving out the one it is in.
 function near(){let best=null,far=14;for(const [seat,o]of others){const p=night.people.find(q=>q.seat===seat),d=Math.hypot(o.x-me.x,o.z-me.z);if(p?.alive&&seat!==night.spirit&&d<far){far=d;best=seat;}}return best;}
 // Why somebody can't be taken where they stand. The room has the last word; this only explains it in advance.
-function company(seat){const v=others.get(seat);if(night.lamp&&here.roomAt(v.x,v.z)==='P')return'The lamp protects them';const far=performance.now()<(outs.get(seat)??0)?RULES.close:RULES.alone;for(const [i,o]of others)if(i!==seat&&!night.people.find(p=>p.seat===i)?.locked&&Math.hypot(o.x-v.x,o.z-v.z)<=far&&here.sees(o.x,o.z,v.x,v.z))return`${nm(seat)} isn’t alone: ${nm(i)} is too close`;return null;}
+function company(seat){const v=others.get(seat);if(night.lamp&&here.roomAt(v.x,v.z)==='P')return'The lamp protects them';if(v.f&F_CHOKED)return null;const far=performance.now()<(outs.get(seat)??0)?RULES.close:RULES.alone;for(const [i,o]of others)if(i!==seat&&!night.people.find(p=>p.seat===i)?.locked&&Math.hypot(o.x-v.x,o.z-v.z)<=far&&here.sees(o.x,o.z,v.x,v.z))return`${nm(seat)} isn’t alone: ${nm(i)} is too close`;return null;}
 function aim(){
  if(!playing()||!live()||paused)return null;if(!alive()){const rest=RULES.knock-(performance.now()-rangAt);if(rest>0)return{info:true,text:`You can knock again in ${Math.ceil(rest/1000)}`};const s=near();return{k:'knock',text:s==null?'Knock (nobody is near enough to hear)':`Knock to warn ${nm(s)}`};}const y=night.you;if(y.locked)return null;
  if(haunted()&&!night.done){let best=null,far=RULES.grab+.25;for(const [seat,o]of others){const d=Math.hypot(o.x-me.x,o.z-me.z);if(d<far&&night.people.find(p=>p.seat===seat)?.alive&&inFront(o.x,o.z,.5)&&here.sees(me.x,me.z,o.x,o.z)){far=d;best=seat;}}if(best!=null){const why=company(best);return{k:'grab',v:best,text:why??`Take ${nm(best)}`,cls:why?'info':'grab'};}}
@@ -145,7 +147,7 @@ function aim(){
 }
 ctl.fire=(what,on)=>{
  if(what==='mic'){if(line&&!line.solo)voice.toggle();return;}if(what==='ptt'){if(on&&ctl.touch){voice.open=true;if(!voice.mic)voice.start();}voice.hold(on);return;}if(what==='touch'){phase(true);return;}if(what==='pause'){pause();return;}
- if(!playing()||!live()||paused)return;if(what==='blow'){if(night.you?.blow)line.send({t:'blow'});return;}if(what==='torch'&&alive()){if(out())ui.toast('It won’t light yet.',1200);else if(batt<=0&&!torch)ui.toast('The battery is flat. Find another.',1800);else torch=!torch;sound.play('tick');}
+ if(!playing()||!live()||paused)return;if(what==='blow'){if(night.you?.blow)line.send({t:'blow'});return;}if(what==='torch'&&alive()){if(out())ui.toast(choked()?'It won’t light until you step apart.':'It won’t light yet.',1400);else if(batt<=0&&!torch)ui.toast('The battery is flat. Find another.',1800);else torch=!torch;sound.play('tick');}
  if(what==='use'&&focus?.k){if(focus.k==='grab')line.send({t:'grab',v:focus.v});else if(focus.k==='knock'){rangAt=performance.now();line.send({t:'knock'});}else line.send({t:'hold',k:focus.k,i:focus.i});}
  if(what==='drop'&&holding){holding=null;line.send({t:'stop'});}
 };
@@ -185,9 +187,9 @@ function hud(){
 // The one line that says what to do next, with an arrow when there is somewhere to go. When your part changes, the
 // longer version is shown for a few seconds, the first few times it happens to you.
 function guide(){
- const box=$('goal'),g=menu==='play'&&!spectating&&scare<=0?goal(night,{name:nm,dread,touch:ctl.touch}):null;box.hidden=!g;if(!g)return;const t=performance.now();
+ const box=$('goal'),g=menu==='play'&&!spectating&&scare<=0?goal(night,{name:nm,dread,press,batt,touch:ctl.touch}):null;box.hidden=!g;if(!g)return;const t=performance.now();
  if(g.key!==goalKey){goalKey=g.key;const seen=save.told[g.key]??0;tellUntil=g.tell&&seen<3?t+g.tell.length*3_700:0;if(tellUntil)put({told:{...save.told,[g.key]:seen+1}});}
- const long=t<tellUntil,part=long&&(innerHeight<=480||innerWidth<=640)?Math.min(g.tell.length-1,Math.floor(g.tell.length-(tellUntil-t)/3_700)):-1,text=g.title+g.now+long+part;if(text!==goalText){goalText=text;box.className=g.role;const [b,p,ul]=box.children;b.textContent=g.title;p.hidden=long;p.lastChild.textContent=g.now;ul.hidden=!long;ul.replaceChildren(...(long?part<0?g.tell:[g.tell[part]]:[]).map(x=>ui.h('li',null,x)));}
+ if(g.urgent)tellUntil=0;const long=t<tellUntil,part=long&&(innerHeight<=480||innerWidth<=640)?Math.min(g.tell.length-1,Math.floor(g.tell.length-(tellUntil-t)/3_700)):-1,text=g.title+g.now+long+part;if(text!==goalText){goalText=text;box.className=g.role;const [b,p,ul]=box.children;b.textContent=g.title;p.hidden=long;p.lastChild.textContent=g.now;ul.hidden=!long;ul.replaceChildren(...(long?part<0?g.tell:[g.tell[part]]:[]).map(x=>ui.h('li',null,x)));}
  const to=g.to==='spirit'?others.get(night.spirit):g.to,way=$('way');way.hidden=!to||long;if(to)way.style.setProperty('--turn',`${(Math.atan2((to.x-me.x)*Math.cos(ctl.yaw)-(to.z-me.z)*Math.sin(ctl.yaw),-(to.x-me.x)*Math.sin(ctl.yaw)-(to.z-me.z)*Math.cos(ctl.yaw))).toFixed(2)}rad`);
 }
 function hudFrame(){
@@ -216,7 +218,7 @@ function frame(t){
  const lights=night?!dark&&!(night.phase==='over'&&night.winner==='spirit'):!(world.flicker<0&&world.flicker>-2.6);if(!night&&world.flicker<-2.6)world.flicker=9+Math.random()*9;
  const eye=night&&!spectating?me:{x:cam.position.x,z:cam.position.z},grabbing=focus?.k==='grab',clap=world.update(dt,{lights,ghost:ghost(),haunt:haunted()&&!lit(),claws:haunted()&&!lit()&&alive()&&scare<=0&&!night.done,grab:grabbing,lamp:!!night?.lamp&&live(),lampBlue,shut:!!night?.people.some(p=>p.locked)});if(clap)thunder.push(t+clap);
  haunting(dt,lights,eye);while(thunder.length&&thunder[0]<t){thunder.shift();sound.play('thunder',null,null,{vol:here.outside(me.x,me.z)<2.8?.6:here.under(me.x,me.z)?.16:.32});}
- const bad=dread>2&&Math.random()<dread*.035;world.light(!!(flags&F_TORCH),.35+.65*Math.min(1,batt/22),bad?save.calm?.7:Math.random()*.5:1,scare>0&&!save.soft);world.carry.visible=alive()&&live();
+ const bad=dread>2&&Math.random()<dread*.035;dim+=(Math.max(0,isDark()?press-3:0)/7-dim)*ease(4,dt);world.light(!!(flags&F_TORCH),(.35+.65*Math.min(1,batt/22))*(1-.82*Math.min(1,dim)),bad?save.calm?.7:Math.random()*.5:1,scare>0&&!save.soft);world.carry.visible=alive()&&live();
  if(night)drawOthers(dt);const u=world.lens.u,near=dread/9,h=haunted()?1:0;u.fear.value+=((h?0:near)-u.fear.value)*Math.min(1,dt*3);u.haunt.value+=(h-u.haunt.value)*Math.min(1,dt*2.2);u.ghost.value+=((ghost()?1:0)-u.ghost.value)*Math.min(1,dt*2);u.fade.value=Math.min(1,fade);u.flash.value=flash;u.grain.value=(save.calm?.5:1)*(world.q.grain??1);
  if(sound.ctx){const ear=night&&!spectating?me:{x:cam.position.x,z:cam.position.z};sound.update(dt,{me:ear,yaw:cam.rotation.y,room:here.roomAt(ear.x,ear.z),lights,dark,dread:night?dread:0,quiet:!night,phase:night?.phase,tired:breath<.3,talking:voice.live&&voice.talking||[...voice.peers.values()].some(p=>p.level>.03),still:paused||menu==='brief'});if(dark&&alive()&&dread>=3&&!night.you.possessed){whisperAt-=dt;if(whisperAt<0){whisperAt=7+Math.random()*12;const a=Math.random()*6.3;sound.play('whisper',me.x+Math.sin(a)*1.2,me.z+Math.cos(a)*1.2,{range:40,wet:.6});}}voice.haunt(haunted()&&ctl.voice);voice.update(hearing,ear,dark);if(menu==='lobby'||menu==='meet'){$('gauge')?.style.setProperty('--v',Math.min(1,voice.level*9));for(const e of document.querySelectorAll('[data-seat]')){const i=+e.dataset.seat;e.classList.toggle('talking',i===room.you?voice.talking:(voice.peers.get(i)?.level??0)>.03);}}}
  hudFrame();world.draw();
