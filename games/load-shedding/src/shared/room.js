@@ -1,7 +1,7 @@
 // A room of up to six neighbours: who is sitting where, the lobby, and the night they play together. No server or
 // browser code here, so the same room runs on Cloudflare, inside the page for a solo night, and in the tests.
-import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=7f39fd82';
-import {think,hear} from './neighbours.js?v=7f39fd82';
+import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=c4be09a9';
+import {think,hear} from './neighbours.js?v=c4be09a9';
 export const PROTOCOL=1,SEATS=6,IDLE_MS=60*60_000,AWAY_MS=12_000,TICK_MS=100;
 export const CAST=['Asha','Ravi','Meera','Joshi uncle','Farhan','Lata tai'];
 export const PHRASES=8;
@@ -70,5 +70,5 @@ export function beat(r,now,io,rnd=Math.random){
  if(n.phase!=='over'){const who=names(r);for(const p of n.people){const s=r.seats[p.seat];if(!s||s.bot||!s.on&&now-s.gone>AWAY_MS)changed=think(n,p,now,dt,say,rnd,who)||changed;}
   changed=tick(n,now,dt,say,rnd)||changed;}
  for(const p of n.people)if(p.fresh){p.fresh=false;say(p.seat,{t:'fix',x:p.x,z:p.z,r:p.r});}
- if(changed)tellNight(r,io,now);everyone(r,io,i=>snapshot(n,i));return{save:n.phase!==was,over:n.phase==='over'};
+ if(changed)tellNight(r,io,now);everyone(r,io,i=>snapshot(n,i,now));return{save:n.phase!==was,over:n.phase==='over'};
 }

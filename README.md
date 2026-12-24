@@ -103,7 +103,7 @@ After changing the game, run `node scripts/stamp-gully.mjs`, then `node scripts/
 
 Load Shedding is served at `/games/load-shedding/`: first-person horror for four to six friends with live voice chat, plus a solo night. Its source and bundled Three.js are in `games/load-shedding/`, and its room server is in `server/night-rooms/`. The portfolio includes only a lightweight SVG card.
 
-- The scoped policy in `_headers` allows the microphone, a WebSocket to `nights.shubhambadola.com` and Google Fonts for this game only. The microphone stays off for the rest of the site.
+- The scoped policy in `_headers` allows the microphone, a WebSocket to `nights.shubhambadola.com`, the game's own music files and Google Fonts for this game only. The microphone stays off for the rest of the site.
 - The room server runs the rules and passes on call set-up messages. Voices go directly between browsers and are never recorded. Rooms hold player names and game state, and are cleared about an hour after the last activity.
 
 Deploy the room server once, and again whenever `server/night-rooms/` or `games/load-shedding/src/shared/` changes. `shubhambadola.com` must be a zone in the same Cloudflare account:

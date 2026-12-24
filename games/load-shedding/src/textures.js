@@ -1,6 +1,6 @@
 // Every surface is drawn here with a 2D canvas, near white, and tinted by the colours painted on the model.
-import {CanvasTexture,RepeatWrapping,SRGBColorSpace,LinearMipmapLinearFilter} from '../vendor/three.js?v=7f39fd82';
-import {ROOMS} from './shared/house.js?v=7f39fd82';
+import {CanvasTexture,RepeatWrapping,SRGBColorSpace,LinearMipmapLinearFilter} from '../vendor/three.js?v=c4be09a9';
+import {ROOMS} from './shared/house.js?v=c4be09a9';
 export function dice(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 const TAU=Math.PI*2;
 function sheet(size,draw,seed,{color=true}={}){

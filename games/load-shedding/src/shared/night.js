@@ -1,12 +1,12 @@
 // The rules of one night. Whoever hosts it (the room server, or the page on a solo night) is the only one who
 // knows where the spirit is. Everything here is plain data, so a night can be saved and picked up again.
-import {W,D,SPOTS,METER,ALTAR,CELL,HEART,circle,free,sees,sweep,roomAt} from './house.js?v=7f39fd82';
+import {W,D,SPOTS,METER,ALTAR,CELL,HEART,circle,free,sees,sweep,roomAt} from './house.js?v=c4be09a9';
 export const RULES={first:60_000,lights:62_000,dark:42_000,meet:45_000,verdict:7_500,cuts:5,grab:1.55,alone:6,knock:9_000,lamp:40_000};
 export const NEED={3:6,4:7,5:8,6:9},FLOW={3:2,4:3,5:3,6:3}; // fuses to fit, and new ones that turn up at each power cut
 export const ITEMS=['','fuse','battery','charm','matches'];
 export const HOLDS={spot:1500,fit:3000,pull:3000,lamp:1400};
 export const F_TORCH=1,F_RUN=2;
-const PACE={walk:2.35,run:3.9,haunt:4.25,ghost:4.6};export {PACE};
+const PACE={walk:3.1,run:5.1,haunt:5.5,ghost:6.4};export {PACE};
 const pick=(a,rnd)=>a[Math.floor(rnd()*a.length)],near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
 const living=n=>n.people.filter(p=>p.alive);
 
@@ -140,7 +140,8 @@ export function view(n,seat,now){
   you:me?{seat,alive:me.alive,locked:me.locked,item:me.item,batt:Math.round(me.batt),vote:me.vote,possessed:me.alive&&seat===n.spirit}:null};
 }
 // Positions go out ten times a second. The living are never sent the dead.
-export function snapshot(n,seat){
+// The last number is how old, in milliseconds, the position is, so that browsers can draw it where it belongs.
+export function snapshot(n,seat,now=0){
  const me=person(n,seat),ghost=!!me&&!me.alive;
- return{t:'s',c:n.phase,p:n.people.filter(p=>p.alive||ghost||n.phase==='over').map(p=>[p.seat,+p.x.toFixed(2),+p.z.toFixed(2),+(((p.r%(2*Math.PI))+2*Math.PI)%(2*Math.PI)).toFixed(2),p.f|(p.hold?8:0)]),d:me?dread(n,me):0,b:me&&lampBlue(n,me)?1:0,e:me?Math.round(me.batt):0};
+ return{t:'s',c:n.phase,p:n.people.filter(p=>p.alive||ghost||n.phase==='over').map(p=>[p.seat,+p.x.toFixed(2),+p.z.toFixed(2),+(((p.r%(2*Math.PI))+2*Math.PI)%(2*Math.PI)).toFixed(2),p.f|(p.hold?8:0),Math.max(0,Math.min(999,Math.round(now-p.at)))]),d:me?dread(n,me):0,b:me&&lampBlue(n,me)?1:0,e:me?Math.round(me.batt):0};
 }

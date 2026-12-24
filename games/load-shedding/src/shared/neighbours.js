@@ -1,7 +1,7 @@
 // Computer neighbours. They fill empty places, play the solo night, and mind the body of anyone who loses their
 // connection. They only use what a person in their shoes could see, and act through the same rules as everyone else.
-import {SPOTS,METER,ALTAR,HEART,sees,slide,route,roomAt,inside,say as place} from './house.js?v=7f39fd82';
-import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=7f39fd82';
+import {SPOTS,METER,ALTAR,HEART,sees,slide,route,roomAt,inside,say as place} from './house.js?v=c4be09a9';
+import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=c4be09a9';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pick=(a,rnd)=>a[Math.floor(rnd()*a.length)];
 const LINES={was:room=>`I was ${inside(room)}.`,saw:(name,room)=>`I saw ${name} near ${place(room)}.`,alone:()=>'I was alone. I saw nobody.',saved:name=>`It was ${name}. The charm burned in my hand!`};
 // Set from hundreds of simulated nights: how long a possessed neighbour waits, and how many seek company.
@@ -52,7 +52,7 @@ function watch(n,p,b,now){
 function choose(n,p,b,rnd){
  const log=n.log.at(-1),others=n.people.filter(q=>q.alive&&q!==p);if(log.saved===p.seat)return n.spirit;
  if(p.seat===n.spirit)return rnd()<.75?pick(others,rnd).seat:-1;if(log.taken<0&&log.saved<0&&rnd()<.75)return-1;
- const spot=person(n,log.taken)?.diedAt,score=others.map(q=>{let s=rnd()*.75;const seen=b.seen[q.seat];if(spot&&b.heard&&seen?.path){let best=null;for(const e of seen.path)if(!best||Math.abs(e[0]-b.heard)<Math.abs(best[0]-b.heard))best=e;const gap=Math.abs(best[0]-b.heard)/1000,far=Math.hypot(best[1]-spot.x,best[2]-spot.z)-gap*3.4;if(far>2.5)s-=2;else if(gap<9)s+=.55;}s+=(b.accused?.[q.seat]??0)*.3;return[q.seat,s];}).sort((x,y)=>y[1]-x[1]);
+ const spot=person(n,log.taken)?.diedAt,score=others.map(q=>{let s=rnd()*.75;const seen=b.seen[q.seat];if(spot&&b.heard&&seen?.path){let best=null;for(const e of seen.path)if(!best||Math.abs(e[0]-b.heard)<Math.abs(best[0]-b.heard))best=e;const gap=Math.abs(best[0]-b.heard)/1000,far=Math.hypot(best[1]-spot.x,best[2]-spot.z)-gap*4.5;if(far>2.5)s-=2;else if(gap<9)s+=.55;}s+=(b.accused?.[q.seat]??0)*.3;return[q.seat,s];}).sort((x,y)=>y[1]-x[1]);
  b.accused={};return score[0]&&score[0][1]>.42?score[0][0]:-1;
 }
 export function hear(n,seat,who){for(const p of n.people)if(p.b&&p.seat!==seat&&p.seat!==who)(p.b.accused??={})[who]=(p.b.accused[who]??0)+1;}

@@ -1,10 +1,10 @@
 // Menus, the lobby, the meeting and the morning after. Everything typed by a player is set as text, never as HTML.
-import {LOOKS} from './people.js?v=7f39fd82';
-import {ROOMS,WALLS,LOWS,inside} from './shared/house.js?v=7f39fd82';
-import {save,put} from './save.js?v=7f39fd82';
-import {stakes,outcome} from './goals.js?v=7f39fd82';
-import {inviteLink,tidyCode} from './net.js?v=7f39fd82';
-import {touch} from './phone.js?v=7f39fd82';
+import {LOOKS} from './people.js?v=c4be09a9';
+import {ROOMS,WALLS,LOWS,inside} from './shared/house.js?v=c4be09a9';
+import {save,put} from './save.js?v=c4be09a9';
+import {stakes,outcome} from './goals.js?v=c4be09a9';
+import {inviteLink,tidyCode} from './net.js?v=c4be09a9';
+import {touch} from './phone.js?v=c4be09a9';
 export const $=id=>document.getElementById(id);
 export function h(tag,props,...kids){const e=document.createElement(tag);for(const [k,v]of Object.entries(props??{})){if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='css')for(const [a,b]of Object.entries(v))e.style.setProperty(a,b);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v===true?'':v);}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);return e;}
 const screen=$('screen');let kind='';
@@ -40,6 +40,7 @@ export function how(to){
   part('spirit','When the spirit is in you',li('You switch sides','Only you are told. You play for the spirit until the next power cut, then it moves to somebody else.'),li('Take one person','Get close to someone who is alone and press '+use+'. You can also pull fitted fuses out in the meter room.'),li('Then lie','If the vote goes to somebody else, or to nobody, you got away with it.')),
   part('ghost','When you are a ghost',li('You still want the living to win','You walk through walls and hear everything, but the living can’t see or hear you. You can talk to other ghosts.'),li('Knock to warn them','You can see who the spirit is in. Follow them and press '+use+' to knock when they get near someone. The living hear it and know that danger is there.'),li('You can come back','Each time the living catch the spirit, the last person it took comes back to life.')),
   h('h3',null,'Useful things'),h('p',null,'A lemon and chilli charm saves you once, while you hold it. Matches light the lamp in the puja room: nobody can be taken in there while it burns, and the flame turns blue if the spirit walks in. Batteries refill your torch.'),
+  h('p',null,'In the dark you may see a woman in white, or hear anklets and humming. That is only the house. She can’t hurt you, everyone sees her in different places, and she is never a clue. Softer scares, in Settings, keeps her away.'),
   h('h3',null,'Points'),h('p',null,'Winning is shared. Points only show who did best: 10 for a fuse, 15 for a right vote, 20 for taking somebody, 10 for getting away with it, 5 for pulling a fuse.'),
   h('h3',null,'Controls'),h('div',{className:'keys'},(thumbs?[key('Left thumb','Walk. Put it anywhere on the left side and drag'),key('Right thumb','Drag to look around'),key('Use','Hold to search, fit or light. Press to take somebody, or to knock when you are a ghost'),key('Run','Turns running on or off'),key('Torch','Turns your torch on or off'),key('Mic','Microphone on or off'),key('Its voice','Hold to speak in its voice, when it is in you'),key('Map','The floor plan. Tap it to close'),key('Menu','Settings, full screen and leaving')]:[key('W A S D','Walk'),key('Shift','Run'),key('E','Hold to search, fit or light. Press to take somebody, or to knock when you are a ghost'),key('F','Torch'),key('M','Microphone on or off'),key('Q','Hold to speak in its voice, when it is in you'),key('Tab','Hold for the floor plan')]).flat()),
   h('div',{className:'row act'},back(to))));
@@ -47,7 +48,7 @@ export function how(to){
 export function settings(to,changed,extra=[]){
  const range=(k,min,max,step)=>h('input',{type:'range',id:'s_'+k,min,max,step,value:save[k],oninput:e=>{put({[k]:+e.target.value});changed(k);}}),check=k=>h('input',{type:'checkbox',id:'s_'+k,checked:save[k],onchange:e=>{put({[k]:e.target.checked});changed(k);}}),row=(k,t,i)=>[h('label',{htmlFor:'s_'+k},t),i];
  const q=h('select',{id:'s_quality',onchange:e=>{put({quality:e.target.value});note.hidden=false;}},['high','medium','low'].map(v=>h('option',{value:v,selected:save.quality===v},v[0].toUpperCase()+v.slice(1)))),note=h('p',{className:'quiet',hidden:true},'Picture quality changes the next time you open the game.');
- show('page',h('div',{className:'notice'},h('h2',null,'Settings'),h('div',{className:'sets'},row('master','Overall volume',range('master',0,1,.05)),row('voice','Friends’ voices',range('voice',0,1.6,.05)),row('effects','Game sounds',range('effects',0,1,.05)),row('ptt',touch()?'Hold the Mic button to talk':'Hold V to talk',check('ptt')),row('look_speed','Look speed',range('look_speed',.3,2.5,.1)),row('soft','Softer scares',check('soft')),row('calm','Less flashing',check('calm')),row('quality','Picture quality',q)),note,h('div',{className:'row act'},back(to,extra.length?'Back to the game':'Back'),extra)));
+ show('page',h('div',{className:'notice'},h('h2',null,'Settings'),h('div',{className:'sets'},row('master','Overall volume',range('master',0,1,.05)),row('voice','Friends’ voices',range('voice',0,1.6,.05)),row('effects','Game sounds',range('effects',0,1,.05)),row('music','Music',range('music',0,1,.05)),row('rain','Rain',range('rain',0,1,.05)),row('ptt',touch()?'Hold the Mic button to talk':'Hold V to talk',check('ptt')),row('look_speed','Look speed',range('look_speed',.3,2.5,.1)),row('soft','Softer scares',check('soft')),row('calm','Less flashing',check('calm')),row('quality','Picture quality',q)),note,h('div',{className:'row act'},back(to,extra.length?'Back to the game':'Back'),extra)));
 }
 export function join(code,go,to,problem){const i=h('input',{type:'text',id:'code',value:code??'',maxLength:9,autocomplete:'off',autocapitalize:'characters',spellcheck:false,'data-first':true}),name=nameField(),send=()=>{const c=tidyCode(i.value);if(c.length===6){put({name:name.value});go(c);}else err.textContent='A room code has six letters and numbers.';},err=h('p',{className:'bad',role:'alert'},problem??'');show('page',h('form',{className:'notice',onsubmit:e=>{e.preventDefault();send();}},h('h2',null,'Join your friends'),h('label',{htmlFor:'code'},'Room code'),i,h('p'),h('label',{htmlFor:'name'},'Your name'),name,err,h('div',{className:'row act'},h('button',{type:'submit',className:'go'},'Join room'),back(to))));}
 const nameField=()=>h('input',{type:'text',id:'name',value:save.name,maxLength:14,autocomplete:'nickname',placeholder:LOOKS[save.look].name});

@@ -1,0 +1,14 @@
+Music in Load Shedding
+======================
+All three pieces are published under Creative Commons Zero (CC0 1.0, public domain):
+https://creativecommons.org/publicdomain/zero/1.0/
+No credit is required. It is given here because the work deserves it.
+
+still.mp3   "Ambient Horror Track 01" by Cleyton Kauffman
+            https://opengameart.org/content/ambient-horror-track-01
+dark.mp3    "Horror Loop" by TinyWorlds (3 s to 99 s)
+            https://opengameart.org/content/horror-loop
+close.mp3   "Creepy" by TokyoGeisha (2 s to 48 s)
+            https://opengameart.org/node/27220
+
+Downloaded 24 December 2026, then cut, levelled and compressed to MP3 for this game.
