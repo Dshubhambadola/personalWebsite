@@ -1,5 +1,5 @@
 // A solo night: the same room and rules as online, hosted by the page itself, with computer neighbours.
-import {newRoom,join,receive,beat,tell,TICK_MS,PROTOCOL} from './shared/room.js?v=88828286';
+import {newRoom,join,receive,beat,tell,TICK_MS,PROTOCOL} from './shared/room.js?v=00f91a65';
 export function solo(kit,count,onMessage,map='chawl'){
  const r=newRoom();let clock=1000,last=performance.now(),paused=false,done=false;const io={send:(seat,m)=>{if(seat===0)queueMicrotask(()=>done||onMessage(structuredClone(m)));}};
  join(r,{token:'solo-night-player-1',vid:'solo-player',v:PROTOCOL,create:true,maps:[map],...kit},clock);r.fill=count;r.map=map;

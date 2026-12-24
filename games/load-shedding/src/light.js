@@ -1,7 +1,7 @@
 // Bulb light is worked out once on the floor plan: for every 12 cm of the building, which bulbs can be seen past
 // the walls, how bright, and from which way. Every material reads that plan, so a room full of people costs one
 // texture lookup instead of twenty lamps, and light never leaks through a wall.
-import {DataTexture,LinearFilter,Vector2,Vector3,Vector4,Color,UnsignedByteType} from '../vendor/three.js?v=88828286';
+import {DataTexture,LinearFilter,Vector2,Vector3,Vector4,Color,UnsignedByteType} from '../vendor/three.js?v=00f91a65';
 const STEP=.125,HUE={warm:[1,.66,.34],tube:[.72,.95,.86],red:[1,.2,.13]};
 const tex=(a,w,h)=>{const t=new DataTexture(a,w,h);t.type=UnsignedByteType;t.minFilter=t.magFilter=LinearFilter;t.needsUpdate=true;return t;};
 export const U={uPlan:{value:null},uWay:{value:null},uGrime:{value:null},uPower:{value:1},uMoon:{value:.4},uLamp:{value:new Color(0,0,0)},uAmb:{value:new Color(.01,.014,.02)},uEye:{value:new Color(0,0,0)},uDim:{value:new Vector4(0,0,0,0)},uSize:{value:new Vector2(30,22)},uFlame:{value:new Vector3()},uTime:{value:0},uCam:{value:new Vector3()}};

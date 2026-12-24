@@ -1,10 +1,10 @@
 // The six neighbours: how they look, how they walk, and where they are looking.
-import {Group,Sprite,SpriteMaterial,CanvasTexture,SRGBColorSpace,Mesh,CylinderGeometry,ShaderMaterial,AdditiveBlending,DoubleSide,Color,MeshBasicMaterial,MeshStandardMaterial,SphereGeometry} from '../vendor/three.js?v=88828286';
-import {Kit} from './build.js?v=88828286';
-import {dress} from './body.js?v=88828286';
-import {faceMap} from './faces.js?v=88828286';
-import {lit} from './light.js?v=88828286';
-import {ease,stride,turnTo} from './glide.js?v=88828286';
+import {Group,Sprite,SpriteMaterial,CanvasTexture,SRGBColorSpace,Mesh,CylinderGeometry,ShaderMaterial,AdditiveBlending,DoubleSide,Color,MeshBasicMaterial,MeshStandardMaterial,SphereGeometry} from '../vendor/three.js?v=00f91a65';
+import {Kit} from './build.js?v=00f91a65';
+import {dress} from './body.js?v=00f91a65';
+import {faceMap} from './faces.js?v=00f91a65';
+import {lit} from './light.js?v=00f91a65';
+import {ease,stride,turnTo} from './glide.js?v=00f91a65';
 export const LOOKS=[
  {name:'Asha',job:'Tailor',skin:'#a87c5a',hair:'#14100e',skirt:'#7d1b33',drape:'#7d1b33',trim:'#d9aa45',top:'#b9842a',bun:true,flowers:true,bindi:'#a3121b',sindoor:true,bangles:'#8a1f38',beads:true,studs:true,tape:true,lips:'#8a3038',wide:.985,tall:.965,colour:'#d8586f'},
  {name:'Ravi',job:'Night watchman',skin:'#8c674a',hair:'#120e0c',top:'#8a7748',collar:'#7d6b3f',buttons:'#3a2f1c',legs:'#73633b',cap:'#6b5b36',belt:'#22150d',pockets:'#7f6d41',epaulet:'#6b5b36',whistle:true,moustache:true,stubble:true,shoe:'#17100c',girth:1.07,jaw:.7,wide:1.07,nose:1.18,old:.35,tall:1.02,colour:'#d3b25a'},

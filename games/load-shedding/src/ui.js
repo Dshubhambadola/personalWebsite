@@ -1,10 +1,10 @@
 // Menus, the lobby, the meeting and the morning after. Everything typed by a player is set as text, never as HTML.
-import {LOOKS} from './people.js?v=88828286';
-import {here,MAPS} from './here.js?v=88828286';
-import {save,put} from './save.js?v=88828286';
-import {stakes,outcome} from './goals.js?v=88828286';
-import {inviteLink,tidyCode} from './net.js?v=88828286';
-import {touch} from './phone.js?v=88828286';
+import {LOOKS} from './people.js?v=00f91a65';
+import {here,MAPS} from './here.js?v=00f91a65';
+import {save,put} from './save.js?v=00f91a65';
+import {stakes,outcome} from './goals.js?v=00f91a65';
+import {inviteLink,tidyCode} from './net.js?v=00f91a65';
+import {touch} from './phone.js?v=00f91a65';
 export const $=id=>document.getElementById(id);
 export function h(tag,props,...kids){const e=document.createElement(tag);for(const [k,v]of Object.entries(props??{})){if(v==null||v===false)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='css')for(const [a,b]of Object.entries(v))e.style.setProperty(a,b);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v===true?'':v);}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);return e;}
 const screen=$('screen');let kind='';
@@ -41,7 +41,7 @@ export function how(to){
   part('ghost','When you are a ghost',li('You still want the living to win','You walk through walls and hear everything, but the living can’t see or hear you. You can talk to other ghosts.'),li('Knock to warn them','You can see who the spirit is in. Follow them and press '+use+' to knock when they get near someone. The living hear it and know that danger is there.'),li('You can come back','Each time the living catch the spirit, the last person it took comes back to life.')),
   h('h3',null,'Useful things'),h('p',null,'A lemon and chilli charm saves you once, while you hold it. Matches light the lamp in '+here.say('P')+': nobody can be taken in there while it burns, and the flame turns blue if the spirit walks in. Batteries refill your torch.'),
   h('p',null,'In the dark you may see a woman in white, or hear anklets and humming. That is only '+here.itself+'. She can’t hurt you, everyone sees her in different places, and she is never a clue. Softer scares, in Settings, keeps her away.'),
-  h('h3',null,'Where you can play'),h('p',null,'Shanti Sadan is an old Mumbai chawl, the right size for four to six people. Lambi Dehar Mines are abandoned limestone mines near Mussoorie, in Uttarakhand. That map is bigger, there is fog outside, and voices echo in its long corridor, so you can hear a friend without knowing where they are. Choose the place before the night starts.'),h('p',{className:'quiet'},'Lambi Dehar is a real place. The buildings, the yard and the quarry are drawn from pictures of it, only smaller and closer together. The story, the people and the spirit are made up. If you visit, keep out of the ruins and away from the open pits.'),
+  h('h3',null,'Where you can play'),h('p',null,'Shanti Sadan is an old Mumbai chawl, the right size for four to six people. Lambi Dehar Mines are abandoned limestone mines near Mussoorie, in Uttarakhand. That map is bigger, there is fog outside, and voices echo in its long corridor and in the tunnels under the hill, so you can hear a friend without knowing where they are. Choose the place before the night starts.'),h('p',{className:'quiet'},'Lambi Dehar is a real place. The buildings, the yard and the quarry are drawn from pictures of it, only smaller and closer together. The tunnels, the story, the people and the spirit are made up. If you visit, keep out of the ruins and away from the open pits.'),
   h('h3',null,'Points'),h('p',null,'Winning is shared. Points only show who did best: 10 for a fuse, 15 for a right vote, 20 for taking somebody, 10 for getting away with it, 5 for pulling a fuse.'),
   h('h3',null,'Controls'),h('div',{className:'keys'},(thumbs?[key('Left thumb','Walk. Put it anywhere on the left side and drag'),key('Right thumb','Drag to look around'),key('Use','Hold to search, fit or light. Press to take somebody, or to knock when you are a ghost'),key('Run','Turns running on or off'),key('Torch','Turns your torch on or off'),key('Mic','Microphone on or off'),key('Its voice','Hold to speak in its voice, when it is in you'),key('Map','The floor plan. Tap it to close'),key('Menu','Settings, full screen and leaving')]:[key('W A S D','Walk'),key('Shift','Run'),key('E','Hold to search, fit or light. Press to take somebody, or to knock when you are a ghost'),key('F','Torch'),key('M','Microphone on or off'),key('Q','Hold to speak in its voice, when it is in you'),key('Tab','Hold for the floor plan')]).flat()),
   h('div',{className:'row act'},back(to))));

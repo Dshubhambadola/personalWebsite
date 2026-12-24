@@ -1,6 +1,6 @@
 // The line to the room server. It reconnects by itself and keeps your place through a refresh.
-import {PROTOCOL} from './shared/room.js?v=88828286';
-import {MAPS} from './shared/maps.js?v=88828286';
+import {PROTOCOL} from './shared/room.js?v=00f91a65';
+import {MAPS} from './shared/maps.js?v=00f91a65';
 const LOCAL=['localhost','127.0.0.1'].includes(location.hostname);
 export const ROOMS=LOCAL?`ws://${location.hostname}:8788`:'wss://nights.shubhambadola.com';
 const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',random=n=>crypto.getRandomValues(new Uint8Array(n));

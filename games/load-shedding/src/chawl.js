@@ -1,9 +1,9 @@
 // How Shanti Sadan looks: painted rooms round a wet courtyard, two more floors above, washing, and rain.
-import {BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,PlaneGeometry,Color,AdditiveBlending,DoubleSide} from '../vendor/three.js?v=88828286';
-import {CEIL} from './shared/plan.js?v=88828286';
-import {dice} from './textures.js?v=88828286';
-import {lit,U} from './light.js?v=88828286';
-import {walls,doorways} from './masonry.js?v=88828286';
+import {BufferGeometry,Float32BufferAttribute,Mesh,ShaderMaterial,PlaneGeometry,Color,AdditiveBlending,DoubleSide} from '../vendor/three.js?v=00f91a65';
+import {CEIL} from './shared/plan.js?v=00f91a65';
+import {dice} from './textures.js?v=00f91a65';
+import {lit,U} from './light.js?v=00f91a65';
+import {walls,doorways} from './masonry.js?v=00f91a65';
 const PAINT={T:['#6f4d38','#c7ae7e'],K:['#c9cdbd','#b7bd9f'],J:['#5d7a5e','#d0a890'],S:['#4c6f86','#c3c9ba'],P:['#a7482a','#dc9a4a'],W:['#6d756c','#949a8e'],M:['#4c5a55','#9aa394'],L:['#6b5746','#8f7d66'],D:['#5c8591','#c2cfca'],C:['#7a6a3a','#cdb97c'],R:['#4d2630','#8a5b58'],N:['#a97a85','#d3b9ad'],h:['#3e706c','#d2c193'],c:['#3e706c','#d2c193'],'#':['#5e574a','#6d6556']};
 const FLOOR={T:['wood','#8e6b4c'],K:['tile','#a8a48d'],J:['tile','#a7705a'],S:['stone','#8f8c7c'],P:['tile','#b88a5a'],W:['stone','#6f7770'],M:['stone','#73776c'],L:['stone','#6c6252'],D:['stone','#7f8a86'],C:['tile','#9c8f63'],R:['wood','#6b4a40'],N:['tile','#a18a8c']};
 export const LOOK={

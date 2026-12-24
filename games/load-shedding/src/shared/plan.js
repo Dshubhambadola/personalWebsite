@@ -77,7 +77,7 @@ export function draw({plan,seam,doors,gaps=[],grille,things,...own}){
  }
  // How far it is to open sky: none in the open, and a little way in under the eaves or a porch. Broken roofs
  // let it into their own room.
- const {sky,eaves,holes=[]}=own,yards=[];for(let z=0;z<D;z++)for(let x=0;x<W;x++)if(sky.includes(plan[z][x]))yards.push([x,z]);
+ const {sky,eaves,holes=[]}=own,yards=[];for(let z=0;z<D;z++)for(let x=0;x<W;x++)if(plan[z][x]!=='.'&&sky.includes(plan[z][x]))yards.push([x,z]);
  const gap=(x,z,x0,z0,x1,z1)=>Math.hypot(Math.max(x0-x,0,x-x1),Math.max(z0-z,0,z-z1));
  const outside=(x,z)=>{let d=99;for(const [a,b]of yards)d=Math.min(d,gap(x,z,a,b,a+1,b+1));return d;};
  const skylight=(x,z)=>{const c=cell(x,z);let d=99;if(sky.includes(c))return 0;if(eaves.includes(c))for(const [a,b]of yards)if(Math.abs(a-x)<4&&Math.abs(b-z)<4)d=Math.min(d,gap(x,z,a,b,a+1,b+1));for(const h of holes)if(cell(h[0]+.1,h[1]+.1)===c)d=Math.min(d,gap(x,z,...h)+.5);return d;};

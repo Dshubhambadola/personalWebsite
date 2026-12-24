@@ -1,6 +1,6 @@
 // The rules of one night. Whoever hosts it (the room server, or the page on a solo night) is the only one who
 // knows where the spirit is. Everything here is plain data, so a night can be saved and picked up again.
-import {mapOf} from './maps.js?v=88828286';
+import {mapOf} from './maps.js?v=00f91a65';
 export const RULES={first:60_000,lights:62_000,dark:42_000,meet:45_000,verdict:7_500,cuts:5,grab:1.55,alone:6,knock:9_000,lamp:40_000,hidden:5,more:0,need:0};
 // A big place may change some of these numbers, to give people the time to walk it.
 const rule=(map,k,people)=>{const v=mapOf(map).rules?.[k]??RULES[k];return typeof v==='function'?v(people):v;};
@@ -25,7 +25,7 @@ function stock(n,rnd){
  for(const s of n.spots)if(s.open&&!s.item)s.open=false;
  const have=k=>n.spots.filter(s=>s.item===k).length+n.people.filter(p=>p.alive&&p.item===k).length;
  const fill=(k,want)=>{for(let c=have(k);c<want;c++){const empty=n.spots.filter((s,i)=>!s.item&&!s.open&&(SPOTS[i].room!=='L'||k!==1));if(!empty.length)return;pick(empty,rnd).item=k;}};
- fill(1,Math.min(rule(n.map,'hidden'),have(1)+flow+rule(n.map,'more')));fill(2,4);fill(3,n.cut<4?2:1);fill(4,n.cut?2:1);
+ fill(1,Math.min(rule(n.map,'hidden'),have(1)+flow+rule(n.map,'more',n.people.length)));fill(2,4);fill(3,n.cut<4?2:1);fill(4,n.cut?2:1);
 }
 export const dark=n=>n.phase==='dark';
 // The spirit cannot take somebody who has company, or who stands by the burning lamp.

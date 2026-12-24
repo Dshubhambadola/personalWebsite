@@ -1,7 +1,7 @@
 // Computer neighbours. They fill empty places, play the solo night, and mind the body of anyone who loses their
 // connection. They only use what a person in their shoes could see, and act through the same rules as everyone else.
-import {mapOf} from './maps.js?v=88828286';
-import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=88828286';
+import {mapOf} from './maps.js?v=00f91a65';
+import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=00f91a65';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pick=(a,rnd)=>a[Math.floor(rnd()*a.length)];
 const LINES={was:(map,room)=>`I was ${map.inside(room)}.`,saw:(map,name,room)=>`I saw ${name} near ${map.say(room)}.`,alone:()=>'I was alone. I saw nobody.',saved:name=>`It was ${name}. The charm burned in my hand!`};
 // Set from hundreds of simulated nights: how long a possessed neighbour waits, and how many seek company.

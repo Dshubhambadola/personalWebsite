@@ -1,7 +1,7 @@
 // Voice chat. Every pair of players has a direct, encrypted call; the room server only passes along the notes that
 // set it up. Each voice is then placed where its owner stands, dulled by the walls between you, and lost with
 // distance. The dead can hear the living, but their own microphone is never sent to anyone alive.
-import {here} from './here.js?v=88828286';
+import {here} from './here.js?v=00f91a65';
 const STUN=[{urls:'stun:stun.cloudflare.com:3478'}],now=()=>performance.now();
 // Browsers refuse port 53, and waiting for it only slows a call down.
 export const usable=servers=>[servers].flat().filter(s=>s?.urls).map(s=>({...s,urls:[s.urls].flat().filter(u=>!/:53(\?|$)/.test(u))})).filter(s=>s.urls.length);

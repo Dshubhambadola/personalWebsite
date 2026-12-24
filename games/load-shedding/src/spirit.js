@@ -1,11 +1,11 @@
 // The woman. The neighbours glimpse her in the dark, where she is only the house playing with them; the dead see her
 // hanging on whoever she is in; and she is the last thing you see when it takes you.
-import {Group,MeshStandardMaterial,Vector3} from '../vendor/three.js?v=88828286';
-import {dress} from './body.js?v=88828286';
-import {faceMap} from './faces.js?v=88828286';
-import {lit} from './light.js?v=88828286';
-import {ease,turnTo} from './glide.js?v=88828286';
-import {here} from './here.js?v=88828286';
+import {Group,MeshStandardMaterial,Vector3} from '../vendor/three.js?v=00f91a65';
+import {dress} from './body.js?v=00f91a65';
+import {faceMap} from './faces.js?v=00f91a65';
+import {lit} from './light.js?v=00f91a65';
+import {ease,turnTo} from './glide.js?v=00f91a65';
+import {here} from './here.js?v=00f91a65';
 export const HER={skin:'#8d9992',hair:'#07070a',skirt:'#a9aba3',drape:'#b3b4ab',trim:'#4d1216',top:'#7d2229',lady:true,dead:true,old:.5,wide:.93,girth:.84};
 // Somewhere she could stand: in sight, near the edge of your view, on open floor, and not beside a friend.
 export function lurk(me,yaw,others,rnd=Math.random){

@@ -1,15 +1,16 @@
 // How Lambi Dehar looks: a gravel yard along a ridge, roofless concrete, dripping forest, a stepped quarry, and the lights
-// of the valley a long way down. The buildings follow pictures of the real ones.
-import {Mesh,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,Color,Group,AdditiveBlending,NormalBlending,DoubleSide} from '../vendor/three.js?v=88828286';
-import {CEIL} from './shared/plan.js?v=88828286';
-import {dice,needles} from './textures.js?v=88828286';
-import {lit,U} from './light.js?v=88828286';
-import {walls,doorways} from './masonry.js?v=88828286';
-import {Rock,noise} from './rock.js?v=88828286';
+// of the valley a long way down. The buildings follow pictures of the real ones. The tunnels under the hill are invented.
+import {Mesh,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,Color,Group,AdditiveBlending,NormalBlending,DoubleSide} from '../vendor/three.js?v=00f91a65';
+import {CEIL} from './shared/plan.js?v=00f91a65';
+import {dice,needles} from './textures.js?v=00f91a65';
+import {lit,U} from './light.js?v=00f91a65';
+import {walls,doorways} from './masonry.js?v=00f91a65';
+import {Rock,noise} from './rock.js?v=00f91a65';
 const MOSS=['#565a48','#87846f'],BARE=['#77776a','#868474','#696f5e','#8f8b7b'],E=Math.PI/2;
-const PAINT={h:['#562c27','#9a927e'],O:['#5c4a36','#ab9a78'],D:['#56786c','#b3b9a8'],A:['#5b5a3c','#ada88c'],Q:['#4d6470','#aca895'],G:['#54483c','#9c927c'],L:['#443e3a','#6f675c'],N:['#4a5c4e','#a5a48c'],M:['#4c5a55','#8a9084'],S:['#55564a','#827f70'],K:['#33616e','#8fa9a4'],W:['#5a584c','#86826f'],P:['#8f3420','#c98a3e'],T:MOSS,R:MOSS,c:MOSS,F:MOSS,B:MOSS,'.':MOSS,'#':MOSS};
+const PAINT={h:['#562c27','#9a927e'],O:['#5c4a36','#ab9a78'],D:['#56786c','#b3b9a8'],A:['#5b5a3c','#ada88c'],Q:['#4d6470','#aca895'],G:['#54483c','#9c927c'],L:['#443e3a','#6f675c'],N:['#4a5c4e','#a5a48c'],M:['#4c5a55','#8a9084'],S:['#55564a','#827f70'],K:['#33616e','#8fa9a4'],W:['#5a584c','#86826f'],P:['#8f3420','#c98a3e'],T:MOSS,R:MOSS,U:MOSS,V:MOSS,E:MOSS,c:MOSS,F:MOSS,B:MOSS,'.':MOSS,'#':MOSS};
 const FLOOR={h:['stone','#77705f'],O:['tile','#8a7c64'],D:['tile','#8f978a'],A:['tile','#8a836a'],Q:['stone','#77705f'],G:['stone','#6f695a'],L:['stone','#5d574c'],N:['tile','#7f8674'],M:['stone','#6b6f66'],S:['stone','#6c6b5e'],K:['stone','#75695a'],W:['stone','#77705f'],P:['tile','#a57c5a']};
-const GROUND={c:['#918976','#5a5342'],F:['#64573d','#35321f'],B:['#a39c8a','#6b6555'],T:['#7d7766','#4b4a38'],R:['#7d7766','#4b4a38']};
+const HIGH={U:2.72,V:4.5,E:2.6},UNDER=['#786f61','#3d382f'],ROCKY='cFB.UVE';
+const GROUND={U:UNDER,V:UNDER,E:UNDER,c:['#918976','#5a5342'],F:['#64573d','#35321f'],B:['#a39c8a','#6b6555'],T:['#7d7766','#4b4a38'],R:['#7d7766','#4b4a38']};
 const step=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 // The hill drops into the valley to the west, runs on level where the track comes in at the north, falls away in cut
 // steps below the quarry, and slopes off through the trees everywhere else.
@@ -21,11 +22,11 @@ export const LOOK={
  fog:['#0a1014',2,21],watcher:[13.42,CEIL+.12,23.5,Math.PI],bolts:[24,40],surfaces:['rock','gravel','tin'],
  // Most of the doors were carried off years ago.
  doorless:o=>o.rooms.some(r=>'TRWKhP'.includes(r)&&(r!=='h'||(o.x*3+o.z)%2<1))||(o.x*3+o.z)%5<1,
- roof(x,z){return this.map.sky.includes(this.map.cell(x,z))?2.72:CEIL;},
+ roof(x,z){return this.rock.under(x,z)?this.rock.roof(x,z):this.map.sky.includes(this.map.cell(x,z))?2.72:CEIL;},
  shell(k,map,w){
-  this.map=map;const r=dice(12),fine=(w.q.body??1)>.7,rock=this.rock=new Rock(map,fine?4:2,fall),sky=c=>map.sky.includes(c),bare=()=>BARE[Math.floor(r()*4)];rock.build(k,{ground:GROUND,slope:(x,z)=>x<15&&z>35?['#96907f','#5d594b']:['#5f5a3c','#2f331f'],wall:'#a69e8d',damp:'#565245'});
+  this.map=map;const r=dice(12),fine=(w.q.body??1)>.7,rock=this.rock=new Rock(map,fine?4:2,fall,HIGH),sky=c=>map.sky.includes(c),bare=()=>BARE[Math.floor(r()*4)];rock.brow=(x,z,y)=>x<16||z>14.5?y:y*(.28+.72*step(21.6,24.3,x))+step(26,34,x)*.9;rock.build(k,{ground:GROUND,slope:(x,z)=>x<15&&z>35?['#96907f','#5d594b']:['#5f5a3c','#2f331f'],wall:'#a69e8d',damp:'#565245'});
   w.mat.needle??=lit(new MeshStandardMaterial({map:needles(),vertexColors:true,roughness:.9,alphaTest:.42,side:DoubleSide}));w.mat.water??=lit(new MeshStandardMaterial({color:'#1a211f',roughness:.07,metalness:.15,transparent:true,opacity:.82}));
-  const outer=(a,b)=>a==='.'&&'TR'.includes(b)||b==='.'&&'TR'.includes(a);walls(k,map,PAINT,{other:'c',bare:'cFBTRhSW.',skip:outer});doorways(k,map,PAINT,w.board.uv,{other:'c'});
+  const outer=(a,b)=>a==='.'&&'TR'.includes(b)||b==='.'&&'TR'.includes(a)||a==='#'&&ROCKY.includes(b)||b==='#'&&ROCKY.includes(a);walls(k,map,PAINT,{other:'c',bare:'cFBTRhSW.',skip:outer});doorways(k,map,PAINT,w.board.uv,{other:'c'});
   // The long ruin: a row of tall, narrow window gaps with the valley behind them, and the top broken off.
   for(let z=3;z<22;z++){const top=3.35+noise(z*.6,1,2)*.7;k.box('plaster',bare(),0,.48,z+.5,.24,.96,1.02);k.box('plaster',bare(),0,top/2,z+.04,.26,top,.44);k.box('plaster',bare(),0,(3.02+top)/2,z+.5,.24,Math.max(.12,top-3.02),1.02,0,0,(r()-.5)*.02);}
   for(const z of[3,12,22])for(let x=0;x<5;x++){const h=z===12?.2+r()*.7:1.7+noise(x*.7,3,z)*1.1+(x<2?1:0);k.box('plaster',bare(),x+.5,z===12?CEIL+h/2-.02:h/2,z,1.04,h,.2);}
@@ -82,23 +83,38 @@ export const LOOK={
   for(const [x,z,h]of[[41.6,15.1,1.7],[41.62,17.9,1.5]]){k.tube('metal','#5d5a55',x,h/2,z,.018,.018,h,6);for(const s of[-1,0,1])k.tube('metal','#5d5a55',x,h+.1,z+s*.09,.005,.016,s?.24:.34,5,s*.12);k.box('metal','#5d5a55',x,h,z,.02,.02,.2);k.box('cloth','#b3261c',x-.02,h-.22,z,.01,.26,.2);}
   for(let i=0;i<5;i++)k.tube('metal','#a8793a',38.6+i*.3,2.5-(i%2)*.1,18.6,.025,.07,.11,10);for(let i=0;i<7;i++)k.tube('plain','#a85c36',40.6-(i%2)*.18,.03,15.3+i*.36,.05,.035,.035,9);
   // Cloth dolls and red thread in the forest.
-  for(const [x,z]of[[36.3,22.2],[37.4,27.1],[36,25.6],[24.4,17.3],[40.8,25.5]]){for(let i=0;i<3;i++)k.ring('cloth','#8f1d22',x,1.1+i*.09,z,.235,.014,E);const a=r()*6,dx=Math.sin(a)*.85,dz=Math.cos(a)*.85;k.tube('cloth','#7d6a4a',x+dx,2.2,z+dz,.004,.004,1.1,4);k.ball('cloth','#c9bb9b',x+dx,1.62,z+dz,.055,1,1.15,1,8);k.tube('cloth',['#8a3b3f','#31545c','#a07a35'][Math.floor(r()*3)],x+dx,1.43,z+dz,.035,.085,.28,8);k.box('cloth','#c9bb9b',x+dx,1.5,z+dz,.22,.03,.03);}
+  for(const [x,z]of[[36.3,22.2],[37.4,27.1],[36,25.6],[26.9,17.9],[40.8,25.5]]){for(let i=0;i<3;i++)k.ring('cloth','#8f1d22',x,1.1+i*.09,z,.235,.014,E);const a=r()*6,dx=Math.sin(a)*.85,dz=Math.cos(a)*.85;k.tube('cloth','#7d6a4a',x+dx,2.2,z+dz,.004,.004,1.1,4);k.ball('cloth','#c9bb9b',x+dx,1.62,z+dz,.055,1,1.15,1,8);k.tube('cloth',['#8a3b3f','#31545c','#a07a35'][Math.floor(r()*3)],x+dx,1.43,z+dz,.035,.085,.28,8);k.box('cloth','#c9bb9b',x+dx,1.5,z+dz,.22,.03,.03);}
   // Papers from the offices, slippers in the staff room, candles by the strong room.
   for(let i=0;i<34;i++)k.box('plain',i%4?'#c3b894':'#9c9276',17.4+r()*16.2,.012,(i%3?24.4:30.4)+r()*3.4,.2,.004,.28,0,r()*6);for(let i=0;i<14;i++)k.box('plain','#b3a986',17.4+r()*16,.012,28.3+r()*1.4,.2,.004,.28,0,r()*6);
   for(let i=0;i<4;i++)for(const s of[-.05,.05])k.box('plain','#5a3a26',19.5+(i%2)*.06,.03,30.8+i*.5+s,.22,.03,.08,0,i);for(let i=0;i<9;i++)k.tube('plain','#d9d0b4',26.3+((i*47)%80)/34,.06,30.3+((i*31)%7)/26,.02,.024,.06+((i*13)%7)/60,7);
+  // The tunnels. Pit props are set into the sides, clear of anybody walking.
+  const beam='#4b3828',frame=(x,z,along,top=2.2,tilt=0)=>{for(const s of[-1,1])along?k.tube('wood',beam,x+s*.8,top/2,z,.085,.1,top,8):k.tube('wood',beam,x,top/2,z+s*.8,.085,.1,top,8);along?k.box('wood',beam,x,top+.02,z,2,.17,.17,0,0,tilt):k.box('wood',beam,x,top+.02,z,.17,.17,2,tilt);};
+  for(const [x,t]of[[28.4,.03],[32.6,-.05]])frame(x,9,false,2.2,t);for(const x of[32.42,36.3])frame(x,5,false,2.14);for(const [x,z]of[[25,10.1],[25,12.8],[35,10.3],[35,12.8],[27,7.5],[35,6.9]])frame(x,z,true);
+  // Rails, out through the mouth until the leaves cover them.
+  const rail=(x0,z0,x1,z1)=>{const along=x0===x1,n=Math.hypot(x1-x0,z1-z0),X=(x0+x1)/2,Z=(z0+z1)/2;for(const s of[-.3,.3])along?k.box('metal','#6d5a4a',X+s,.045,Z,.05,.06,n):k.box('metal','#6d5a4a',X,.045,Z+s,n,.06,.05);for(let i=.3;i<n;i+=.72)along?k.box('wood','#3d2f23',X,.012,Math.min(z0,z1)+i,.95,.035,.17,0,(r()-.5)*.08):k.box('wood','#3d2f23',Math.min(x0,x1)+i,.012,Z,.17,.035,.95,0,(r()-.5)*.08);};
+  rail(25.1,8.62,34.6,8.62);rail(25.35,8.95,25.35,15.1);
+  // The two mouths: heavy timber round each, planks torn off and left hanging, and a warning.
+  for(const x of[25,35]){for(const s of[-1,1]){k.box('wood','#54402e',x+s*1.08,1.3,14.16,.24,2.6,.26);k.box('wood','#3d2f23',x+s*1.08,2.72,14.4,.09,.09,.6,-.3);}k.box('wood','#54402e',x,2.62,14.18,2.7,.28,.3);k.box('wood','#6a523a',x-.1,2.36,14.33,2.3,.17,.04,0,0,x<30?-.07:.09);k.box('wood','#5b4531',x+(x<30?.86:-.86),1.75,14.34,.16,1.5,.04,0,0,x<30?.16:-.2);}
+  sign('danger',26.62,1.6,14.36,.56,0);sign('danger',33.42,1.6,14.36,.5,0);
+  // Where Tunnel 13 came down: a broken beam across fallen rock, candles, and a doll somebody left.
+  k.box('wood',beam,37.35,1.15,4.75,.18,.18,2.3,.62,.15);k.tube('wood',beam,37.1,.55,5.72,.08,.1,1.5,8,0,0,.75);for(const [x,y,z,q]of[[37.8,.5,4.5,1.1],[37.85,.6,5.4,1.2],[37.75,1.4,4.9,1],[37.9,2,5.5,.9],[37.85,2.05,4.4,.8]])k.box('rock',['#8b8475','#756f61','#99917f'][Math.floor(q*9)%3],x,y,z,q*.6,q*.75,q,q*2,q*3,q);
+  for(let i=0;i<9;i++)k.tube('plain','#d9d0b4',36.5+((i*31)%7)/16,.06,4.24+((i*47)%80)/95,.02,.024,.06+((i*13)%7)/60,7);k.ball('cloth','#c9bb9b',36.62,.3,4.2,.055,1,1.15,1,8);k.tube('cloth','#8a3b3f',36.62,.14,4.2,.035,.085,.26,8);
+  // The cavern: roots through the roof, spikes of stone, and an iron ladder that goes nowhere.
+  for(let i=0;i<22;i++){const x=24.5+r()*6,z=2.5+r()*4.2;if(map.cell(x,z)!=='V')continue;const y=rock.roof(x,z);if(y<3)continue;i%3?k.tube('rock','#8d8573',x,y-.2,z,.13+r()*.08,.015,.6+r()*.7,6):k.tube('wood','#2f241a',x,y-.4,z,.012,.004,1+r()*.8,4,(r()-.5)*.3,0,(r()-.5)*.3);}
+  for(const s of[-.2,.2])k.tube('metal','#5a4336',25.6+s,1.7,2.3,.02,.02,3.4,6,-.05);for(let i=0;i<9;i++)k.tube('metal','#5a4336',25.6,.3+i*.36,2.36-i*.018,.014,.014,.4,5,0,0,E);
   // Lines from post to post.
   const wire=(x0,z0,x1,z1)=>{const n=5;for(let i=0;i<n;i++){const P=t=>[x0+(x1-x0)*t,2.8-Math.sin(t*Math.PI)*.3,z0+(z1-z0)*t],[a,b,c]=P(i/n),[d,e,f]=P((i+1)/n),h=Math.hypot(d-a,f-c);k.box('plain','#14181a',(a+d)/2,(b+e)/2,(c+f)/2,Math.hypot(h,e-b),.014,.014,0,-Math.atan2(f-c,d-a),Math.atan2(e-b,h));}};
   for(const l of[[5.4,4.6,5.4,12.2],[5.4,12.2,5.4,20],[5.4,12.2,15.5,14.7],[15.5,8.6,15.5,14.7],[15.5,14.7,15.5,21.3],[15.5,14.7,18.9,19.4],[18.9,19.4,33.4,20],[33.4,20,36.9,20],[36.9,20,39.6,22.2],[36.9,20,35.4,28.4],[35.4,28.4,31.6,35.6],[31.6,35.6,20.8,35.6],[20.8,35.6,9.8,35.6],[9.8,35.6,7.4,30.5],[7.4,30.5,2.6,30.6]])wire(...l);
   // Trees on the slopes, thickest away from the valley, and one with orange leaves beside the ruin.
-  const tree=(x,z)=>{const y=rock.height(x,z)-.4,h=6+r()*5.5,q=1.1+r()*.7;k.tube('wood','#2a211a',x,y+h/2,z,.06,.2,h,5);for(let i=0;i<5;i++)k.tube('needle',i%2?'#17211a':'#1e2b20',x,y+h*(.3+i*.16),z,.08,q*(1.25-i*.2),h*.25,6,0,i,0,true);};
-  let left=fine?150:85;for(let i=0;i<4000&&left;i++){const x=-14+r()*70,z=-16+r()*68;if(!rock.off(x,z)||x>3&&x<18&&z<2||x<15.5&&z>35)continue;let near=9;for(const [a,b]of[[0,0],[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(!rock.off(x+a,z+b))near=0;if(!near||x<0&&r()<.72)continue;tree(x,z);left--;}
+  const tree=(x,z)=>{const y=(rock.solid(x,z)?rock.rim(x,z):rock.height(x,z))-.4,h=6+r()*5.5,q=1.1+r()*.7;k.tube('wood','#2a211a',x,y+h/2,z,.06,.2,h,5);for(let i=0;i<5;i++)k.tube('needle',i%2?'#17211a':'#1e2b20',x,y+h*(.3+i*.16),z,.08,q*(1.25-i*.2),h*.25,6,0,i,0,true);};
+  let left=fine?150:85;for(let i=0;i<4000&&left;i++){const x=-14+r()*70,z=-16+r()*68;const hill=(a,b)=>rock.off(a,b)||x>22&&z<14&&rock.solid(a,b);if(!hill(x,z)||x>3&&x<18&&z<2||x<15.5&&z>35)continue;let near=9;for(const [a,b]of[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(!hill(x+a,z+b))near=0;if(!near||x<0&&r()<.72)continue;tree(x,z);left--;}
   k.tube('wood','#3a2c20',2.6,2.2,1.4,.07,.16,4.6,7,0,0,.1);for(let i=0;i<5;i++)k.tube('wood','#33271c',2.4+Math.sin(i*1.3)*.5,3.5+i*.2,1.4+Math.cos(i*1.3)*.5,.012,.04,1.5,5,Math.cos(i*1.3)*.8,0,-Math.sin(i*1.3)*.8);leaves(k,r,2.35,4.5,1.4,1.45,['#a3521c','#b8691f','#8a3f1a','#96611f'],fine?90:50);
   // Ferns and long grass, wherever nobody has walked.
   for(let i=0;i<(fine?420:190);i++){const x=-2+r()*46,z=r()*39,c=map.cell(x,z),y=rock.off(x,z)?rock.height(x,z):0;if(!map.sky.includes(c)||c==='c'&&r()<.86||c==='B'&&r()<.8||'TR'.includes(c)&&r()<.5)continue;const h=.16+r()*.3,hue=['#4c5a2c','#3a4a28','#6a6434','#5a4d28'][Math.floor(r()*4)];for(let j=0;j<7;j++){const a=j*.9+r(),t=.15+r()*.55,l=h*(.6+r()*.5);k.tube('plain',hue,x+Math.sin(a)*l*t*.55,y+l*.45,z+Math.cos(a)*l*t*.55,.002,.013,l,3,Math.cos(a)*t,0,-Math.sin(a)*t,true);}}
  },
  weather(stage,w){
   const map=this.map,r=dice(8);
-  for(const [x,z,a,b]of[[8.4,8.2,1.7,.9],[13.2,12.4,1.3,1.1],[8.9,20.7,1.4,.7],[20.6,20.2,1.9,.8],[30.2,20.6,1.2,.9],[6.1,27,.9,1.3],[9.2,33,2,1.2],[24.9,29.1,1.4,.5],[21,29,1.2,.7],[2.8,15,1.3,.8],[37.2,24.6,1.2,.9]]){const m=new Mesh(puddle(r),w.mat.water);m.scale.set(a,1,b);m.position.set(x,.016,z);stage.add(m);}
+  for(const [x,z,a,b]of[[8.4,8.2,1.7,.9],[13.2,12.4,1.3,1.1],[8.9,20.7,1.4,.7],[20.6,20.2,1.9,.8],[30.2,20.6,1.2,.9],[6.1,27,.9,1.3],[9.2,33,2,1.2],[24.9,29.1,1.4,.5],[21,29,1.2,.7],[2.8,15,1.3,.8],[37.2,24.6,1.2,.9],[26.2,5.7,2.2,1.2]]){const m=new Mesh(puddle(r),w.mat.water);m.scale.set(a,1,b);m.position.set(x,.016,z);stage.add(m);}
   // Fog that moves: big soft sheets, always turned to you, thinner where you stand.
   const open=[];for(let z=0;z<map.D;z++)for(let x=0;x<map.W;x++)if(map.sky.includes(map.cell(x+.5,z+.5)))open.push([x+.5,z+.5]);const n=Math.round(w.q.rain/9),p=[],q=[],s=[];
   for(let i=0;i<n;i++){const [x,z]=open[Math.floor(r()*open.length)],y=.5+r()*r()*3.2,size=2.2+r()*2.6,t=r()*60;for(const [a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(x,y,z);q.push(a,b);s.push(size,t);}}

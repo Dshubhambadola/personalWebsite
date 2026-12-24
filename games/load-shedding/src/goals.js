@@ -1,6 +1,6 @@
 // What you are trying to do right now, whoever you are at this moment: living, locked up, possessed or a ghost.
 // Plain words and plain data, worked out only from what the room has told this player.
-import {mapOf} from './shared/maps.js?v=88828286';
+import {mapOf} from './shared/maps.js?v=00f91a65';
 const alive=(n,seat)=>!!n.people.find(p=>p.seat===seat)?.alive;
 // Catch the spirit and it lets go of the last neighbour it took who is still gone.
 export const next=n=>[...n.log].reverse().find(l=>l.taken>=0&&!alive(n,l.taken))?.taken??-1;

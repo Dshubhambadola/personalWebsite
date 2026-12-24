@@ -18,14 +18,14 @@ Taken players become ghosts. They still want the living to win: they can see who
 | | Shanti Sadan | Lambi Dehar Mines |
 |---|---|---|
 | What it is | An old Mumbai chawl in the rain | Abandoned limestone mines near Mussoorie, in the fog |
-| Room to walk | About 460 square metres | About 730, laid out with eight people in mind |
-| Places to search | 36 | 59 |
-| Fuses to fit (4, 5, 6 people) | 7, 8, 9 | 8, 9, 11 |
+| Room to walk | About 460 square metres | About 780, laid out with eight people in mind |
+| Places to search | 36 | 68 |
+| Fuses to fit (4, 5, 6 people) | 7, 8, 9 | 9, 9, 11 |
 | Lights on | About a minute | About 90 seconds |
 
 - The host chooses the place in the lobby, and Solo night has its own choice. A room goes back to the chawl when everyone has left.
 - Seats still stop at six. The mine is big enough for eight, but eight seats would also need two more characters and a check of seven voice calls on a phone.
-- Voices carry further between two people who are both inside the mine's concrete buildings, with more echo than direction, so you can hear somebody without knowing where they are.
+- Voices carry further between two people who are both under a roof at the mine, in its concrete buildings or its tunnels, with more echo than direction, so you can hear somebody without knowing where they are.
 
 ### How close the mine is to the real one
 
@@ -36,11 +36,11 @@ Lambi Dehar is a real place, and the map follows satellite pictures and visitors
 | The long gravel yard on a ridge, with the track coming in at its north end | The quarry and its cut steps, which are a walk below the buildings | What each room was used for, and all the furniture |
 | The long roofless ruin on the valley side, with its row of tall narrow window gaps | The temple, which is about 500 metres away | The lamps, the power room and the iron grille |
 | The two-storey block with a staircase up the outside and a tree on its roof | The tea stall | The story, the people and the spirit |
-| The administrative building (प्रशासनिक भवन): dark red porch, bare roof frame, and a passage you can see straight through | | |
+| The administrative building (प्रशासनिक भवन): dark red porch, bare roof frame, and a passage you can see straight through | | The tunnels, the cavern and Tunnel 13, and the rock they are cut into |
 | The flat-roofed shed further down the path, and the forest between | | |
 
 - Everything is drawn smaller than it is, and the yard is shortened most.
-- The stories about tunnels are popular, but the pictures we found show an open quarry, so there are no tunnels.
+- The tunnels are fiction. People talk about tunnels at the mines, but the pictures and videos we found show only an open quarry and ruins, so ours go under the empty hillside north of the forest, where they move nothing real. How to play says they are made up.
 - The number of deaths often repeated about the mines has no record we could find. The game doesn't mention it, and the dead of a real place are not its monsters.
 - A page that is too old to know the mine keeps it closed for that room, and the lobby says so. An older room server offers no choice at all, and rooms stay in the chawl.
 

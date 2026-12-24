@@ -1,19 +1,19 @@
 // The place as you see it: rooms, lamps, weather and neighbours. It only draws; the rules live in shared/. What makes
 // one map look different from another is in chawl.js and pit.js.
-import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=88828286';
-import {CEIL} from './shared/plan.js?v=88828286';
-import {LOOK as CHAWL} from './chawl.js?v=88828286';
-import {LOOK as MINE} from './pit.js?v=88828286';
-import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=88828286';
-import {bakePlan,lit,U} from './light.js?v=88828286';
-import {Kit} from './build.js?v=88828286';
-import {furnish,HATCH} from './furniture.js?v=88828286';
-import {Person,itemMesh,eyeMat} from './people.js?v=88828286';
-import {hairMap} from './faces.js?v=88828286';
-import {Woman,Haunting} from './spirit.js?v=88828286';
-import {torchHand,claw} from './hands.js?v=88828286';
-import {ease} from './glide.js?v=88828286';
-import {Lens} from './lens.js?v=88828286';
+import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=00f91a65';
+import {CEIL} from './shared/plan.js?v=00f91a65';
+import {LOOK as CHAWL} from './chawl.js?v=00f91a65';
+import {LOOK as MINE} from './pit.js?v=00f91a65';
+import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=00f91a65';
+import {bakePlan,lit,U} from './light.js?v=00f91a65';
+import {Kit} from './build.js?v=00f91a65';
+import {furnish,HATCH} from './furniture.js?v=00f91a65';
+import {Person,itemMesh,eyeMat} from './people.js?v=00f91a65';
+import {hairMap} from './faces.js?v=00f91a65';
+import {Woman,Haunting} from './spirit.js?v=00f91a65';
+import {torchHand,claw} from './hands.js?v=00f91a65';
+import {ease} from './glide.js?v=00f91a65';
+import {Lens} from './lens.js?v=00f91a65';
 export const QUALITY={high:{ratio:1.6,shadow:1024,others:2,samples:4,tex:512,rain:520},medium:{ratio:1.15,shadow:1024,others:1,samples:2,tex:512,rain:360,body:.8},low:{ratio:1,out:1.5,grain:.5,shadow:512,others:0,samples:0,tex:256,rain:200,body:.6}};
 const LOOKS={chawl:CHAWL,mine:MINE},pause=()=>new Promise(r=>setTimeout(r));
 const ROUGH={plaster:.93,tile:.42,stone:.5,wood:.72,cloth:.97,metal:.48,plain:.62,rock:.96,gravel:.97,tin:.6},BUMP={plaster:1.6,tile:1.2,stone:2.2,wood:1.2,cloth:.8,metal:.5,plain:.2,rock:3,gravel:2.4,tin:1.4};
