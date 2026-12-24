@@ -1,10 +1,12 @@
 // The rules of one night. Whoever hosts it (the room server, or the page on a solo night) is the only one who
 // knows where the spirit is. Everything here is plain data, so a night can be saved and picked up again.
-import {mapOf} from './maps.js?v=00f91a65';
-export const RULES={first:60_000,lights:62_000,dark:42_000,meet:45_000,verdict:7_500,cuts:5,grab:1.55,alone:6,knock:9_000,lamp:40_000,hidden:5,more:0,need:0};
+import {mapOf} from './maps.js?v=95520bc8';
+export const RULES={first:60_000,lights:62_000,dark:42_000,meet:45_000,verdict:7_500,cuts:5,grab:1.55,alone:6,knock:9_000,lamp:40_000,hidden:5,more:0,need:0,blow:8,out:5_000,close:3};
 // A big place may change some of these numbers, to give people the time to walk it.
 const rule=(map,k,people)=>{const v=mapOf(map).rules?.[k]??RULES[k];return typeof v==='function'?v(people):v;};
 export const NEED={3:6,4:7,5:8,6:9},FLOW={3:2,4:3,5:3,6:3}; // fuses to fit, and new ones that turn up at each power cut
+// How many fuses a night on this map asks for. How to play reads it too, so the words can't drift from the rules.
+export const needed=(map,people)=>NEED[Math.max(3,Math.min(6,people))]+rule(map,'need',people);
 export const ITEMS=['','fuse','battery','charm','matches'];
 export const HOLDS={spot:1500,fit:3000,pull:3000,lamp:1400};
 export const F_TORCH=1,F_RUN=2;
@@ -14,7 +16,7 @@ const living=n=>n.people.filter(p=>p.alive);
 
 // The map a night happens on is kept as its name. Nights saved before there was a choice have none: that is the chawl.
 export function newNight(cast,now,rnd=Math.random,map='chawl'){
- const {SPOTS,circle}=mapOf(map),n={map,cut:0,phase:'lights',ends:now+rule(map,'first'),began:now,need:NEED[Math.max(3,Math.min(6,cast.length))]+rule(map,'need',cast.length),fuses:0,traps:0,trapsNeeded:cast.length>5?3:2,spirit:-1,last:-1,taken:-1,lamp:0,winner:null,why:null,verdict:null,log:[],spots:SPOTS.map(()=>({item:0,open:false})),
+ const {SPOTS,circle}=mapOf(map),n={map,cut:0,phase:'lights',ends:now+rule(map,'first'),began:now,need:needed(map,cast.length),fuses:0,traps:0,trapsNeeded:cast.length>5?3:2,spirit:-1,last:-1,taken:-1,lamp:0,winner:null,why:null,verdict:null,log:[],spots:SPOTS.map(()=>({item:0,open:false})),
   people:cast.map((c,i)=>({seat:c.seat,...circle(i,cast.length),f:0,alive:true,locked:false,item:0,batt:100,hold:null,stun:0,vote:null,rang:0,hosted:0,at:now,fresh:true,score:{fitted:0,taken:0,right:0,hidden:0,pulled:0,searched:0}}))};
  stock(n,rnd);return n;
 }
@@ -28,11 +30,16 @@ function stock(n,rnd){
  fill(1,Math.min(rule(n.map,'hidden'),have(1)+flow+rule(n.map,'more',n.people.length)));fill(2,4);fill(3,n.cut<4?2:1);fill(4,n.cut?2:1);
 }
 export const dark=n=>n.phase==='dark';
-// The spirit cannot take somebody who has company, or who stands by the burning lamp.
-export function guarded(n,v){
- const {roomAt,sees}=mapOf(n.map);if(n.lamp&&roomAt(v.x,v.z)==='P')return'lamp';
- return n.people.some(p=>p!==v&&p.alive&&!p.locked&&p.seat!==n.spirit&&near(p,v.x,v.z,RULES.alone)&&sees(p.x,p.z,v.x,v.z))?'company':null;
+// Is somebody within this many metres who can see them?
+export const kept=(n,v,far)=>{const {sees}=mapOf(n.map);return n.people.some(p=>p!==v&&p.alive&&!p.locked&&p.seat!==n.spirit&&near(p,v.x,v.z,far)&&sees(p.x,p.z,v.x,v.z));};
+// The spirit cannot take somebody who has company, or who stands by the burning lamp. While your torch is blown out,
+// only a friend right beside you counts as company.
+export function guarded(n,v,now=Infinity){
+ const {roomAt}=mapOf(n.map);if(n.lamp&&roomAt(v.x,v.z)==='P')return'lamp';
+ return kept(n,v,now<(v.out??0)?RULES.close:RULES.alone)?'company':null;
 }
+// Once in each power cut, until it has taken somebody, the spirit can blow out the torches around it.
+export const canBlow=(n,p)=>dark(n)&&p.seat===n.spirit&&active(n,p)&&n.taken===-1&&n.blew!==n.cut;
 function cutPower(n,now,rnd,say){
  n.cut++;n.verdict=null;if(n.cut>RULES.cuts)return finish(n,'spirit','endless',now,say);
  const from=living(n).filter(p=>!p.locked&&p.seat!==n.last),weight=p=>1/(1+1.6*p.hosted);let r=rnd()*from.reduce((s,p)=>s+weight(p),0),host=from[0];for(const p of from){r-=weight(p);if(r<=0){host=p;break;}}
@@ -101,7 +108,7 @@ function take(n,p,v,now,say,rnd){
  const room=roomAt(v.x,v.z);n.taken=v.seat;Object.assign(log,{taken:v.seat,room});p.score.taken++;
  if(v.item){const free=n.spots.filter(s=>!s.item);if(free.length){const s=pick(free,rnd);s.item=v.item;s.open=false;}}
  Object.assign(v,{alive:false,item:0,hold:null,f:0,diedAt:{x:v.x,z:v.z,room}});
- say(v.seat,{t:'e',k:'taken',by:p.seat});say('all',{t:'e',k:'scream',x:v.x,z:v.z,seat:v.seat});
+ say(v.seat,{t:'e',k:'taken',by:p.seat});say('all',{t:'e',k:'scream'}); // never who, nor where: that waits for the lights
  if(living(n).length<=2)finish(n,'spirit','taken',now,say);
 }
 const num=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b;
@@ -111,7 +118,7 @@ export function act(n,seat,m,now,say,rnd=Math.random){
  switch(m.t){
   case'p':{
    if(!num(m.x,0,W)||!num(m.z,0,D)||!num(m.r,-1e5,1e5))return false;p.r=m.r;
-   if(p.alive){p.f=(m.f&F_RUN)|(m.f&F_TORCH&&p.batt>0?F_TORCH:0);}
+   if(p.alive){p.f=(m.f&F_RUN)|(m.f&F_TORCH&&p.batt>0&&!(now<p.out)?F_TORCH:0);}
    const move=!p.alive||p.locked||active(n,p);if(!move||now<p.stun){if(Math.hypot(m.x-p.x,m.z-p.z)>.8)say(seat,{t:'fix',x:p.x,z:p.z});p.at=now;return false;}
    // A step may be as long as the time since the last one allows, with some slack for a stuttering line.
    const d=Math.hypot(m.x-p.x,m.z-p.z),fast=p.alive?PACE.haunt:PACE.ghost,room=Math.min(6,.7+fast*1.25*(now-p.at)/1000),shut=n.people.some(q=>q.locked);
@@ -121,7 +128,12 @@ export function act(n,seat,m,now,say,rnd=Math.random){
   case'stop':p.hold=null;return false;
   case'grab':{
    if(!dark(n)||seat!==n.spirit||!active(n,p)||now<p.stun||n.taken!==-1)return false;const v=person(n,m.v);if(!v||v===p||!v.alive||v.locked||!near(p,v.x,v.z,RULES.grab+.35)||!sees(p.x,p.z,v.x,v.z))return false;
-   const why=guarded(n,v);if(why){say(seat,{t:'e',k:'guarded',why});return false;}take(n,p,v,now,say,rnd);return true;}
+   const why=guarded(n,v,now);if(why){say(seat,{t:'e',k:'guarded',why});return false;}take(n,p,v,now,say,rnd);return true;}
+  case'blow':{
+   if(!canBlow(n,p)||now<p.stun)return false;const hit=living(n).filter(q=>q!==p&&!q.locked&&guarded(n,q)!=='lamp'&&Math.hypot(q.x-p.x,q.z-p.z)+(sees(q.x,q.z,p.x,p.z)?0:4)<=RULES.blow);
+   if(!hit.length){say(seat,{t:'e',k:'blew',hit:[],ms:0});return false;}
+   // The host's own torch goes out with the rest, or the one still burning would give it away.
+   n.blew=n.cut;for(const q of[p,...hit]){q.out=now+RULES.out;q.f&=~F_TORCH;if(q!==p)say(q.seat,{t:'e',k:'blown',ms:RULES.out});}say(seat,{t:'e',k:'blew',hit:hit.map(q=>q.seat),ms:RULES.out});return true;}
   case'knock':if(p.alive||n.phase!=='lights'&&n.phase!=='dark'||now-p.rang<RULES.knock)return false;p.rang=now;say('all',{t:'e',k:'knock',x:p.x,z:p.z});return false;
   case'vote':if(n.phase!=='meet'||!p.alive||p.vote!=null||!(m.v===-1||person(n,m.v)?.alive&&m.v!==seat))return false;p.vote=m.v;return true;
  }return false;
@@ -141,7 +153,7 @@ export function view(n,seat,now){
   spirit:told?n.spirit:-1,done:seat===n.spirit&&n.taken!==-1,
   spots:n.spots.map(s=>s.open?s.item?2:1:0),
   people:n.people.map(p=>({seat:p.seat,alive:p.alive||!told&&n.phase==='dark'&&p.seat===n.taken,locked:p.locked,item:p.item,voted:p.vote!=null,died:!p.alive&&(n.phase!=='dark'||told)?p.diedAt:null,score:over?p.score:null,hosted:over?p.hosted:null})),
-  you:me?{seat,alive:me.alive,locked:me.locked,item:me.item,batt:Math.round(me.batt),vote:me.vote,possessed:me.alive&&seat===n.spirit}:null};
+  you:me?{seat,alive:me.alive,locked:me.locked,item:me.item,batt:Math.round(me.batt),vote:me.vote,possessed:me.alive&&seat===n.spirit,blow:canBlow(n,me)}:null};
 }
 // Positions go out ten times a second. The living are never sent the dead.
 // The last number is how old, in milliseconds, the position is, so that browsers can draw it where it belongs.

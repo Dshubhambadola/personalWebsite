@@ -1,11 +1,11 @@
 // How Lambi Dehar looks: a gravel yard along a ridge, roofless concrete, dripping forest, a stepped quarry, and the lights
 // of the valley a long way down. The buildings follow pictures of the real ones. The tunnels under the hill are invented.
-import {Mesh,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,Color,Group,AdditiveBlending,NormalBlending,DoubleSide} from '../vendor/three.js?v=00f91a65';
-import {CEIL} from './shared/plan.js?v=00f91a65';
-import {dice,needles} from './textures.js?v=00f91a65';
-import {lit,U} from './light.js?v=00f91a65';
-import {walls,doorways} from './masonry.js?v=00f91a65';
-import {Rock,noise} from './rock.js?v=00f91a65';
+import {Mesh,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,Color,Group,AdditiveBlending,NormalBlending,DoubleSide} from '../vendor/three.js?v=95520bc8';
+import {CEIL} from './shared/plan.js?v=95520bc8';
+import {dice,needles} from './textures.js?v=95520bc8';
+import {lit,U} from './light.js?v=95520bc8';
+import {walls,doorways} from './masonry.js?v=95520bc8';
+import {Rock,noise} from './rock.js?v=95520bc8';
 const MOSS=['#565a48','#87846f'],BARE=['#77776a','#868474','#696f5e','#8f8b7b'],E=Math.PI/2;
 const PAINT={h:['#562c27','#9a927e'],O:['#5c4a36','#ab9a78'],D:['#56786c','#b3b9a8'],A:['#5b5a3c','#ada88c'],Q:['#4d6470','#aca895'],G:['#54483c','#9c927c'],L:['#443e3a','#6f675c'],N:['#4a5c4e','#a5a48c'],M:['#4c5a55','#8a9084'],S:['#55564a','#827f70'],K:['#33616e','#8fa9a4'],W:['#5a584c','#86826f'],P:['#8f3420','#c98a3e'],T:MOSS,R:MOSS,U:MOSS,V:MOSS,E:MOSS,c:MOSS,F:MOSS,B:MOSS,'.':MOSS,'#':MOSS};
 const FLOOR={h:['stone','#77705f'],O:['tile','#8a7c64'],D:['tile','#8f978a'],A:['tile','#8a836a'],Q:['stone','#77705f'],G:['stone','#6f695a'],L:['stone','#5d574c'],N:['tile','#7f8674'],M:['stone','#6b6f66'],S:['stone','#6c6b5e'],K:['stone','#75695a'],W:['stone','#77705f'],P:['tile','#a57c5a']};

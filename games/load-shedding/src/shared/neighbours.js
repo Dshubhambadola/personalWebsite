@@ -1,11 +1,11 @@
 // Computer neighbours. They fill empty places, play the solo night, and mind the body of anyone who loses their
 // connection. They only use what a person in their shoes could see, and act through the same rules as everyone else.
-import {mapOf} from './maps.js?v=00f91a65';
-import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=00f91a65';
+import {mapOf} from './maps.js?v=95520bc8';
+import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,kept,canBlow,dread,dark} from './night.js?v=95520bc8';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pick=(a,rnd)=>a[Math.floor(rnd()*a.length)];
 const LINES={was:(map,room)=>`I was ${map.inside(room)}.`,saw:(map,name,room)=>`I saw ${name} near ${map.say(room)}.`,alone:()=>'I was alone. I saw nobody.',saved:name=>`It was ${name}. The charm burned in my hand!`};
 // Set from hundreds of simulated nights: how long a possessed neighbour waits, and how many seek company.
-export const TUNE={wait:9000,spread:17000,social:.55};
+export const TUNE={wait:9000,spread:17000,social:.55,huddle:.6};
 const fresh=()=>({seen:{},trail:null,goal:null,wait:0,lines:[],mood:0,cut:-1,phase:''});
 
 export function think(n,p,now,dt,say,rnd,names){
@@ -16,11 +16,13 @@ export function think(n,p,now,dt,say,rnd,names){
  if(!p.alive)return drift(n,p,b,now,dt,rnd,say);
  if(p.locked||n.phase!=='lights'&&n.phase!=='dark'||now<p.stun)return false;
  const haunting=dark(n)&&p.seat===n.spirit&&n.taken===-1;
- p.f=dark(n)&&p.batt>0&&!(haunting&&now>b.hunt)?F_TORCH:0;
+ p.f=dark(n)&&p.batt>0&&!(now<p.out)&&!(haunting&&now>b.hunt)?F_TORCH:0;
  if(haunting&&now>b.hunt)return hunt(n,p,b,now,dt,say,rnd);
  // Something is close, or a ghost is knocking to say so: run.
  const knock=dark(n)&&p.seat!==n.spirit&&n.people.find(q=>!q.alive&&q.rang&&now-q.rang<900&&dist(q,p)<11);
  if(dark(n)&&p.seat!==n.spirit&&now>(b.fled??0)&&(knock||dread(n,p)>=5&&rnd()<.35)){b.fled=now+6000;b.run=now+4200;b.goal={kind:'flee',...pick([HEART,METER,ALTAR,...refuge].filter(q=>dist(q,p)>5&&(!knock||dist(q,knock)>5)),rnd)};b.trail=null;p.hold=null;}
+ // The torches have just been blown out: most people run to whoever they saw last.
+ if(dark(n)&&p.seat!==n.spirit&&now<p.out&&b.hid!==n.cut){b.hid=n.cut;const q=Object.values(b.seen).filter(s=>s.at>now-5000).sort((x,y)=>dist(p,x)-dist(p,y))[0];if(q&&rnd()<TUNE.huddle){b.run=now+RULES.out;b.wait=0;b.goal={kind:'join',x:q.x,z:q.z};b.trail=null;p.hold=null;}}
  if(p.hold)return false;if(now<b.wait)return false;
  if(!b.goal||!still(n,p,b))b.goal=plan(n,p,b,now,rnd),b.trail=null;
  if(!walk(n,p,b,b.goal,now<(b.run??0)?PACE.run*.94:PACE.walk*(dark(n)?.92:1),now,dt))return false;
@@ -74,8 +76,11 @@ function walk(n,p,b,goal,pace,now,dt){
 const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*Math.min(1,k);};
 function hunt(n,p,b,now,dt,say,rnd){
  // It senses the living, but still has to reach one who is alone.
- if(!b.prey||now>b.rethink){b.rethink=now+1300;const c=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&!guarded(n,q)).sort((x,y)=>dist(p,x)-dist(p,y))[0];b.prey=c?c.seat:null;b.goal=b.trail=null;}
- const v=b.prey==null?null:person(n,b.prey);if(!v){if(!b.goal)b.goal=plan(n,p,b,now,rnd);if(walk(n,p,b,b.goal,PACE.walk,now,dt))b.goal=null;return false;}
+ if(!b.prey||now>b.rethink){b.rethink=now+1300;const c=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&!guarded(n,q,now)).sort((x,y)=>dist(p,x)-dist(p,y))[0];b.prey=c?c.seat:null;b.goal=b.trail=null;}
+ const v=b.prey==null?null:person(n,b.prey);
+ // Nobody is alone, but some only just have company: go near them and blow the torches out.
+ if(!v&&canBlow(n,p)){const q=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&guarded(n,q)==='company'&&!kept(n,q,RULES.close)).sort((x,y)=>dist(p,x)-dist(p,y))[0];if(q){if(dist(p,q)<4&&mapOf(n.map).sees(p.x,p.z,q.x,q.z)){b.rethink=0;return act(n,p.seat,{t:'blow'},now,say,rnd);}walk(n,p,b,{x:q.x,z:q.z,kind:'hunt'},PACE.walk*1.15,now,dt);return false;}}
+ if(!v){if(!b.goal)b.goal=plan(n,p,b,now,rnd);if(walk(n,p,b,b.goal,PACE.walk,now,dt))b.goal=null;return false;}
  if(dist(p,v)<RULES.grab&&mapOf(n.map).sees(p.x,p.z,v.x,v.z))return act(n,p.seat,{t:'grab',v:v.seat},now,say,rnd);
  if(!b.goal||dist(b.goal,v)>1)b.goal={x:v.x,z:v.z,kind:'hunt'},b.trail=null;walk(n,p,b,b.goal,dist(p,v)<7?PACE.haunt*.93:PACE.walk*1.15,now,dt);return false;
 }

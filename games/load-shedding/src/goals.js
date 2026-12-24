@@ -1,6 +1,6 @@
 // What you are trying to do right now, whoever you are at this moment: living, locked up, possessed or a ghost.
 // Plain words and plain data, worked out only from what the room has told this player.
-import {mapOf} from './shared/maps.js?v=00f91a65';
+import {mapOf} from './shared/maps.js?v=95520bc8';
 const alive=(n,seat)=>!!n.people.find(p=>p.seat===seat)?.alive;
 // Catch the spirit and it lets go of the last neighbour it took who is still gone.
 export const next=n=>[...n.log].reverse().find(l=>l.taken>=0&&!alive(n,l.taken))?.taken??-1;
@@ -19,7 +19,7 @@ export function goal(n,{name,dread=0,touch=false}){
  if(y.possessed){
   if(!dark)return{role:'spirit',key:'still',title:'It is still in you',now:n.fuses?`Act normal. If nobody is watching, pull a fuse out in ${power}.`:'Act normal. At the next power cut it moves to somebody else.',tell:['They didn’t catch you, so you play for the spirit until the next power cut.',n.fuses?`You can pull fuses out in ${power}. Don’t be seen doing it.`:'There are no fuses to pull out yet, so blend in.','You can’t take anyone while the lights are on.']};
   if(n.done)return taken>=0?{role:'spirit',key:'done',title:`You took ${name(taken)}`,now:'Get away from here. When the lights come back, act innocent.'}:{role:'spirit',key:'burned',title:'A charm stopped you',now:'They know it was you. You can’t take anyone else now, so think of a good lie.'};
-  return{role:'spirit',key:'spirit',title:'The spirit is in you',now:`Get close to someone who is alone, then press ${use} to take them.`,tell:['Nobody else knows. Until the next power cut, you play for the spirit and score points for it.',`Get close to someone who is alone and press ${use}. You can take one person.${n.fuses?` Or pull a fuse out in ${power}.`:''}`,'When the lights come back, lie. You want them to vote for the wrong person.']};
+  return{role:'spirit',key:'spirit',title:'The spirit is in you',now:`Get close to someone who is alone, then press ${use} to take them.${y.blow&&!touch?' Press R to blow out the torches near you.':''}`,tell:['Nobody else knows. Until the next power cut, you play for the spirit and score points for it.',`Get close to someone who is alone and press ${use}. You can take one person.${n.fuses?` Or pull a fuse out in ${power}.`:''}`,`Once in each power cut, ${touch?'press Blow out':'press R'} near a group. Their torches go out for five seconds, and only a friend right beside them can protect them.`,'When the lights come back, lie. You want them to vote for the wrong person.']};
  }
  if(dark)return{role:'living',key:'dark',title:'Stay together',now:dread>3?'Your torch is stuttering: the spirit is very close. Get to other people.':y.item===1?`You can still fit that fuse, but don’t go to ${power} alone.`:'The spirit can only take someone who is alone. Keep two friends in sight.',tell:['The spirit is in one of you. It can only take someone who is alone.','Keep two friends in sight, because one of them could be it. If your torch stutters, it is close.','Notice who goes where. When the lights come back, you vote.'],to:y.item===1?METER:null};
  const left=n.need-n.fuses,last=n.cut>=n.cuts;

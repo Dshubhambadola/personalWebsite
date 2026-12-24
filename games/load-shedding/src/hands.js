@@ -1,8 +1,8 @@
 // What you see of yourself: a fist round the torch, in your own sleeve, and what your hands become when it is in you.
-import {TorusGeometry,Matrix4,Color} from '../vendor/three.js?v=00f91a65';
-import {Clay} from './sculpt.js?v=00f91a65';
-import {LOOKS} from './people.js?v=00f91a65';
-import {HER} from './spirit.js?v=00f91a65';
+import {TorusGeometry,Matrix4,Color} from '../vendor/three.js?v=95520bc8';
+import {Clay} from './sculpt.js?v=95520bc8';
+import {LOOKS} from './people.js?v=95520bc8';
+import {HER} from './spirit.js?v=95520bc8';
 // These are lit by hand, from above and a little to the left, because a real light this close burns white.
 function paint(group){for(const m of group.children){const g=m.geometry,n=g.attributes.normal,c=g.attributes.color;for(let i=0;i<n.count;i++){const d=.34+.66*Math.pow(Math.max(0,n.getX(i)*-.35+n.getY(i)*.8+n.getZ(i)*.36)*.9+.08,.8);c.setXYZ(i,c.getX(i)*d,c.getY(i)*d,c.getZ(i)*d);}}return group;}
 const lay=(x,y,z,rx=0,ry=0,rz=0)=>new Matrix4().makeTranslation(x,y,z).multiply(new Matrix4().makeRotationY(ry)).multiply(new Matrix4().makeRotationX(rx)).multiply(new Matrix4().makeRotationZ(rz));

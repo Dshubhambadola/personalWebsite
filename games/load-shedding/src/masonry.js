@@ -1,5 +1,5 @@
 // Plastered walls and doorways, for the rooms of any map.
-import {CEIL as H} from './shared/plan.js?v=00f91a65';
+import {CEIL as H} from './shared/plan.js?v=95520bc8';
 // Walls, metre by metre, painted differently on each side. "bare" rooms get no skirting board.
 export function walls(k,map,paints,{other='h',bare='',skip=null}={}){
   for(const w of map.WALLS){const along=w.axis==='z',a=along?w.z0+.08:w.x0+.08,b=along?w.z1-.08:w.x1-.08,at=along?(w.x0+w.x1)/2:(w.z0+w.z1)/2;
