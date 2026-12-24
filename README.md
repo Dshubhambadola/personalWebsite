@@ -116,11 +116,30 @@ npx wrangler@4 deploy
 
 Open https://nights.shubhambadola.com to confirm it says Shanti Sadan is open. Until then the game explains that rooms can't be reached, and solo nights work.
 
-Many mobile data connections and some office networks block direct calls, so voice may not connect for friends who aren't on Wi-Fi. To cover them, create a TURN key in the Cloudflare dashboard and store it as two secrets, never in a file:
+### Voice relay and its cut-off
+
+Many mobile data connections and some office networks block direct calls, so voice may not connect for friends who aren't on Wi-Fi. A relay covers them. It is the one part of the game that can cost money: Cloudflare gives 1,000 GB a month free, then charges $0.05 a GB with no limit of its own.
+
+So `server/night-rooms/relay.js` hands out every relay login, reads usage once a minute while any login could still work, and at **750 GB** cancels them all and gives out no more. Rooms and direct calls carry on.
+
+- It counts today and the 31 days before it, because a billing month can start on any date. The relay opens again by itself once enough of the old usage is more than a month old.
+- It counts relay usage for the whole Cloudflare account. It does not count Cloudflare's Realtime SFU, which shares the same free 1,000 GB and which this site doesn't use.
+- If usage can't be read for ten minutes, it closes until it can.
+- At most 100 logins work at once. Each lasts four hours at most.
+
+It needs four secrets, never written in a file. Until all four are set there is no relay:
+
+1. In the Cloudflare dashboard, under Realtime, create a TURN key.
+2. Under Manage Account, Account API tokens, create a custom token with the single permission Account, Account Analytics, Read. If it has an end date, the relay closes on that date.
+3. `npx wrangler@4 whoami` shows the account ID.
 
 ```bash
 npx wrangler@4 secret put TURN_KEY_ID
 npx wrangler@4 secret put TURN_KEY_TOKEN
+npx wrangler@4 secret put ACCOUNT_ID
+npx wrangler@4 secret put USAGE_TOKEN
 ```
+
+To stop the relay at once, delete the TURN key in the dashboard. Cloudflare can't roll the server back to a version from before the guard was added; to undo it, deploy a new version instead.
 
 After changing the game, run `node scripts/stamp-load-shedding.mjs`, then `node scripts/check-load-shedding.mjs` and `node --test tests/load-shedding/*.test.mjs`. See `games/load-shedding/README.md` for the rest.
