@@ -29,9 +29,9 @@
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
-# Gully Cricket fetches local GLB assets; only its fixed import map is hash-authorized.
+# Gully Cricket fetches its own packed models. It has no inline scripts or styles.
 /games/gully-cricket/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-jk/u4PuzioNb/L3edyezgLbWWHXeSNGD1OZtDd+tr9c='; worker-src 'none'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; worker-src 'none'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

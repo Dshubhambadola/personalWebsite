@@ -1,33 +1,58 @@
 # Gully Cricket — Shanti Nagar Evening League
 
-A browser cricket game with two innings against the computer. Two overs and three wickets per side. Choose to bat or bowl first, then chase or defend the first-innings total. Wides add a run without consuming a legal ball. Equal completed totals are a tie.
+Street cricket in a 3D Indian lane, in the browser. Bat, bowl, run and catch against eight rival teams. No account, no download and no requests to other sites.
 
-## Run
+## Ways to play
 
-With Node.js 22.15 or newer, run `npm run dev` from this folder, then open http://127.0.0.1:4173. No package installation or external asset requests are needed. `npm test` runs the 26 game/model checks. `npm run build` creates the static site in `dist/`. Serve that directory over HTTP to host it elsewhere.
+- **League:** eight teams, one to three overs a side. Each match has three stars, and stars unlock shirts, bats and balls.
+- **Daily chase:** one target a day, with the same bowling for everyone, a day streak and a result to share.
+- **Quick match:** pick the rival, strength, overs and lane.
+- **Nets:** practise against any delivery and see your timing in milliseconds.
 
-The repository ships the editable static app directly; duplicated standalone HTML and dist outputs are omitted.
+## Lane rules
+
+Hit the yellow wall for 4 and clear it for 6. Painted shutters and the tin sheet add 2 runs, the chai counter adds 3. You are out bowled, caught, run out, caught one-handed after one bounce, or if the ball lands in a balcony or on a roof. A wide adds a run. A no-ball adds a run and gives a free hit. A tie goes to a super over.
 
 ## Controls
 
-Batting: Space starts a delivery and swings; left/right aim; Shift or Loft selects a lofted drive; P pauses. Aim selects straight drive, cover drive, leg glance or pull.
+| | Mouse and keyboard | Touch |
+|---|---|---|
+| Bat | Move to aim, click as the ring closes. Right-click, Shift or Loft hits in the air. Down arrow blocks | Swipe the way you want to hit. Swipe down to block, tap to play straight |
+| Run | R or the Run button, B to turn back | Run and Back buttons |
+| Bowl | Drag the mark, pick a delivery (1–6), then click in the green | Same, with a finger |
+| Catch | Click or Space as the ring closes | Tap Catch |
+| Other | J for Josh, Escape or P to pause | On-screen buttons |
 
-Bowling: choose pace, in swing, out swing, off spin or leg spin. Set speed, pre-movement line, length and movement strength. Press Space or Start Run-Up, then press again in the green release window for accuracy. Swing curves before pitching; spin turns after pitching. The camera and team colours switch between batting and bowling.
+Settings include batting timing, automatic catches, camera shake, movement, vibration, sound, music and picture quality. Reduced motion follows the device setting. Progress is saved in this browser only.
 
-Sound starts after the first user interaction. Sound and Motion buttons independently mute the mix or freeze the atmospheric motion. The motion setting initially follows the operating system's reduced-motion preference.
+## Run it
 
-## Presentation pass 04
+Node.js 22.15 or newer, no installation:
 
-The Shanti Nagar lane includes procedural plaster/asphalt textures, a painted club boundary mural, local shop signs, striped awnings, a chai counter and bench, marigold garlands, roofline backdrops, balcony and pavement spectators, finer tree foliage, overhead bunting, moving laundry, birds, a kite and sparse dust. Spectators react to boundaries and wickets with gestures and brief speech bubbles. Boundary captions use Chauka and Chhakka.
+```
+npm run dev      # http://127.0.0.1:4173
+npm test         # rules, league, fielding and model checks
+npm run build    # static copy in dist/
+```
 
-Audio is original Web Audio synthesis: bat contact, ball bounce, claps, whistles, a quiet wind bed, birds and occasional distant bells. It uses separate ambience/SFX gains, a master mute, and a compressor. No downloaded music, voice generation or external samples are used.
+After changing anything the page loads, run `node scripts/stamp-gully.mjs` from the repository root. It gives every file link a version, so visitors never get a mix of old and new code. `node scripts/check-gully-cricket.mjs` checks that, along with imports, assets, the security policy and the download size.
 
-The base environment and characters are GLB assets; additional street dressing, textures and sky are generated at runtime by `src/neighbourhood.js`. Character rigging and frame-baked animations were created in Blender using the supplied script and source scene in `Blender/`. These are stylized original animations, not motion capture. The game uses timing-assisted contact and simplified ball/fielding rules, not a complete cricket physics simulation.
+## How it is built
 
-## Verification
+- `src/lane.js`, `bowling.js`, `batting.js`, `play.js`, `match.js`, `league.js`: the cricket, with no drawing code. Seeded, so a daily chase is the same for everyone.
+- `src/game.js`: runs a match, from toss to result. `controls.js`, `ui.js` and `save.js` handle input, menus and progress.
+- `src/street.js`, `people.js`, `lens.js`, `fx.js`, `cameras.js`, `replay.js`, `audio.js`: the lane and its five moods, players, picture effects, ball effects, cameras, replays and synthesised sound. There are no audio files.
+- `public/assets/lane.bin` and `players.bin`: compressed models. Rebuild them with Blender:
 
-26 automated checks cover match order, innings transitions, targets, ties, wides, ball movement, timing, pace, AI decisions, character clips, paired hand grips, planted idle feet and distinct shot paths. Browser checks include batting and bowling views, fours/sixes, bowling release, crowd captions, sound/motion switches and browser error logs. The earlier match pass was also played through from bowling to a completed chase. Listening quality on external speakers/headphones and low-end device performance have not been measured.
+```
+blender --background --python Blender/create_players.py
+blender --background Blender/Gully_Cricket_Environment.blend --python Blender/export_lane.py
+```
 
-Three.js r187 is bundled under the MIT license in `vendor/package/LICENSE`.
+- `vendor/three.js`: the parts of Three.js r187 the game uses, in one file. `tools/vendor-entry.js` has the rebuild command.
 
-Rebuild character assets with `blender --background --python Blender/create_players.py` from any directory. The script locates its output paths relative to this project.
+On localhost only, `window.gully` exposes the running game for testing. Set `gully.manual = true`, then call `gully.step(1/60)` and `gully.draw()`.
+
+## Licences
+
+Three.js is MIT (`vendor/THREE-LICENSE.txt`). Fredoka and Nunito are under the SIL Open Font License (`fonts/`). Models, animations and sounds are original.

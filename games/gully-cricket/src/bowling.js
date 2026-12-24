@@ -1,9 +1,54 @@
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export const SHAPES={pace:{kind:'pace',direction:0,label:'PACE'},inswing:{kind:'swing',direction:-1,label:'IN SWING'},outswing:{kind:'swing',direction:1,label:'OUT SWING'},offspin:{kind:'spin',direction:1,label:'OFF SPIN'},legspin:{kind:'spin',direction:-1,label:'LEG SPIN'}};
-export function makeDelivery(settings,quality=1,random=Math.random){const shape=SHAPES[settings.shape]||SHAPES.pace;const pace=clamp(Number(settings.pace),shape.kind==='spin'?35:50,shape.kind==='spin'?75:110);const line=clamp(Number(settings.line)||0,-.65,.65);const length=['full','good','short'].includes(settings.length)?settings.length:'good';return {...shape,shape:settings.shape,pace:pace*(.86+.14*quality),line:line+(random()-.5)*(1-quality)*.9,length,amount:clamp(Number(settings.amount)||0,0,1),quality,bounceAt:{full:.80,good:.65,short:.49}[length],height:{full:.42,good:.67,short:1.06}[length]};}
-export function deliveryDuration(d,releaseZ=-17.2){return Math.abs(releaseZ)/(d.pace/3.6);}
-export function deliveryPoint(d,u,release={x:0,y:1.9,z:-17.2}){const base=release.x+(d.line-release.x)*u;let lateral=0;if(d.kind==='swing')lateral=d.direction*d.amount*.44*u*u;else if(d.kind==='spin')lateral=d.direction*d.amount*(.045*u+.38*Math.max(0,(u-d.bounceAt)/(1-d.bounceAt)));let y;if(u<d.bounceAt){const q=u/d.bounceAt;y=release.y+(.095-release.y)*q+Math.sin(q*Math.PI)*.30;}else{const q=(u-d.bounceAt)/(1-d.bounceAt);y=.095+q*(d.height-.095+.22)-.22*q*q;}return {x:base+lateral,y:Math.max(.06,y),z:release.z*(1-u)};}
-export function releaseQuality(error){return clamp(1-Math.abs(error)/.5,.12,1);}
-export function computerDelivery(history=[],random=Math.random){const recent=history.slice(-3),punished=recent.some(v=>v>=4);const options=punished?['offspin','legspin','pace','outswing']:['pace','inswing','outswing','offspin','legspin'];const shape=options[Math.floor(random()*options.length)%options.length];return {shape,pace:SHAPES[shape].kind==='spin'?42+Math.round(random()*20):62+Math.round(random()*32),line:(random()-.5)*.54,length:['full','good','good','short'][Math.floor(random()*4)%4],amount:.35+random()*.55};}
-// Decisions use the visible flight sample, not the future line after spin has turned.
-export function computerBatPlan(observation,context,random=Math.random){const pressure=context.target?Math.max(0,(context.target-context.runs)/Math.max(1,context.ballsLeft)):2.5;const candidates=[-28,-14,0,14,28];const angle=candidates[Math.floor(random()*candidates.length)%candidates.length];const loft=random()<(pressure>4?.46:.22);const uncertainty=.15+(observation.pace>85?.06:0)+(observation.kind==='spin'?.035:0);const error=(random()+random()+random()-1.5)*uncertainty;const estimatedLine=clamp(observation.x+observation.vx*Math.max(0,observation.remaining),-.65,.65);const miss=random()<.07;return {angle,loft,error:miss?error+.24:error,estimatedLine,at:Math.max(observation.time+.025,observation.arrival-.30+error)};}
+import {clamp,wobble,pick} from './rng.js?v=fbdbd1ff';
+import {LANE} from './lane.js?v=fbdbd1ff';
+// Right-handed batters: -x is the leg side, +x is the off side.
+// move: where the ball drifts. Swing curves in the air, spin turns off the pitch.
+export const SHAPES={
+ pace:{kind:'pace',direction:0,label:'Pace',short:'Pace',min:78,max:104},
+ inswing:{kind:'swing',direction:-1,label:'In-swinger',short:'In-swing',min:68,max:92},
+ outswing:{kind:'swing',direction:1,label:'Out-swinger',short:'Out-swing',min:68,max:92},
+ offspin:{kind:'spin',direction:-1,label:'Off spin',short:'Off spin',min:44,max:62},
+ legspin:{kind:'spin',direction:1,label:'Leg spin',short:'Leg spin',min:44,max:62},
+ slower:{kind:'slower',direction:0,label:'Slower ball',short:'Slower',min:50,max:60}
+};
+export const SHAPE_IDS=Object.keys(SHAPES);
+export const RELEASE_Z=-17.2,ARRIVE_Z=-.15;
+export const lengthName=z=>z>-1.7?'yorker':z>-4.6?'full':z>-7.9?'good':'short';
+export const LENGTHS={yorker:-1.1,full:-3.2,good:-6.1,short:-9.4};
+export const PACES=[0,.5,1];
+// quality is 0 to 1 from the release timing. josh is the charged-up special ball.
+export function makeDelivery({shape='pace',pace=.5,line=0,pitch=LENGTHS.good,josh=false},quality=1,random=Math.random){
+ const s=SHAPES[shape]||SHAPES.pace,loose=1-clamp(quality,0,1);
+ const speed=(s.min+(s.max-s.min)*clamp(pace,0,1))*(1-.10*loose)*(josh?1.14:1);
+ const aimLine=clamp(line,-.75,.75)+wobble(random,.62*loose),aimPitch=clamp(clamp(pitch,-11.5,-.9)+wobble(random,3.4*loose),-12.5,-.75);
+ const amount=(s.kind==='swing'?.36:s.kind==='spin'?.44:0)*(.45+.55*quality)*(josh?1.45:1);
+ return{shape:shape in SHAPES?shape:'pace',kind:s.kind,direction:s.direction,label:s.label,speed,line:aimLine,pitch:aimPitch,length:lengthName(aimPitch),amount,quality,josh};
+}
+export const flightTime=(d,release)=>Math.abs((release?.z??RELEASE_Z)-ARRIVE_Z)/(d.speed/3.6);
+const heightAt=pitch=>pitch>-1.7?.24:.36+clamp((-pitch-1.7)/9.8,0,1)*.98;
+// line is where the ball pitches, so what the bowler aims at is what lands. Movement happens around it.
+export function deliveryPoint(d,u,release={x:0,y:1.95,z:RELEASE_Z},wet=false){
+ const z=release.z+(ARRIVE_Z-release.z)*u,bounceAt=clamp((d.pitch-release.z)/(ARRIVE_Z-release.z),.2,.985),q=u/bounceAt;
+ let x,y;
+ if(u<bounceAt){const curve=d.kind==='swing'?-d.direction*d.amount*q*(1-q)*1.5:0;x=release.x+(d.line-release.x)*q+curve;y=release.y+(LANE.ballRadius-release.y)*q+Math.sin(q*Math.PI)*(d.kind==='spin'?.62:d.kind==='slower'?.7:.30);}
+ else{const run=(d.line-release.x)*.10,after=(u-bounceAt)/Math.max(.02,1-bounceAt),turn=d.direction*d.amount*clamp((ARRIVE_Z-d.pitch)/6,.12,1.15);
+  x=d.line+run*after+turn*after;const top=heightAt(d.pitch)*(wet?.72:1);y=LANE.ballRadius+after*(top-LANE.ballRadius+.2)-.2*after*after;}
+ return{x,y:Math.max(LANE.ballRadius,y),z};
+}
+// Release meter: error in seconds. Very late means overstepping the crease.
+export const NO_BALL_AT=.15;
+export function judgeRelease(error){
+ if(error===null)return{quality:.25,label:'No release — loose ball',noball:false};
+ const a=Math.abs(error);if(error>NO_BALL_AT)return{quality:.55,label:'Overstepped!',noball:true};
+ return{quality:clamp(1-(Math.max(0,a-.025))/.26,.1,1),label:a<.035?'Perfect release':a<.09?'Good release':error<0?'Early release':'Late release',noball:false};
+}
+export const AI_BOWLER={weights:{pace:3,inswing:2,outswing:2,offspin:1,legspin:1,slower:1},pace:[.3,.8],accuracy:.72,noball:.02,josh:0};
+// The computer varies its plan, and moves away from whatever was just hit.
+export function computerDelivery(profile=AI_BOWLER,history=[],random=Math.random,{josh=false,death=false}={}){
+ const p={...AI_BOWLER,...profile},last=history.slice(-2),punished=last.some(b=>b.boundary),weights={...p.weights};
+ if(punished){weights.slower=(weights.slower||0)+1.5;weights.pace=(weights.pace||0)*.6;}
+ const shape=pick(random,weights),spin=SHAPES[shape].kind==='spin';
+ const length=pick(random,spin?{full:2,good:5,short:1,yorker:.3}:{full:2,good:5,short:2.4,yorker:death||punished?2.6:.8});
+ const line=clamp((random()-.5)*.62+(shape==='outswing'||shape==='legspin'?-.12:shape==='inswing'||shape==='offspin'?.14:0),-.42,.5);
+ const quality=clamp(p.accuracy+wobble(random,.24),.15,1);
+ return{settings:{shape,pace:p.pace[0]+random()*(p.pace[1]-p.pace[0]),line,pitch:clamp(LENGTHS[length]+wobble(random,.8),-11,-.85),josh},quality,noball:random()<p.noball};
+}
