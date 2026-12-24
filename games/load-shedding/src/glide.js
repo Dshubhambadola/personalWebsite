@@ -1,11 +1,11 @@
 // Smooth movement: your own steps through tight doorways, and the other players between updates. Only sums here,
 // no page and no drawing, so the tests can walk about in it.
-import {free,slide} from './shared/house.js?v=c4be09a9';
+import {here} from './here.js?v=00f91a65';
 export const ease=(rate,dt)=>1-Math.exp(-rate*dt); // the same feel at 30 frames a second as at 120
 export const stride=v=>.55+.2*v; // metres in one step, longer the faster you go
 // Walk, and when a door frame or the corner of a cupboard is in the way, ease round it instead of sticking.
 export function stroll(x,z,dx,dz,shut=false){
- const want=Math.hypot(dx,dz),q=slide(x,z,dx,dz,shut);if(want<1e-5)return q;const ux=dx/want,uz=dz/want;
+ const {free,slide}=here,want=Math.hypot(dx,dz),q=slide(x,z,dx,dz,shut);if(want<1e-5)return q;const ux=dx/want,uz=dz/want;
  if((q.x-x)*ux+(q.z-z)*uz>want*.55)return q;
  for(const off of[.08,.16,.24,.32,.4])for(const s of[1,-1]){const a=-uz*off*s,b=ux*off*s;if(!free(x+a,z+b,undefined,shut)||!free(x+a+ux*.32,z+b+uz*.32,undefined,shut)||!free(x+a+ux*.16,z+b+uz*.16,undefined,shut))continue;const k=Math.min(1,want*.85/off);return slide(x,z,a*k,b*k,shut);}
  return q;

@@ -1,37 +1,42 @@
 // A room of up to six neighbours: who is sitting where, the lobby, and the night they play together. No server or
 // browser code here, so the same room runs on Cloudflare, inside the page for a solo night, and in the tests.
-import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=c4be09a9';
-import {think,hear} from './neighbours.js?v=c4be09a9';
+import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=00f91a65';
+import {think,hear} from './neighbours.js?v=00f91a65';
+import {MAPS} from './maps.js?v=00f91a65';
 export const PROTOCOL=1,SEATS=6,IDLE_MS=60*60_000,AWAY_MS=12_000,TICK_MS=100;
 export const CAST=['Asha','Ravi','Meera','Joshi uncle','Farhan','Lata tai'];
 export const PHRASES=8;
 export const validCode=c=>/^[A-HJ-NP-Z2-9]{6}$/.test(c);
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-export const newRoom=()=>({phase:'lobby',seats:Array(SEATS).fill(null),fill:4,night:null,games:0,at:0});
+export const newRoom=()=>({phase:'lobby',seats:Array(SEATS).fill(null),fill:4,map:'chawl',night:null,games:0,at:0});
 export const cleanName=(t,look)=>String(t??'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14)||CAST[look];
 export const host=r=>{const i=r.seats.findIndex(s=>s&&!s.bot&&s.on);return i>=0?i:r.seats.findIndex(s=>s&&!s.bot);};
 const people=r=>r.seats.filter(s=>s&&!s.bot),freeLook=(r,want,seat)=>{const used=new Set(r.seats.filter((s,i)=>s&&i!==seat).map(s=>s.look));if(int(want,0,5)&&!used.has(want))return want;for(let i=0;i<6;i++)if(!used.has(i))return i;return 0;};
 export const names=r=>r.seats.map(s=>s?.name??'');
+// A browser says which maps it can draw. One that says nothing has a copy from before there was a choice. A night can
+// only happen where everybody can go.
+const known=m=>{const l=Array.isArray(m.maps)?m.maps.filter(k=>typeof k==='string'&&Object.hasOwn(MAPS,k)):[];return[...new Set(['chawl',...l])];},mapFor=r=>r.map??'chawl';
+export const open=r=>Object.keys(MAPS).filter(k=>people(r).every(s=>(s.maps??['chawl']).includes(k)));
 // Tokens never leave the server. "vid" changes with every connection, so browsers know when to redial a voice call.
-export const roomView=(r,seat)=>({t:'room',phase:r.phase,you:seat,host:host(r),fill:r.fill,playing:r.night?r.night.people.map(p=>p.seat):[],seats:r.seats.map(s=>s&&{name:s.name,look:s.look,ready:s.ready,on:s.on,bot:!!s.bot,vid:s.vid??null,mic:!!s.mic})});
+export const roomView=(r,seat)=>({t:'room',phase:r.phase,you:seat,host:host(r),fill:r.fill,map:mapFor(r),maps:open(r),playing:r.night?r.night.people.map(p=>p.seat):[],seats:r.seats.map(s=>s&&{name:s.name,look:s.look,ready:s.ready,on:s.on,bot:!!s.bot,vid:s.vid??null,mic:!!s.mic})});
 
 export function join(r,m,now){
  if(typeof m?.token!=='string'||!/^[\w-]{16,64}$/.test(m.token)||typeof m.vid!=='string'||!/^[\w-]{6,24}$/.test(m.vid))return{error:'bad'};
- if(m.v!==PROTOCOL)return{error:'version'};
- let i=r.seats.findIndex(s=>s?.token===m.token);if(i>=0){Object.assign(r.seats[i],{on:true,vid:m.vid,mic:m.mic===true,bot:false});return{seat:i};}
+ if(m.v!==PROTOCOL)return{error:'version'};const maps=known(m);if(!maps.includes(mapFor(r)))return{error:'version'};
+ let i=r.seats.findIndex(s=>s?.token===m.token);if(i>=0){Object.assign(r.seats[i],{on:true,vid:m.vid,mic:m.mic===true,bot:false,maps});return{seat:i};}
  const empty=!people(r).length;if(empty&&!m.create)return{error:'missing'};if(!empty&&m.create)return{error:'taken'};
  // A free chair; else a computer neighbour's, preferring one still alive tonight; else that of someone who has gone.
  const playing=r.phase==='play';
  if(playing){i=r.seats.findIndex((s,k)=>s?.bot&&person(r.night,k)?.alive);if(i<0)i=r.seats.findIndex(s=>!s);}else i=r.seats.findIndex(s=>!s);
  if(i<0)i=r.seats.findIndex(s=>s.bot);if(i<0)i=r.seats.findIndex(s=>!s.on);if(i<0)return{error:'full'};
  const old=playing?r.seats[i]:null,look=old?old.look:freeLook(r,m.look,i);
- r.seats[i]={token:m.token,name:cleanName(m.name,look),look,ready:false,on:true,bot:false,vid:m.vid,mic:m.mic===true,gone:0};const p=playing&&person(r.night,i);if(p){p.b=undefined;p.hold=null;}
+ r.seats[i]={token:m.token,name:cleanName(m.name,look),look,ready:false,on:true,bot:false,vid:m.vid,mic:m.mic===true,gone:0,maps};const p=playing&&person(r.night,i);if(p){p.b=undefined;p.hold=null;}
  return{seat:i,joined:true};
 }
 function begin(r,now,rnd){
  for(let i=0;i<SEATS;i++)if(r.seats[i]?.bot||r.seats[i]&&!r.seats[i].on)r.seats[i]=null;
  for(let i=0;i<SEATS&&r.seats.filter(Boolean).length<r.fill;i++)if(!r.seats[i]){const look=freeLook(r,Math.floor(rnd()*6),i);r.seats[i]={token:null,name:uniqueName(r,CAST[look]),look,ready:true,on:true,bot:true,vid:null,mic:false};}
- r.games++;r.phase='play';r.night=newNight(r.seats.map((s,seat)=>s&&{seat}).filter(Boolean),now,rnd);for(const s of r.seats)if(s)s.ready=false;
+ r.games++;r.phase='play';r.night=newNight(r.seats.map((s,seat)=>s&&{seat}).filter(Boolean),now,rnd,mapFor(r));for(const s of r.seats)if(s)s.ready=false;
 }
 const uniqueName=(r,name)=>r.seats.some(s=>s?.name===name)?name+' (PC)':name;
 const everyone=(r,io,fn)=>r.seats.forEach((s,i)=>{if(s&&!s.bot&&s.on)io.send(i,fn(i));});
@@ -46,6 +51,7 @@ export function receive(r,seat,m,now,io,rnd=Math.random){
   case'kit':if(r.phase==='play'&&r.night.phase!=='over')return{};me.look=freeLook(r,m.look,seat);me.name=cleanName(m.name,me.look);tell(r,io,now);return{save:true};
   case'mic':me.mic=m.on===true;everyone(r,io,i=>roomView(r,i));return{};
   case'fill':if(r.phase==='play'||seat!==host(r)||!int(m.n,4,6)&&m.n!==0)return{};r.fill=m.n;tell(r,io,now);return{save:true};
+  case'map':if(r.phase==='play'||seat!==host(r)||!open(r).includes(m.map))return{};r.map=m.map;tell(r,io,now);return{save:true};
   case'ready':if(r.phase==='play')return{};me.ready=m.on===true;tell(r,io,now);return{save:true};
   case'start':{if(r.phase==='play'||seat!==host(r))return{};const on=people(r).filter(s=>s.on);if(Math.max(on.length,r.fill)<4||on.some(s=>s!==me&&!s.ready))return{};begin(r,now,rnd);tell(r,io,now);return{save:true};}
   case'lobby':if(r.phase!=='play'||r.night.phase!=='over'||seat!==host(r))return{};r.phase='lobby';r.night=null;for(let i=0;i<SEATS;i++)if(r.seats[i]?.bot)r.seats[i]=null;tell(r,io,now);return{save:true};
@@ -62,7 +68,7 @@ function chat(r,seat,m,now,say){
  else{const text=String(m.m??'').replace(/[\p{Cc}\p{Cf}]/gu,'').trim().slice(0,140);if(!text)return{};out={t:'chat',from:seat,m:text,ghost:!!ghost};}
  for(let i=0;i<SEATS;i++){const s=r.seats[i];if(!s||s.bot)continue;if(ghost){const q=person(n,i);if(!q||q.alive)continue;}say(i,out);}return{};
 }
-function leave(r,seat,now){const s=r.seats[seat];if(!s)return;if(r.phase==='play'&&r.night&&person(r.night,seat))r.seats[seat]={...s,token:null,on:true,bot:true,vid:null,mic:false,ready:true};else r.seats[seat]=null;if(!people(r).length){r.phase='lobby';r.night=null;r.seats.fill(null);}}
+function leave(r,seat,now){const s=r.seats[seat];if(!s)return;if(r.phase==='play'&&r.night&&person(r.night,seat))r.seats[seat]={...s,token:null,on:true,bot:true,vid:null,mic:false,ready:true};else r.seats[seat]=null;if(!people(r).length){r.phase='lobby';r.night=null;r.map='chawl';r.seats.fill(null);}}
 export function away(r,seat,now){const s=r.seats[seat];if(!s||s.bot)return;s.on=false;s.ready=false;s.mic=false;s.gone=now;const p=r.night&&person(r.night,seat);if(p){p.f=0;p.hold=null;}}
 // One beat of the room. Neighbours without a player think for themselves.
 export function beat(r,now,io,rnd=Math.random){

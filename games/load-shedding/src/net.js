@@ -1,5 +1,6 @@
 // The line to the room server. It reconnects by itself and keeps your place through a refresh.
-import {PROTOCOL} from './shared/room.js?v=c4be09a9';
+import {PROTOCOL} from './shared/room.js?v=00f91a65';
+import {MAPS} from './shared/maps.js?v=00f91a65';
 const LOCAL=['localhost','127.0.0.1'].includes(location.hostname);
 export const ROOMS=LOCAL?`ws://${location.hostname}:8788`:'wss://nights.shubhambadola.com';
 const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',random=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -15,7 +16,7 @@ export function connect(code,{create,kit,onMessage,onState}){
  const finish=why=>{done=true;clearTimeout(timer);clearInterval(beat);quit();onState('closed',why);};
  function open(){
   onState(seated?'reconnecting':'connecting');try{ws=new WebSocket(`${ROOMS}/room/${code}`);}catch{finish('offline');return;}const mine=ws,slow=setTimeout(()=>mine.close(),9000);
-  ws.onopen=()=>{clearTimeout(slow);heard=Date.now();mine.send(JSON.stringify({t:'hello',v:PROTOCOL,token:pass(code),vid:word(10),create:!!create&&!seated,...kit()}));clearInterval(beat);beat=setInterval(()=>{if(Date.now()-heard>25000)abandon(mine);else if(mine.readyState===1)mine.send('ping');},10000);};
+  ws.onopen=()=>{clearTimeout(slow);heard=Date.now();mine.send(JSON.stringify({t:'hello',v:PROTOCOL,token:pass(code),vid:word(10),create:!!create&&!seated,maps:Object.keys(MAPS),...kit()}));clearInterval(beat);beat=setInterval(()=>{if(Date.now()-heard>25000)abandon(mine);else if(mine.readyState===1)mine.send('ping');},10000);};
   ws.onmessage=e=>{heard=Date.now();if(mine!==ws||e.data==='pong')return;let m;try{m=JSON.parse(e.data);}catch{return;}if(m.t==='error'){finish(m.why);return;}if(m.t==='room'&&(!seated||tries)){seated=true;tries=0;onState('open');}onMessage(m);};
   ws.onclose=e=>{clearTimeout(slow);clearInterval(beat);if(done||mine!==ws)return;if(e.code===4001){finish('elsewhere');return;}if(!seated&&tries>=1){finish('offline');return;}if(++tries>12){finish('lost');return;}onState(seated?'reconnecting':'connecting');timer=setTimeout(open,Math.min(6000,350*1.6**tries));};
  }

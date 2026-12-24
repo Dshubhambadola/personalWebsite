@@ -1,6 +1,6 @@
 # Load Shedding
 
-First-person horror for four to six friends, in the browser, with live voice chat. The power keeps failing in an old Mumbai chawl. Each time it goes, a spirit slips into one of you, and only that person knows.
+First-person horror for four to six friends, in the browser, with live voice chat. The power keeps failing in an old Mumbai chawl, or up at a mine in the fog. Each time it goes, a spirit slips into one of you, and only that person knows.
 
 ## A night
 
@@ -12,6 +12,37 @@ First-person horror for four to six friends, in the browser, with live voice cha
 The living win by fitting every fuse, or by trapping the spirit enough times (twice, or three times with six players). The spirit wins when only two are left, or after the fifth power cut.
 
 Taken players become ghosts. They still want the living to win: they can see who it is in, talk to other ghosts, and knock to warn the living. Computer neighbours run from a knock too. A lemon and chilli charm saves its holder once, matches light the lamp in the puja room, and batteries refill the torch.
+
+## Two places
+
+| | Shanti Sadan | Lambi Dehar Mines |
+|---|---|---|
+| What it is | An old Mumbai chawl in the rain | Abandoned limestone mines near Mussoorie, in the fog |
+| Room to walk | About 460 square metres | About 780, laid out with eight people in mind |
+| Places to search | 36 | 68 |
+| Fuses to fit (4, 5, 6 people) | 7, 8, 9 | 9, 9, 11 |
+| Lights on | About a minute | About 90 seconds |
+
+- The host chooses the place in the lobby, and Solo night has its own choice. A room goes back to the chawl when everyone has left.
+- Seats still stop at six. The mine is big enough for eight, but eight seats would also need two more characters and a check of seven voice calls on a phone.
+- Voices carry further between two people who are both under a roof at the mine, in its concrete buildings or its tunnels, with more echo than direction, so you can hear somebody without knowing where they are.
+
+### How close the mine is to the real one
+
+Lambi Dehar is a real place, and the map follows satellite pictures and visitors' photographs of it. None of those pictures are in the game: everything is drawn by its own code.
+
+| Real, and where it really stands | Real, but moved closer | Made up |
+|---|---|---|
+| The long gravel yard on a ridge, with the track coming in at its north end | The quarry and its cut steps, which are a walk below the buildings | What each room was used for, and all the furniture |
+| The long roofless ruin on the valley side, with its row of tall narrow window gaps | The temple, which is about 500 metres away | The lamps, the power room and the iron grille |
+| The two-storey block with a staircase up the outside and a tree on its roof | The tea stall | The story, the people and the spirit |
+| The administrative building (प्रशासनिक भवन): dark red porch, bare roof frame, and a passage you can see straight through | | The tunnels, the cavern and Tunnel 13, and the rock they are cut into |
+| The flat-roofed shed further down the path, and the forest between | | |
+
+- Everything is drawn smaller than it is, and the yard is shortened most.
+- The tunnels are fiction. People talk about tunnels at the mines, but the pictures and videos we found show only an open quarry and ruins, so ours go under the empty hillside north of the forest, where they move nothing real. How to play says they are made up.
+- The number of deaths often repeated about the mines has no record we could find. The game doesn't mention it, and the dead of a real place are not its monsters.
+- A page that is too old to know the mine keeps it closed for that room, and the lobby says so. An older room server offers no choice at all, and rooms stay in the chawl.
 
 ## What haunts the house
 
@@ -61,9 +92,9 @@ Settings include volumes (voices, sounds, music and rain separately), look speed
 
 ## How it is built
 
-- `src/shared/` holds the whole game as plain data and functions: `house.js` (floor plan, walls, routes), `night.js` (rules), `neighbours.js` (computer players), `room.js` (seats and messages). The room server, solo play and the tests all run this same code, so it may not touch the page, the network or the clock.
+- `src/shared/` holds the whole game as plain data and functions: `plan.js` (turns a drawn floor plan into walls, doors, sight lines and routes), `house.js` and `mine.js` (the two places), `maps.js` (the list of them), `night.js` (rules), `neighbours.js` (computer players), `room.js` (seats and messages). The room server, solo play and the tests all run this same code, so it may not touch the page, the network or the clock.
 - The server decides everything and tells each browser only what that player may know. During a night only the possessed player and the dead are sent who the spirit is in.
-- `world.js`, `build.js`, `furniture.js`, `textures.js`, `light.js` and `lens.js` draw the house. Everything you see is made in code, with bundled Three.js (MIT, `vendor/THREE-LICENSE.txt`).
+- `world.js`, `build.js`, `furniture.js`, `textures.js`, `light.js` and `lens.js` draw the place you are in: `chawl.js` and `pit.js` say what each one looks like, `masonry.js` builds plaster walls and doorways, and `rock.js` the rock. Everything you see is made in code, with bundled Three.js (MIT, `vendor/THREE-LICENSE.txt`).
 - `people.js` moves the neighbours. `body.js` dresses them, `faces.js` paints their faces and hair, and `sculpt.js` holds the tools both use. `spirit.js` is the woman in white, and `hands.js` your own hands. Low picture quality builds them with fewer triangles.
 - `glide.js` makes movement smooth: it eases you round door frames, and draws other players along a curve through their last few updates, about a seventh of a second behind.
 - `sound.js` synthesises every sound effect. `music.js` plays the three recorded pieces in `music/`, all CC0, with sources in `music/CREDITS.txt`. They load after the game has opened, and it plays on without them.

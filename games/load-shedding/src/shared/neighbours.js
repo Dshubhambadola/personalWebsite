@@ -1,15 +1,15 @@
 // Computer neighbours. They fill empty places, play the solo night, and mind the body of anyone who loses their
 // connection. They only use what a person in their shoes could see, and act through the same rules as everyone else.
-import {SPOTS,METER,ALTAR,HEART,sees,slide,route,roomAt,inside,say as place} from './house.js?v=c4be09a9';
-import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=c4be09a9';
+import {mapOf} from './maps.js?v=00f91a65';
+import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,dread,dark} from './night.js?v=00f91a65';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pick=(a,rnd)=>a[Math.floor(rnd()*a.length)];
-const LINES={was:room=>`I was ${inside(room)}.`,saw:(name,room)=>`I saw ${name} near ${place(room)}.`,alone:()=>'I was alone. I saw nobody.',saved:name=>`It was ${name}. The charm burned in my hand!`};
+const LINES={was:(map,room)=>`I was ${map.inside(room)}.`,saw:(map,name,room)=>`I saw ${name} near ${map.say(room)}.`,alone:()=>'I was alone. I saw nobody.',saved:name=>`It was ${name}. The charm burned in my hand!`};
 // Set from hundreds of simulated nights: how long a possessed neighbour waits, and how many seek company.
 export const TUNE={wait:9000,spread:17000,social:.55};
 const fresh=()=>({seen:{},trail:null,goal:null,wait:0,lines:[],mood:0,cut:-1,phase:''});
 
 export function think(n,p,now,dt,say,rnd,names){
- const b=p.b??=fresh();
+ const b=p.b??=fresh(),{HEART,METER,ALTAR,refuge}=mapOf(n.map);
  if(b.phase!==n.phase||b.cut!==n.cut){enter(n,p,b,now,rnd,names);b.phase=n.phase;b.cut=n.cut;}
  if(p.alive&&(n.phase==='lights'||n.phase==='dark'))watch(n,p,b,now);
  if(n.phase==='meet'){if(b.lines.length&&now>=b.lines[0].at){const l=b.lines.shift();say('all',{t:'chat',from:p.seat,m:l.m});}if(p.alive&&p.vote==null&&now>=b.voteAt)act(n,p.seat,{t:'vote',v:choose(n,p,b,rnd)},now,say,rnd)&&(b.told=true);return b.told?(b.told=false,true):false;}
@@ -20,7 +20,7 @@ export function think(n,p,now,dt,say,rnd,names){
  if(haunting&&now>b.hunt)return hunt(n,p,b,now,dt,say,rnd);
  // Something is close, or a ghost is knocking to say so: run.
  const knock=dark(n)&&p.seat!==n.spirit&&n.people.find(q=>!q.alive&&q.rang&&now-q.rang<900&&dist(q,p)<11);
- if(dark(n)&&p.seat!==n.spirit&&now>(b.fled??0)&&(knock||dread(n,p)>=5&&rnd()<.35)){b.fled=now+6000;b.run=now+4200;b.goal={kind:'flee',...pick([HEART,METER,ALTAR,{x:7,z:15},{x:23,z:7}].filter(q=>dist(q,p)>5&&(!knock||dist(q,knock)>5)),rnd)};b.trail=null;p.hold=null;}
+ if(dark(n)&&p.seat!==n.spirit&&now>(b.fled??0)&&(knock||dread(n,p)>=5&&rnd()<.35)){b.fled=now+6000;b.run=now+4200;b.goal={kind:'flee',...pick([HEART,METER,ALTAR,...refuge].filter(q=>dist(q,p)>5&&(!knock||dist(q,knock)>5)),rnd)};b.trail=null;p.hold=null;}
  if(p.hold)return false;if(now<b.wait)return false;
  if(!b.goal||!still(n,p,b))b.goal=plan(n,p,b,now,rnd),b.trail=null;
  if(!walk(n,p,b,b.goal,now<(b.run??0)?PACE.run*.94:PACE.walk*(dark(n)?.92:1),now,dt))return false;
@@ -30,21 +30,21 @@ export function think(n,p,now,dt,say,rnd,names){
  return false;
 }
 function enter(n,p,b,now,rnd,names){
- b.goal=b.trail=null;b.wait=now+rnd()*1600;
+ const M=mapOf(n.map);b.goal=b.trail=null;b.wait=now+rnd()*1600;
  if(n.phase==='dark'){b.hunt=now+TUNE.wait+rnd()*TUNE.spread;b.social=rnd()<TUNE.social;b.seen={};b.prey=null;b.where={};}
  if(n.phase==='meet'){
   b.voteAt=now+13_000+rnd()*15_000;b.lines=[];if(!p.alive)return;const add=(m,t)=>b.lines.push({m,at:now+t}),spirit=p.seat===n.spirit,log=n.log.at(-1);
   if(log.saved===p.seat){add(LINES.saved(names[n.spirit]),1800+rnd()*1500);for(let i=0;i<4;i++)hear(n,p.seat,n.spirit);return;}
-  let mine=Object.entries(b.where??{}).map(([r,c])=>[r,r==='h'?c*.4:c]).sort((x,y)=>y[1]-x[1])[0]?.[0]??'h';if(spirit)mine=pick('TKJSPWDCRN'.split('').filter(r=>r!==log.room),rnd);
-  add(LINES.was(mine),2500+rnd()*6000);
+  let mine=Object.entries(b.where??{}).map(([r,c])=>[r,M.passage.includes(r)?c*.4:c]).sort((x,y)=>y[1]-x[1])[0]?.[0]??'h';if(spirit)mine=pick(M.alibis.split('').filter(r=>r!==log.room),rnd);
+  add(LINES.was(M,mine),2500+rnd()*6000);
   const seen=Object.entries(b.seen).filter(([s])=>person(n,+s)?.alive).sort((x,y)=>y[1].at-x[1].at)[0];
   // The spirit's host points at somebody else.
-  if(spirit){const others=n.people.filter(q=>q.alive&&q!==p);if(rnd()<.65&&others.length)add(LINES.saw(names[pick(others,rnd).seat],log.room??'h'),9500+rnd()*5000);}
-  else if(seen)add(LINES.saw(names[+seen[0]],seen[1].room),9000+rnd()*5000);else add(LINES.alone(),9000+rnd()*4000);
+  if(spirit){const others=n.people.filter(q=>q.alive&&q!==p);if(rnd()<.65&&others.length)add(LINES.saw(M,names[pick(others,rnd).seat],log.room??'h'),9500+rnd()*5000);}
+  else if(seen)add(LINES.saw(M,names[+seen[0]],seen[1].room),9000+rnd()*5000);else add(LINES.alone(),9000+rnd()*4000);
  }
 }
 function watch(n,p,b,now){
- const r=roomAt(p.x,p.z);if(dark(n))(b.where??={})[r]=(b.where[r]??0)+1;
+ const {roomAt,sees}=mapOf(n.map),r=roomAt(p.x,p.z);if(dark(n))(b.where??={})[r]=(b.where[r]??0)+1;
  for(const q of n.people){if(q===p||!q.alive||q.locked)continue;const d=dist(p,q);if(d<(dark(n)?q.f&F_TORCH?10:4:12)&&sees(p.x,p.z,q.x,q.z)){const s=b.seen[q.seat]??={};s.at=now;s.room=roomAt(q.x,q.z);s.x=q.x;s.z=q.z;(s.path??=[]).push([now,q.x,q.z]);if(s.path.length>420)s.path.shift();}}
  if(n.taken>=0&&!b.heard)b.heard=now;if(n.taken<0)b.heard=0;
 }
@@ -58,6 +58,7 @@ function choose(n,p,b,rnd){
 export function hear(n,seat,who){for(const p of n.people)if(p.b&&p.seat!==seat&&p.seat!==who)(p.b.accused??={})[who]=(p.b.accused[who]??0)+1;}
 function still(n,p,b){const g=b.goal;return g.kind==='spot'?!n.spots[g.i].open&&p.item!==1:g.kind==='fit'?p.item===1:g.kind==='lamp'?p.item===4&&!n.lamp:g.kind==='pull'?p.seat===n.spirit&&n.fuses>0:true;}
 function plan(n,p,b,now,rnd){
+ const {SPOTS,METER,ALTAR,HEART}=mapOf(n.map);
  if(p.item===1&&!(p.seat===n.spirit&&rnd()<.3))return{kind:'fit',x:METER.x,z:METER.z};
  if(p.item===4&&dark(n)&&!n.lamp)return{kind:'lamp',x:ALTAR.x,z:ALTAR.z};
  if(p.seat===n.spirit&&n.phase==='lights'&&n.fuses>0&&rnd()<.16)return{kind:'pull',x:METER.x,z:METER.z};
@@ -66,7 +67,7 @@ function plan(n,p,b,now,rnd){
  return free?{kind:'spot',i:free[0].i,x:free[0].x,z:free[0].z}:{kind:'join',x:HEART.x+rnd()*4-2,z:HEART.z-2};
 }
 function walk(n,p,b,goal,pace,now,dt){
- const shut=n.people.some(q=>q.locked);if(!b.trail||b.trailFor!==goal){b.trail=route(p.x,p.z,goal.x,goal.z,shut)??[];b.trailFor=goal;b.stuck=0;}
+ const {route,slide,SPOTS}=mapOf(n.map),shut=n.people.some(q=>q.locked);if(!b.trail||b.trailFor!==goal){b.trail=route(p.x,p.z,goal.x,goal.z,shut)??[];b.trailFor=goal;b.stuck=0;}
  let left=pace*dt/1000;while(left>0&&b.trail.length){const t=b.trail[0],d=dist(p,t);if(d<.12){b.trail.shift();continue;}const step=Math.min(left,d),q=slide(p.x,p.z,(t.x-p.x)/d*step,(t.z-p.z)/d*step,shut);const moved=dist(p,q);p.r=turn(p.r,Math.atan2(-(t.x-p.x),-(t.z-p.z)),dt/140);p.x=q.x;p.z=q.z;left-=step;if(moved<step*.3){if(++b.stuck>12){b.trail=null;b.goal=null;return false;}break;}}
  if(pace>PACE.walk)p.f|=F_RUN;p.at=now;if(b.trail.length)return false;p.r=goal.i!=null?Math.atan2(SPOTS[goal.i].prop.fx,SPOTS[goal.i].prop.fz):p.r;return true;
 }
@@ -75,10 +76,10 @@ function hunt(n,p,b,now,dt,say,rnd){
  // It senses the living, but still has to reach one who is alone.
  if(!b.prey||now>b.rethink){b.rethink=now+1300;const c=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&!guarded(n,q)).sort((x,y)=>dist(p,x)-dist(p,y))[0];b.prey=c?c.seat:null;b.goal=b.trail=null;}
  const v=b.prey==null?null:person(n,b.prey);if(!v){if(!b.goal)b.goal=plan(n,p,b,now,rnd);if(walk(n,p,b,b.goal,PACE.walk,now,dt))b.goal=null;return false;}
- if(dist(p,v)<RULES.grab&&sees(p.x,p.z,v.x,v.z))return act(n,p.seat,{t:'grab',v:v.seat},now,say,rnd);
+ if(dist(p,v)<RULES.grab&&mapOf(n.map).sees(p.x,p.z,v.x,v.z))return act(n,p.seat,{t:'grab',v:v.seat},now,say,rnd);
  if(!b.goal||dist(b.goal,v)>1)b.goal={x:v.x,z:v.z,kind:'hunt'},b.trail=null;walk(n,p,b,b.goal,dist(p,v)<7?PACE.haunt*.93:PACE.walk*1.15,now,dt);return false;
 }
 function drift(n,p,b,now,dt,rnd,say){
- if(n.phase!=='lights'&&n.phase!=='dark')return false;if(!b.goal||dist(p,b.goal)<.5)b.goal={x:2+rnd()*26,z:2+rnd()*18};const d=dist(p,b.goal);p.x+=(b.goal.x-p.x)/d*1.5*dt/1000;p.z+=(b.goal.z-p.z)/d*1.5*dt/1000;p.r=Math.atan2(-(b.goal.x-p.x),-(b.goal.z-p.z));p.at=now;
+ if(n.phase!=='lights'&&n.phase!=='dark')return false;const {W,D}=mapOf(n.map);if(!b.goal||dist(p,b.goal)<.5)b.goal={x:2+rnd()*(W-4),z:2+rnd()*(D-4)};const d=dist(p,b.goal);p.x+=(b.goal.x-p.x)/d*1.5*dt/1000;p.z+=(b.goal.z-p.z)/d*1.5*dt/1000;p.r=Math.atan2(-(b.goal.x-p.x),-(b.goal.z-p.z));p.at=now;
  if(dark(n)&&rnd()<dt/16000){const s=person(n,n.spirit);if(s&&dist(s,p)<7)act(n,p.seat,{t:'knock'},now,say,rnd);}return false;
 }

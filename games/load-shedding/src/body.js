@@ -1,6 +1,6 @@
 // One body, dressed: flesh, hair and clothes in clay, hung on a skeleton. The neighbours and the woman both use it.
-import {SphereGeometry,TorusGeometry,BoxGeometry,Matrix4} from '../vendor/three.js?v=c4be09a9';
-import {Clay,smooth,head,shell,depth} from './sculpt.js?v=c4be09a9';
+import {SphereGeometry,TorusGeometry,BoxGeometry,Matrix4} from '../vendor/three.js?v=00f91a65';
+import {Clay,smooth,head,shell,depth} from './sculpt.js?v=00f91a65';
 const HY=1.575,HZ=.008,EX=.0315,EY=.0165,ER=.0136;
 export const BONES=ez=>[['hips',null,0,.92,0],['spine','hips',0,1.06,0],['chest','spine',0,1.2,0],['neck','chest',0,1.42,-.008],['head','neck',0,1.49,-.004],['jaw','head',0,HY-.006,.012],['lid','head',0,HY+EY,ez],['eyeL','head',EX,HY+EY,ez],['eyeR','head',-EX,HY+EY,ez],['mane','chest',0,1.43,-.02],
  ...[['L',1],['R',-1]].flatMap(([k,s])=>[['arm'+k,'chest',.168*s,1.365,0],['fore'+k,'arm'+k,.2*s,1.095,0],['hand'+k,'fore'+k,.212*s,.866,0],['knu'+k,'hand'+k,.214*s,.784,0],['tip'+k,'knu'+k,.214*s,.748,0],['leg'+k,'hips',.083*s,.9,0],['shin'+k,'leg'+k,.09*s,.485,0],['foot'+k,'shin'+k,.092*s,.075,-.008]])];
