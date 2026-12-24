@@ -14,7 +14,7 @@ for(const file of[...fs.readdirSync(path.join(game,'src')).map(f=>'src/'+f),...f
  assert.ok(!/\b(innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval)\b/.test(code),`${file}: players' words must be set as text`);
  if(file.includes('/shared/'))assert.ok(!/\b(document|window|localStorage|fetch|Date\.now|performance)\b/.test(code.replace(/\/\/.*$/gm,'')),`${file} must stay plain`);
 }
-assert.ok(read('src/net.js').includes('wss://nights.shubhambadola.com'));const toml=fs.readFileSync(path.join(root,'server/night-rooms/wrangler.toml'),'utf8');assert.ok(toml.includes('nights.shubhambadola.com'));assert.ok(!/TURN_KEY\w*\s*=/.test(toml),'Relay keys are secrets, never in this file');
+assert.ok(read('src/net.js').includes('wss://nights.shubhambadola.com'));const toml=fs.readFileSync(path.join(root,'server/night-rooms/wrangler.toml'),'utf8');assert.ok(toml.includes('nights.shubhambadola.com'));assert.ok(!/(TURN_KEY\w*|ACCOUNT_ID|USAGE_TOKEN)\s*=/.test(toml),'Relay keys are secrets, never in this file');
 for(const [name,text]of stamped())assert.equal(read(name),text,`${name} is out of date: run node scripts/stamp-load-shedding.mjs`);
 const sent=['index.html','vendor/three.js',...fs.readdirSync(path.join(game,'src')).filter(f=>/\./.test(f)).map(f=>'src/'+f),...fs.readdirSync(path.join(game,'src/shared')).map(f=>'src/shared/'+f)].reduce((n,f)=>n+zlib.gzipSync(fs.readFileSync(path.join(game,f))).length,0);assert.ok(sent<4e5,`Download is ${sent} bytes`);
 // Music comes after the game has opened, so it is counted apart. Every piece needs its source and licence written down.

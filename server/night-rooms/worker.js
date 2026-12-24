@@ -1,5 +1,6 @@
 import {DurableObject} from 'cloudflare:workers';
 import {newRoom,validCode,join,receive,away,beat,tell,TICK_MS,IDLE_MS} from '../../games/load-shedding/src/shared/room.js';
+import {Guard} from './relay.js';
 const allowed=(origin,env)=>{try{const h=new URL(origin).hostname;return env.ORIGINS.split(',').some(o=>o===h);}catch{return false;}};
 export default{async fetch(request,env){
  const url=new URL(request.url),code=/^\/room\/([^/]+)$/.exec(url.pathname)?.[1];
@@ -37,12 +38,16 @@ export class Room extends DurableObject{
   const out=receive(this.room,seat,m,now,this.io);
   if(out.left){ws.serializeAttachment({seat:null,gone:true});ws.close(1000,'bye');}if(out.save||out.left){this.run();await this.save();}
  }
- // Most voice calls connect directly. Strict networks need a relay, which is only offered when a key is set.
- async relays(){
-  const {TURN_KEY_ID:id,TURN_KEY_TOKEN:token}=this.env;if(!id||!token)return null;if(this.ice?.until>Date.now())return this.ice.servers;
-  try{const r=await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:'{"ttl":14400}',signal:AbortSignal.timeout(3000)});if(!r.ok)return null;const servers=(await r.json()).iceServers;this.ice={servers,until:Date.now()+7_200_000};return servers;}catch{return null;}
- }
+ // Most voice calls connect directly. Strict networks need a relay, and only the guard may offer one. Nobody waits
+ // long for it: without an answer in three seconds, the call goes ahead directly.
+ async relays(){try{return await Promise.race([this.env.RELAY.get(this.env.RELAY.idFromName('relay')).login(this.ctx.id.toString()),new Promise(r=>setTimeout(r,3000,null))]);}catch{return null;}}
  async webSocketClose(ws){this.buckets.delete(ws);const a=ws.deserializeAttachment();if(a?.seat==null||this.seated(a.seat).some(w=>w!==ws&&w.readyState===1))return;ws.serializeAttachment({seat:null,gone:true});away(this.room,a.seat,Date.now());tell(this.room,this.io,Date.now());this.run();await this.save();}
  async webSocketError(ws){await this.webSocketClose(ws);}
  async alarm(){if(this.here()){await this.ctx.storage.setAlarm(Date.now()+IDLE_MS);return;}await this.ctx.storage.deleteAll();this.room=newRoom();}
+}
+// One of these for the whole game, so that every relay login is counted in one place. See relay.js.
+export class Relay extends DurableObject{
+ constructor(ctx,env){super(ctx,env);this.guard=new Guard(env,ctx.storage);}
+ login(room){return this.guard.login(room);}
+ async alarm(){await this.guard.watch();}
 }
