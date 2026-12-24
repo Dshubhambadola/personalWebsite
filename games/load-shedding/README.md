@@ -31,14 +31,23 @@ All of these words live in `src/goals.js`, apart from the cards in `src/ui.js`. 
 - The possessed player can hold Q to speak in a warped voice.
 - Calls go directly between browsers over WebRTC, encrypted and never recorded. Players' browsers therefore see each other's internet addresses, which the lobby explains. A microphone is optional: the meeting also has typed messages and ready-made lines.
 
+- When a call can't connect within twelve seconds, the lobby and the night both say who can't be heard. Broken calls are retried for as long as the room is open.
+
+## On a phone
+
+- The controls sit where thumbs reach, down to a screen 260 pixels tall, which is what is left when a phone on its side shows its address bar. Starting a night takes the whole screen where the browser allows it (not on iPhones), and Menu has a button for it.
+- The left stick comes to your thumb. Everything touchable has `touch-action:none`; without it the browser reads a drag as a scroll and takes the finger away.
+- A button that opens a screen must act on `click`, not on `pointerdown`, or the same tap presses whatever appears under it.
+- `phone.js` handles the whole screen, keeps the screen awake, and makes Back open the menu. `voice.js` and `net.js` mend calls and the room after a change of network. Phones get lighter sound processing and louder voices.
+
 ## Controls
 
 | | Keyboard and mouse | Touch |
 |---|---|---|
-| Move and look | W A S D, Shift to run, mouse | Left stick and Run, drag to look |
+| Move and look | W A S D, Shift to run, mouse | Drag on the left to walk and on the right to look, Run |
 | Search, fit, take, knock | E | Use |
 | Torch, floor plan | F, hold Tab | Torch, Map |
-| Microphone | M, or hold V if chosen in Settings | Mic |
+| Microphone | M, or hold V if chosen in Settings | Mic, or hold Mic if chosen in Settings |
 
 Settings include volumes, look speed, picture quality, **Softer scares** and **Less flashing**. Progress and settings stay in this browser.
 

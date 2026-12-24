@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&amp;family=Yatra+One&amp;display=swap" />
-  <link rel="stylesheet" href="./src/style.css?v=f2711538" />
+  <link rel="stylesheet" href="./src/style.css?v=7f39fd82" />
 </head>
 <body>
   <canvas id="view" aria-label="The game view"></canvas>
@@ -32,13 +32,14 @@
   </div>
   <p id="toast" role="status" aria-live="polite"></p>
   <div id="touch" hidden>
-    <div id="stick"><i></i></div>
-    <button id="tUse" type="button">Use</button><button id="tTorch" type="button">Torch</button><button id="tRun" type="button">Run</button><button id="tMap" type="button">Map</button><button id="tMic" type="button">Mic</button><button id="tVoice" type="button" hidden>Its voice</button><button id="tMenu" type="button">Menu</button>
+    <div id="pad"></div><div id="stick"><i></i></div>
+    <button id="tUse" type="button">Use</button><button id="tTorch" type="button">Torch</button><button id="tRun" type="button">Run</button><button id="tVoice" type="button" hidden>Its voice</button>
+    <div id="tools"><button id="tMap" type="button">Map</button><button id="tMic" type="button">Mic off</button><button id="tMenu" type="button">Menu</button></div>
   </div>
-  <div id="map" hidden><canvas width="960" height="720"></canvas></div>
+  <div id="map" hidden><canvas width="960" height="720"></canvas><p>Tap to close</p></div>
   <main id="screen" tabindex="-1"></main>
   <div id="black"><p id="loading">Lighting the lamps</p><i id="bar"></i></div>
   <noscript><p class="noscript">Load Shedding needs JavaScript and WebGL.</p></noscript>
-  <script type="module" src="./src/main.js?v=f2711538"></script>
+  <script type="module" src="./src/main.js?v=7f39fd82"></script>
 </body>
 </html>

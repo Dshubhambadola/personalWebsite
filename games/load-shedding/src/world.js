@@ -1,13 +1,13 @@
 // Shanti Sadan as you see it: rooms, rain, lamps and neighbours. It only draws; the rules live in shared/.
-import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=f2711538';
-import {free,CEIL,ROOMS,WALLS,LOWS,OPENINGS,PROPS,SPOTS,BULBS,ALTAR,METER,cell,sees} from './shared/house.js?v=f2711538';
-import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=f2711538';
-import {bakePlan,lit,U} from './light.js?v=f2711538';
-import {Kit} from './build.js?v=f2711538';
-import {furnish,HATCH} from './furniture.js?v=f2711538';
-import {Person,scareFace,itemMesh} from './people.js?v=f2711538';
-import {Lens} from './lens.js?v=f2711538';
-export const QUALITY={high:{ratio:1.6,shadow:1024,others:2,samples:4,tex:512,rain:520},medium:{ratio:1.15,shadow:1024,others:1,samples:2,tex:512,rain:360},low:{ratio:.8,shadow:512,others:0,samples:0,tex:256,rain:200}};
+import {WebGLRenderer,Scene,PerspectiveCamera,Color,Fog,Group,Mesh,InstancedMesh,Points,PointsMaterial,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,ShaderMaterial,SpotLight,Sprite,SpriteMaterial,PlaneGeometry,BoxGeometry,SphereGeometry,Object3D,AdditiveBlending,DoubleSide,PCFShadowMap,NoToneMapping,LinearSRGBColorSpace,Vector3,Matrix4,mergeGeometries} from '../vendor/three.js?v=7f39fd82';
+import {free,CEIL,ROOMS,WALLS,LOWS,OPENINGS,PROPS,SPOTS,BULBS,ALTAR,METER,cell,sees} from './shared/house.js?v=7f39fd82';
+import {surfaces,signs,pictures,beam,glow,dice} from './textures.js?v=7f39fd82';
+import {bakePlan,lit,U} from './light.js?v=7f39fd82';
+import {Kit} from './build.js?v=7f39fd82';
+import {furnish,HATCH} from './furniture.js?v=7f39fd82';
+import {Person,scareFace,itemMesh} from './people.js?v=7f39fd82';
+import {Lens} from './lens.js?v=7f39fd82';
+export const QUALITY={high:{ratio:1.6,shadow:1024,others:2,samples:4,tex:512,rain:520},medium:{ratio:1.15,shadow:1024,others:1,samples:2,tex:512,rain:360},low:{ratio:1,out:1.5,grain:.5,shadow:512,others:0,samples:0,tex:256,rain:200}};
 const PAINT={T:['#6f4d38','#c7ae7e'],K:['#c9cdbd','#b7bd9f'],J:['#5d7a5e','#d0a890'],S:['#4c6f86','#c3c9ba'],P:['#a7482a','#dc9a4a'],W:['#6d756c','#949a8e'],M:['#4c5a55','#9aa394'],L:['#6b5746','#8f7d66'],D:['#5c8591','#c2cfca'],C:['#7a6a3a','#cdb97c'],R:['#4d2630','#8a5b58'],N:['#a97a85','#d3b9ad'],h:['#3e706c','#d2c193'],c:['#3e706c','#d2c193'],'#':['#5e574a','#6d6556']};
 const FLOOR={T:['wood','#8e6b4c'],K:['tile','#a8a48d'],J:['tile','#a7705a'],S:['stone','#8f8c7c'],P:['tile','#b88a5a'],W:['stone','#6f7770'],M:['stone','#73776c'],L:['stone','#6c6252'],D:['stone','#7f8a86'],C:['tile','#9c8f63'],R:['wood','#6b4a40'],N:['tile','#a18a8c']};
 const ONE=new Vector3(1,1,1);
@@ -100,7 +100,8 @@ export class World{
   const w=new Kit();w.tube('cloth','#0a0a0b',0,.75,0,.16,.3,1.5,10);w.ball('plain','#0a0a0b',0,1.6,0,.14,1,1.2,1);this.watcher=w.group(this.mat);this.watcher.position.set(18.8,CEIL+.15,14.45);this.watcher.visible=false;this.scene.add(this.watcher);
   const v=new Kit();v.tube('metal','#9aa29d',0,0,0,.02,.022,.17,10,Math.PI/2);v.tube('metal','#c3c9c4',0,0,-.1,.026,.038,.05,12,Math.PI/2);v.ball('plain','#7c4e31',.004,-.03,.03,.034,1,.85,1.4);v.tube('cloth','#5a6068',.03,-.07,.2,.035,.05,.28,10,Math.PI/2+.35);this.near={};for(const k of['metal','plain','cloth','wood'])this.near[k]=new MeshBasicMaterial({map:this.mat[k].map,vertexColors:true,fog:false});this.fist=v.group(this.near,{cast:false});this.fist.position.set(.24,-.21,-.42);this.camera.add(this.fist);this.carry=new Group();this.carry.position.set(-.22,-.2,-.45);this.camera.add(this.carry);
  }
- resize(w,h){this.w=w;this.h=h;const p=Math.min(devicePixelRatio||1,2)*Math.min(1,this.q.ratio/Math.min(devicePixelRatio||1,2))*this.scale;this.renderer.setPixelRatio(1);const a=Math.max(2,Math.round(w*p)),b=Math.max(2,Math.round(h*p));this.renderer.setSize(a,b,false);this.lens.size(a,b);this.camera.aspect=w/h;this.camera.fov=w<h?84:72;this.camera.updateProjectionMatrix();}
+ // The scene may be drawn small on a slow machine, but the last step, with its grain, is always drawn sharp.
+ resize(w,h){this.w=w;this.h=h;const dpr=Math.min(devicePixelRatio||1,2),p=Math.min(dpr,this.q.ratio)*this.scale,o=Math.min(dpr,this.q.out??this.q.ratio),px=(v,k)=>Math.max(2,Math.round(v*k)),c=this.renderer.domElement;this.renderer.setPixelRatio(1);if(c.width!==px(w,o)||c.height!==px(h,o))this.renderer.setSize(px(w,o),px(h,o),false);this.lens.size(px(w,p),px(h,p));this.camera.aspect=w/h;this.camera.fov=w<h?84:72;this.camera.updateProjectionMatrix();}
  // Drop the picture size a little when frames are slow, and win it back when they are not.
  pacing(ms){this.slow=(this.slow??16)*.96+ms*.04;this.sinceScale=(this.sinceScale??0)+ms;if(this.sinceScale<2500||document.hidden)return;if(this.slow>24&&this.scale>.5){if(this.raised===this.scale)this.best=this.scale-.06;this.scale=Math.max(.5,this.scale-.12);this.sinceScale=0;this.resize(this.w,this.h);}else if(this.slow<18&&this.scale<(this.best??1)){this.scale=Math.min(this.best??1,this.scale+.06);this.sinceScale=-5000;this.raised=this.scale;this.resize(this.w,this.h);}}
  setPeople(list){for(const [seat,p]of this.people)if(!list.some(q=>q.seat===seat&&q.look===p.look&&q.name===p.name)){p.dispose();this.people.delete(seat);}for(const q of list)if(!this.people.has(q.seat)){const p=new Person(q.look,q.name,this.mat,this.glow);p.root.visible=false;this.scene.add(p.root);this.people.set(q.seat,p);}}

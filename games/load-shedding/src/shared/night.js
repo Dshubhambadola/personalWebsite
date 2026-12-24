@@ -1,6 +1,6 @@
 // The rules of one night. Whoever hosts it (the room server, or the page on a solo night) is the only one who
 // knows where the spirit is. Everything here is plain data, so a night can be saved and picked up again.
-import {W,D,SPOTS,METER,ALTAR,CELL,HEART,circle,free,sees,sweep,roomAt} from './house.js?v=f2711538';
+import {W,D,SPOTS,METER,ALTAR,CELL,HEART,circle,free,sees,sweep,roomAt} from './house.js?v=7f39fd82';
 export const RULES={first:60_000,lights:62_000,dark:42_000,meet:45_000,verdict:7_500,cuts:5,grab:1.55,alone:6,knock:9_000,lamp:40_000};
 export const NEED={3:6,4:7,5:8,6:9},FLOW={3:2,4:3,5:3,6:3}; // fuses to fit, and new ones that turn up at each power cut
 export const ITEMS=['','fuse','battery','charm','matches'];
