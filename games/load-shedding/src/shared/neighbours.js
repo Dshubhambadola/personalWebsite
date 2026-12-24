@@ -1,7 +1,7 @@
 // Computer neighbours. They fill empty places, play the solo night, and mind the body of anyone who loses their
 // connection. They only use what a person in their shoes could see, and act through the same rules as everyone else.
-import {mapOf} from './maps.js?v=95520bc8';
-import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,kept,canBlow,dread,dark} from './night.js?v=95520bc8';
+import {mapOf} from './maps.js?v=7f2a83a0';
+import {RULES,PACE,F_TORCH,F_RUN,act,person,guarded,kept,canBlow,dread,dark} from './night.js?v=7f2a83a0';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pick=(a,rnd)=>a[Math.floor(rnd()*a.length)];
 const LINES={was:(map,room)=>`I was ${map.inside(room)}.`,saw:(map,name,room)=>`I saw ${name} near ${map.say(room)}.`,alone:()=>'I was alone. I saw nobody.',saved:name=>`It was ${name}. The charm burned in my hand!`};
 // Set from hundreds of simulated nights: how long a possessed neighbour waits, and how many seek company.
@@ -16,14 +16,18 @@ export function think(n,p,now,dt,say,rnd,names){
  if(!p.alive)return drift(n,p,b,now,dt,rnd,say);
  if(p.locked||n.phase!=='lights'&&n.phase!=='dark'||now<p.stun)return false;
  const haunting=dark(n)&&p.seat===n.spirit&&n.taken===-1;
- p.f=dark(n)&&p.batt>0&&!(now<p.out)&&!(haunting&&now>b.hunt)?F_TORCH:0;
+ // On the hunt it keeps its torch lit, like everybody else, until the last few steps.
+ const prey=haunting&&now>b.hunt&&b.prey!=null?person(n,b.prey):null;p.f=dark(n)&&p.batt>0&&!(now<p.out)&&!p.choked&&!(prey&&dist(p,prey)<5)?F_TORCH:0;
  if(haunting&&now>b.hunt)return hunt(n,p,b,now,dt,say,rnd);
  // Something is close, or a ghost is knocking to say so: run.
  const knock=dark(n)&&p.seat!==n.spirit&&n.people.find(q=>!q.alive&&q.rang&&now-q.rang<900&&dist(q,p)<11);
  if(dark(n)&&p.seat!==n.spirit&&now>(b.fled??0)&&(knock||dread(n,p)>=5&&rnd()<.35)){b.fled=now+6000;b.run=now+4200;b.goal={kind:'flee',...pick([HEART,METER,ALTAR,...refuge].filter(q=>dist(q,p)>5&&(!knock||dist(q,knock)>5)),rnd)};b.trail=null;p.hold=null;}
  // The torches have just been blown out: most people run to whoever they saw last.
  if(dark(n)&&p.seat!==n.spirit&&now<p.out&&b.hid!==n.cut){b.hid=n.cut;const q=Object.values(b.seen).filter(s=>s.at>now-5000).sort((x,y)=>dist(p,x)-dist(p,y))[0];if(q&&rnd()<TUNE.huddle){b.run=now+RULES.out;b.wait=0;b.goal={kind:'join',x:q.x,z:q.z};b.trail=null;p.hold=null;}}
- if(p.hold)return false;if(now<b.wait)return false;
+ if(p.hold)return false;
+ // Its torch is dying because somebody is too close: step away, but stay where they can see each other.
+ if(dark(n)&&p.crowd>RULES.huddle*.5&&b.goal?.kind!=='part'&&b.goal?.kind!=='flee'&&rnd()<.12){b.goal=part(n,p,rnd);b.trail=null;b.wait=0;}
+ if(now<b.wait)return false;
  if(!b.goal||!still(n,p,b))b.goal=plan(n,p,b,now,rnd),b.trail=null;
  if(!walk(n,p,b,b.goal,now<(b.run??0)?PACE.run*.94:PACE.walk*(dark(n)?.92:1),now,dt))return false;
  const g=b.goal;b.goal=null;b.wait=now+250+rnd()*900;
@@ -64,9 +68,16 @@ function plan(n,p,b,now,rnd){
  if(p.item===1&&!(p.seat===n.spirit&&rnd()<.3))return{kind:'fit',x:METER.x,z:METER.z};
  if(p.item===4&&dark(n)&&!n.lamp)return{kind:'lamp',x:ALTAR.x,z:ALTAR.z};
  if(p.seat===n.spirit&&n.phase==='lights'&&n.fuses>0&&rnd()<.16)return{kind:'pull',x:METER.x,z:METER.z};
- if(dark(n)&&b.social&&p.seat!==n.spirit){const q=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&b.seen[q.seat]?.at>now-5000).sort((x,y)=>dist(p,x)-dist(p,y))[0];if(q&&dist(p,q)>1.8)return{kind:'join',x:b.seen[q.seat].x+rnd()-.5,z:b.seen[q.seat].z+rnd()-.5};}
+ if(dark(n)&&b.social&&p.seat!==n.spirit){const q=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&b.seen[q.seat]?.at>now-5000).sort((x,y)=>dist(p,x)-dist(p,y))[0];if(q&&dist(p,q)>4.2)return{kind:'join',...beside(n,p,b.seen[q.seat],rnd)};}
  const free=SPOTS.filter(s=>!n.spots[s.i].open&&s.room!=='L').map(s=>[s,dist(p,s)*(1+rnd()*.9)+(n.people.some(q=>q!==p&&q.alive&&dist(q,s)<2)?6:0)]).sort((x,y)=>x[1]-y[1])[0];
  return free?{kind:'spot',i:free[0].i,x:free[0].x,z:free[0].z}:{kind:'join',x:HEART.x+rnd()*4-2,z:HEART.z-2};
+}
+// Near enough to be company, not so near that it chokes both torches.
+function beside(n,p,q,rnd){const {free,sees}=mapOf(n.map),a=Math.atan2(p.x-q.x,p.z-q.z)+rnd()-.5,x=q.x+Math.sin(a)*3.4,z=q.z+Math.cos(a)*3.4;return free(x,z,.25)&&sees(x,z,q.x,q.z)?{x,z}:{x:q.x+rnd()-.5,z:q.z+rnd()-.5};}
+function part(n,p,rnd){
+ const {free,sees,HEART,METER,refuge}=mapOf(n.map),others=n.people.filter(q=>q!==p&&q.alive&&!q.locked&&dist(p,q)<9),q=[...others].sort((x,y)=>dist(p,x)-dist(p,y))[0];let best=null,far=1e9;
+ if(q)for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r=3.1+rnd()*1.8,x=q.x+Math.sin(a)*r,z=q.z+Math.cos(a)*r;if(free(x,z,.25)&&sees(x,z,q.x,q.z)&&others.every(o=>Math.hypot(o.x-x,o.z-z)>RULES.crowd+.4)&&dist(p,{x,z})<far){best={x,z};far=dist(p,best);}}
+ return{kind:'part',...(best??pick([HEART,METER,...refuge].filter(o=>dist(o,p)>4),rnd)??HEART)};
 }
 function walk(n,p,b,goal,pace,now,dt){
  const {route,slide,SPOTS}=mapOf(n.map),shut=n.people.some(q=>q.locked);if(!b.trail||b.trailFor!==goal){b.trail=route(p.x,p.z,goal.x,goal.z,shut)??[];b.trailFor=goal;b.stuck=0;}

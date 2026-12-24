@@ -1,7 +1,7 @@
 // Clay for people: smooth shapes drawn through a few rings, a head pushed into shape feature by feature, and cloth
 // stretched between two edges. Every point knows which bones carry it, so knees, elbows and saris bend as one piece.
-import {BufferGeometry,Float32BufferAttribute,BufferAttribute,SkinnedMesh,Skeleton,Bone,Mesh,Group,Matrix4,Color,mergeGeometries} from '../vendor/three.js?v=95520bc8';
-import {bend,CHIN,TOP,SKIN} from './faces.js?v=95520bc8';
+import {BufferGeometry,Float32BufferAttribute,BufferAttribute,SkinnedMesh,Skeleton,Bone,Mesh,Group,Matrix4,Color,mergeGeometries} from '../vendor/three.js?v=7f2a83a0';
+import {bend,CHIN,TOP,SKIN} from './faces.js?v=7f2a83a0';
 const tint=new Color(),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 const curve=(p0,p1,p2,p3,k)=>.5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k*k*k);

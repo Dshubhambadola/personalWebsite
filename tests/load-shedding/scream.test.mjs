@@ -14,7 +14,7 @@ test('everybody is sent the same scream, and nothing in it says who or where',()
  for(const [to,m]of g.said)if(to!==v.seat&&m.k!=='found')assert.ok(!('seat'in m)&&!('v'in m),JSON.stringify(m));
  for(const p of g.n.people)if(p!==v&&p!==s){const seen=view(g.n,p.seat,g.at);assert.ok(seen.people.every(q=>q.alive&&!q.died));assert.equal(seen.log.at(-1).taken,-1);assert.equal(seen.log.at(-1).room,null);}
 });
-test('blowing the torches out lets it take somebody whose friend is not right beside them, for five seconds',()=>{
+test('blowing the torches out lets it take somebody whose friend is not right beside them, for a few seconds',()=>{
  const g=start(5),{s,v,w,rest}=pair(g);assert.equal(g.act(s.seat,{t:'grab',v:v.seat}),false,'four metres is company');assert.equal(guarded(g.n,v,g.at),'company');
  assert.equal(view(g.n,s.seat,g.at).you.blow,true);assert.ok(g.act(s.seat,{t:'blow'}));assert.deepEqual(g.heard('blown').map(([to])=>to).sort(),[v.seat,w.seat].sort(),'only the people near it');assert.ok(rest.every(p=>p.f&F_TORCH));
  assert.equal(guarded(g.n,v,g.at),null);g.run(RULES.out);assert.equal(guarded(g.n,v,g.at),'company','then the usual rule is back');assert.equal(g.act(s.seat,{t:'grab',v:v.seat}),false);

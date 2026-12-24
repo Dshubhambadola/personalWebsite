@@ -1,7 +1,7 @@
 // Every sound except the music and the scream is made here, from noise and oscillators.
-import {here} from './here.js?v=95520bc8';
-import {place} from './voice.js?v=95520bc8';
-import {Music,mix} from './music.js?v=95520bc8';
+import {here} from './here.js?v=7f2a83a0';
+import {place} from './voice.js?v=7f2a83a0';
+import {Music,mix} from './music.js?v=7f2a83a0';
 export class Sound{
  // Phones get the cheaper kind of stereo and a shorter echo, which keeps voices from crackling, and louder voices.
  constructor(){this.small=matchMedia('(pointer:coarse)').matches;this.pan=this.small?'equalpower':'HRTF';this.ctx=null;this.levels={master:.8,voice:1,effects:.9,music:.7,rain:.4};this.beat=0;this.nextHouse=9;this.nextDrip=2;this.nextBreath=0;this.me={x:15,z:9};}

@@ -3,7 +3,7 @@
 // flat-roofed shed stand where they really stand, taken from satellite pictures and drawn smaller, the yard most of
 // all. The quarry, the temple and the tea stall are real too, but nearer here than on the hill. The tunnels
 // under the hillside to the north are invented, what each room was for is a guess, and everything that happens is made up.
-import {draw} from './plan.js?v=95520bc8';
+import {draw} from './plan.js?v=7f2a83a0';
 const PLAN=[
  '......................###################.',
  '......................###################.',

@@ -2,8 +2,8 @@
 // fall away past the edge of it.
 // Every point of a rock face is pushed out of the flat plan by an amount that depends only on where it is, so faces that
 // meet at a corner stay joined and nothing shows through.
-import {BufferGeometry,Float32BufferAttribute,Color} from '../vendor/three.js?v=95520bc8';
-import {dice} from './textures.js?v=95520bc8';
+import {BufferGeometry,Float32BufferAttribute,Color} from '../vendor/three.js?v=7f2a83a0';
+import {dice} from './textures.js?v=7f2a83a0';
 const N=32,LAT=(()=>{const r=dice(41),a=new Float32Array(N*N*N);for(let i=0;i<a.length;i++)a[i]=r()*2-1;return a;})(),at=(x,y,z)=>LAT[((z&31)*N+(y&31))*N+(x&31)],mix=(a,b,t)=>a+(b-a)*t;
 export function noise(x,y,z){
  const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),w=s(z-k);

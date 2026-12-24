@@ -5,13 +5,17 @@ First-person horror for four to six friends, in the browser, with live voice cha
 ## A night
 
 1. **Lights on.** Search cupboards for fuses and carry them, one at a time, to the meter room.
-2. **Lights off.** The possessed player tries to take somebody who is alone. Torches stutter when they come near. Once in each power cut they can blow out every torch within about 8 metres for five seconds, their own included. Until the torches come back, only a friend within 3 metres counts as company, instead of 6.
+2. **Lights off.** The possessed player tries to take somebody who is alone. Torches stutter when they come near. Once in each power cut they can blow out every torch within about 8 metres for five seconds, their own included. Until the torches come back, only a friend within 3 metres counts as company, instead of 6. Everybody's torch comes on by itself when the power goes, the possessed player's too.
 3. **Lights back.** Everyone argues in the courtyard, then votes to lock one person in the storeroom. A right vote traps the spirit for that round and gives back the last neighbour it took.
 4. The spirit moves into somebody else, and it starts again.
 
+**The dark feeds on crowds.** Anybody who stays within 2.5 metres of somebody else for eight seconds of a power cut loses their torch, and until they have been apart for a couple of seconds nobody counts as their company. The torch fades and a line of text warns them first. It treats the possessed player like everybody else, so it is never a clue, and it doesn't happen beside the burning lamp. Without it, a huddle could not be touched: in simulated nights where everyone stayed together, the spirit took somebody in none of the power cuts, and now it does in about nine out of ten. A looser group, a few steps apart, is still the safest way to move.
+
 The living win by fitting every fuse, or by trapping the spirit enough times (twice, or three times with six players). The spirit wins when only two are left, or after the fifth power cut.
 
-Taken players become ghosts. They still want the living to win: they can see who it is in, talk to other ghosts, and knock to warn the living. Computer neighbours run from a knock too. A lemon and chilli charm saves its holder once, matches light the lamp in the puja room, and batteries refill the torch.
+Taken players become ghosts. They still want the living to win: they can see who it is in, talk to other ghosts, and knock to warn the living. Computer neighbours run from a knock too. A lemon and chilli charm saves its holder once and holds the spirit still for three seconds, matches light the lamp in the puja room, and batteries refill the torch. A full battery lasts 40 seconds, a little less than a power cut, and regains a bit under half while the lights are on.
+
+During a night everybody goes by the name of the neighbour they play. The lobby says who is playing whom, and the morning after shows both names.
 
 When somebody is taken, everybody hears the same scream, at the same loudness and from no direction, and a line of text says that somebody has been taken. The room server sends no name and no place with it, and nothing on screen says who it was until the lights come back. Somebody reading the raw messages could still notice whose position has stopped arriving, because the living are never sent the dead. **Softer scares** makes the scream quieter.
 

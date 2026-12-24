@@ -1,8 +1,8 @@
 // A room of up to six neighbours: who is sitting where, the lobby, and the night they play together. No server or
 // browser code here, so the same room runs on Cloudflare, inside the page for a solo night, and in the tests.
-import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=95520bc8';
-import {think,hear} from './neighbours.js?v=95520bc8';
-import {MAPS} from './maps.js?v=95520bc8';
+import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=7f2a83a0';
+import {think,hear} from './neighbours.js?v=7f2a83a0';
+import {MAPS} from './maps.js?v=7f2a83a0';
 export const PROTOCOL=1,SEATS=6,IDLE_MS=60*60_000,AWAY_MS=12_000,TICK_MS=100;
 export const CAST=['Asha','Ravi','Meera','Joshi uncle','Farhan','Lata tai'];
 export const PHRASES=8;
@@ -12,7 +12,8 @@ export const newRoom=()=>({phase:'lobby',seats:Array(SEATS).fill(null),fill:4,ma
 export const cleanName=(t,look)=>String(t??'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14)||CAST[look];
 export const host=r=>{const i=r.seats.findIndex(s=>s&&!s.bot&&s.on);return i>=0?i:r.seats.findIndex(s=>s&&!s.bot);};
 const people=r=>r.seats.filter(s=>s&&!s.bot),freeLook=(r,want,seat)=>{const used=new Set(r.seats.filter((s,i)=>s&&i!==seat).map(s=>s.look));if(int(want,0,5)&&!used.has(want))return want;for(let i=0;i<6;i++)if(!used.has(i))return i;return 0;};
-export const names=r=>r.seats.map(s=>s?.name??'');
+// In the night everybody goes by the name of the neighbour they play. Their own names are for the lobby and the morning.
+export const names=r=>r.seats.map(s=>s?CAST[s.look]:'');
 // A browser says which maps it can draw. One that says nothing has a copy from before there was a choice. A night can
 // only happen where everybody can go.
 const known=m=>{const l=Array.isArray(m.maps)?m.maps.filter(k=>typeof k==='string'&&Object.hasOwn(MAPS,k)):[];return[...new Set(['chawl',...l])];},mapFor=r=>r.map??'chawl';
