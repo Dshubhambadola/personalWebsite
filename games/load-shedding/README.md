@@ -1,0 +1,73 @@
+# Load Shedding
+
+First-person horror for four to six friends, in the browser, with live voice chat. The power keeps failing in an old Mumbai chawl. Each time it goes, a spirit slips into one of you, and only that person knows.
+
+## A night
+
+1. **Lights on.** Search cupboards for fuses and carry them, one at a time, to the meter room.
+2. **Lights off.** The possessed player tries to take somebody who is alone. Torches stutter when they come near.
+3. **Lights back.** Everyone argues in the courtyard, then votes to lock one person in the storeroom. A right vote traps the spirit for that round and gives back the last neighbour it took.
+4. The spirit moves into somebody else, and it starts again.
+
+The living win by fitting every fuse, or by trapping the spirit enough times (twice, or three times with six players). The spirit wins when only two are left, or after the fifth power cut.
+
+Taken players become ghosts. They still want the living to win: they can see who it is in, talk to other ghosts, and knock to warn the living. Computer neighbours run from a knock too. A lemon and chilli charm saves its holder once, matches light the lamp in the puja room, and batteries refill the torch.
+
+## Telling players what to do
+
+- A card before the first two nights gives the goal, what is against you, and what may happen to you. A solo night waits while it is open.
+- One line at the top of the screen always says what to do next, for the living, the possessed, the locked up and ghosts. It has an arrow when there is somewhere to go. The first three times a player's part changes, a longer version shows for about ten seconds.
+- The meeting spells out what a right and a wrong vote would do, and the verdict says what it did.
+- How to play is split by role, and opens from the title, the lobby and the pause menu.
+
+All of these words live in `src/goals.js`, apart from the cards in `src/ui.js`. Change them there when a rule changes; `tests/load-shedding/goals.test.mjs` checks that every role has a goal and that the living are never told who it is in.
+
+**Solo night** fills the building with computer neighbours. They can also fill empty seats in an online room.
+
+## Voice
+
+- Voices are positioned in the building: they fade with distance and are muffled by walls. In the lobby everyone is heard equally, and the meeting brings everyone within earshot.
+- Ghosts hear the living. Their own microphone is cut off from the living at the sender, not just turned down.
+- The possessed player can hold Q to speak in a warped voice.
+- Calls go directly between browsers over WebRTC, encrypted and never recorded. Players' browsers therefore see each other's internet addresses, which the lobby explains. A microphone is optional: the meeting also has typed messages and ready-made lines.
+
+## Controls
+
+| | Keyboard and mouse | Touch |
+|---|---|---|
+| Move and look | W A S D, Shift to run, mouse | Left stick and Run, drag to look |
+| Search, fit, take, knock | E | Use |
+| Torch, floor plan | F, hold Tab | Torch, Map |
+| Microphone | M, or hold V if chosen in Settings | Mic |
+
+Settings include volumes, look speed, picture quality, **Softer scares** and **Less flashing**. Progress and settings stay in this browser.
+
+## How it is built
+
+- `src/shared/` holds the whole game as plain data and functions: `house.js` (floor plan, walls, routes), `night.js` (rules), `neighbours.js` (computer players), `room.js` (seats and messages). The room server, solo play and the tests all run this same code, so it may not touch the page, the network or the clock.
+- The server decides everything and tells each browser only what that player may know. During a night only the possessed player and the dead are sent who the spirit is in.
+- `world.js`, `build.js`, `furniture.js`, `people.js`, `textures.js`, `light.js` and `lens.js` draw it. Everything is made in code, with bundled Three.js (MIT, `vendor/THREE-LICENSE.txt`). `sound.js` synthesises every sound.
+- `net.js` and `solo.js` offer the same interface, online and offline. `voice.js` handles calls, `goals.js` says what each player should do, `ui.js` draws the screens, and `main.js` ties it together.
+- Fonts (Yatra One and Mukta) load from Google Fonts, so opening the game contacts Google. The portfolio page itself does not.
+
+## Changing it
+
+From the repository root, with Node.js 22 or later:
+
+```bash
+node scripts/stamp-load-shedding.mjs
+node scripts/check-load-shedding.mjs
+node --test tests/load-shedding/*.test.mjs
+```
+
+If a change alters the messages between browser and server, raise `PROTOCOL` in `src/shared/room.js`, and deploy the site and the room server together. **The server bundles `src/shared/`, so redeploy it after changing those files too.**
+
+## Room server
+
+`server/night-rooms/` is a Cloudflare Worker with one SQLite-backed Durable Object per room. See the root README to deploy it. To run it locally beside a static server:
+
+```bash
+cd server/night-rooms && npx wrangler@4 dev --port 8788 --var ORIGINS:localhost,127.0.0.1
+```
+
+On `localhost` the game uses port 8788 by itself. Browsers allow the microphone only on `localhost` or HTTPS.
