@@ -1,7 +1,7 @@
 // A room of up to six neighbours: who is sitting where, the lobby, and the night they play together. No server or
 // browser code here, so the same room runs on Cloudflare, inside the page for a solo night, and in the tests.
-import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=f2711538';
-import {think,hear} from './neighbours.js?v=f2711538';
+import {newNight,tick,act,view as nightView,snapshot,person} from './night.js?v=7f39fd82';
+import {think,hear} from './neighbours.js?v=7f39fd82';
 export const PROTOCOL=1,SEATS=6,IDLE_MS=60*60_000,AWAY_MS=12_000,TICK_MS=100;
 export const CAST=['Asha','Ravi','Meera','Joshi uncle','Farhan','Lata tai'];
 export const PHRASES=8;

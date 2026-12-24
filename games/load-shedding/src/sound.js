@@ -1,17 +1,20 @@
 // Every sound is made here from noise and oscillators. Nothing is downloaded.
-import {wallsBetween} from './shared/house.js?v=f2711538';
-import {place} from './voice.js?v=f2711538';
+import {wallsBetween} from './shared/house.js?v=7f39fd82';
+import {place} from './voice.js?v=7f39fd82';
 export class Sound{
- constructor(){this.ctx=null;this.levels={master:.8,voice:1,effects:.9};this.beat=0;this.me={x:15,z:9};}
+ // Phones get the cheaper kind of stereo and a shorter echo, which keeps voices from crackling, and louder voices.
+ constructor(){this.small=matchMedia('(pointer:coarse)').matches;this.pan=this.small?'equalpower':'HRTF';this.ctx=null;this.levels={master:.8,voice:1,effects:.9};this.beat=0;this.me={x:15,z:9};}
  async wake(){
-  if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=this.ctx=new C({latencyHint:'interactive'});
+  if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const c=this.ctx=new C({latencyHint:this.small?'balanced':'interactive'});
    this.master=c.createGain();const limit=c.createDynamicsCompressor();limit.threshold.value=-9;limit.ratio.value=9;limit.attack.value=.003;this.master.connect(limit).connect(c.destination);this.fx=c.createGain();this.voices=c.createGain();this.fx.connect(this.master);this.voices.connect(this.master);
    const n=c.sampleRate*2;this.noise=c.createBuffer(1,n,c.sampleRate);const d=this.noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
-   const len=c.sampleRate*1.5|0,ir=c.createBuffer(2,len,c.sampleRate);for(let k=0;k<2;k++){const a=ir.getChannelData(k);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.4)*(i<700?i/700:1);}this.hall=c.createConvolver();this.hall.buffer=ir;const wet=c.createGain();wet.gain.value=.75;this.hall.connect(wet).connect(this.voices);this.hallFx=c.createConvolver();this.hallFx.buffer=ir;const w2=c.createGain();w2.gain.value=.5;this.hallFx.connect(w2).connect(this.fx);
+   const sides=this.small?1:2,len=c.sampleRate*(this.small?.7:1.5)|0,ir=c.createBuffer(sides,len,c.sampleRate);for(let k=0;k<sides;k++){const a=ir.getChannelData(k);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.4)*(i<700?i/700:1);}this.hall=c.createConvolver();this.hall.buffer=ir;const wet=c.createGain();wet.gain.value=.75;this.hall.connect(wet).connect(this.voices);this.hallFx=c.createConvolver();this.hallFx.buffer=ir;const w2=c.createGain();w2.gain.value=.5;this.hallFx.connect(w2).connect(this.fx);
    this.beds();this.setLevels(this.levels);}
-  if(this.ctx.state==='suspended')await this.ctx.resume().catch(()=>{});return this.ctx;
+  await this.rouse();return this.ctx;
  }
- setLevels(l){Object.assign(this.levels,l);if(!this.ctx)return;const t=this.ctx.currentTime;this.master.gain.setTargetAtTime(this.levels.master,t,.03);this.fx.gain.setTargetAtTime(this.levels.effects,t,.03);this.voices.gain.setTargetAtTime(this.levels.voice*1.25,t,.03);}
+ // Phones stop the sound for calls, other apps and a locked screen, and some never start it again by themselves.
+ async rouse(){if(this.ctx&&this.ctx.state!=='running'&&this.ctx.state!=='closed')await this.ctx.resume().catch(()=>{});}
+ setLevels(l){Object.assign(this.levels,l);if(!this.ctx)return;const t=this.ctx.currentTime;this.master.gain.setTargetAtTime(this.levels.master,t,.03);this.fx.gain.setTargetAtTime(this.levels.effects,t,.03);this.voices.gain.setTargetAtTime(this.levels.voice*(this.small?1.9:1.25),t,.03);}
  loop(rate=1){const s=this.ctx.createBufferSource();s.buffer=this.noise;s.loop=true;s.playbackRate.value=rate;s.start(0,Math.random()*2);return s;}
  filter(type,f,q=.7){const b=this.ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b;}
  beds(){
@@ -24,7 +27,7 @@ export class Sound{
  }
  // A place in the house for one sound; walls dull it just as they do voices.
  at(x,z,{range=16,wet=.25}={}){
-  const c=this.ctx,out=c.createGain();if(x==null){out.connect(this.fx);return out;}const d=Math.hypot(x-this.me.x,z-this.me.z),n=Math.min(3,wallsBetween(this.me.x,this.me.z,x,z)),f=Math.max(0,1-d/range);out.gain.value=f*f*[1,.55,.32,.2][n]*1.2;const low=this.filter('lowpass',[14000,1500,800,500][n]);const p=c.createPanner();p.panningModel='HRTF';p.rolloffFactor=0;place(p,x,1,z,c.currentTime);if(p.positionX){p.positionX.value=x;p.positionY.value=1;p.positionZ.value=z;}out.connect(low).connect(p).connect(this.fx);const w=c.createGain();w.gain.value=wet;low.connect(w).connect(this.hallFx);return out;
+  const c=this.ctx,out=c.createGain();if(x==null){out.connect(this.fx);return out;}const d=Math.hypot(x-this.me.x,z-this.me.z),n=Math.min(3,wallsBetween(this.me.x,this.me.z,x,z)),f=Math.max(0,1-d/range);out.gain.value=f*f*[1,.55,.32,.2][n]*1.2;const low=this.filter('lowpass',[14000,1500,800,500][n]);const p=c.createPanner();p.panningModel=this.pan;p.rolloffFactor=0;place(p,x,1,z,c.currentTime);if(p.positionX){p.positionX.value=x;p.positionY.value=1;p.positionZ.value=z;}out.connect(low).connect(p).connect(this.fx);const w=c.createGain();w.gain.value=wet;low.connect(w).connect(this.hallFx);return out;
  }
  burst(out,{type='bandpass',f=900,to,q=1,len=.1,vol=.5,when=0,attack=.002,rate=1}){const c=this.ctx,t=c.currentTime+when,s=c.createBufferSource(),b=this.filter(type,f,q),g=c.createGain();s.buffer=this.noise;s.loop=true;s.playbackRate.value=rate;if(to)b.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b).connect(g).connect(out);s.start(t,Math.random()*1.5,len+.05);}
  note(out,{type='sine',f=220,to,len=.3,vol=.3,when=0,attack=.004}){const c=this.ctx,t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.05);}

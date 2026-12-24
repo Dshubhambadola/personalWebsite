@@ -1,6 +1,6 @@
 // The six neighbours, and the face of the thing that borrows them.
-import {Group,Sprite,SpriteMaterial,CanvasTexture,SRGBColorSpace,Mesh,CylinderGeometry,ShaderMaterial,AdditiveBlending,DoubleSide,Color,MeshBasicMaterial,SphereGeometry} from '../vendor/three.js?v=f2711538';
-import {Kit} from './build.js?v=f2711538';
+import {Group,Sprite,SpriteMaterial,CanvasTexture,SRGBColorSpace,Mesh,CylinderGeometry,ShaderMaterial,AdditiveBlending,DoubleSide,Color,MeshBasicMaterial,SphereGeometry} from '../vendor/three.js?v=7f39fd82';
+import {Kit} from './build.js?v=7f39fd82';
 export const LOOKS=[
  {name:'Asha',job:'Tailor',skin:'#8d5b3d',hair:'#14100e',top:'#c08a2c',skirt:'#8a1f38',trim:'#d9aa45',drape:'#8a1f38',bun:true,colour:'#d8586f'},
  {name:'Ravi',job:'Night watchman',skin:'#6f4429',hair:'#120e0c',top:'#8d7a4c',legs:'#7b6a41',cap:'#6b5b36',belt:true,moustache:true,colour:'#d3b25a'},

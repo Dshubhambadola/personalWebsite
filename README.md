@@ -116,7 +116,7 @@ npx wrangler@4 deploy
 
 Open https://nights.shubhambadola.com to confirm it says Shanti Sadan is open. Until then the game explains that rooms can't be reached, and solo nights work.
 
-Some office and mobile networks block direct calls. To cover them, create a TURN key in the Cloudflare dashboard and store it as two secrets, never in a file:
+Many mobile data connections and some office networks block direct calls, so voice may not connect for friends who aren't on Wi-Fi. To cover them, create a TURN key in the Cloudflare dashboard and store it as two secrets, never in a file:
 
 ```bash
 npx wrangler@4 secret put TURN_KEY_ID
