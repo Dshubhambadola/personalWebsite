@@ -1,7 +1,7 @@
 // Voice chat. Every pair of players has a direct, encrypted call; the room server only passes along the notes that
 // set it up. Each voice is then placed where its owner stands, dulled by the walls between you, and lost with
 // distance. The dead can hear the living, but their own microphone is never sent to anyone alive.
-import {wallsBetween} from './shared/house.js?v=c4be09a9';
+import {here} from './here.js?v=88828286';
 const STUN=[{urls:'stun:stun.cloudflare.com:3478'}],now=()=>performance.now();
 // Browsers refuse port 53, and waiting for it only slows a call down.
 export const usable=servers=>[servers].flat().filter(s=>s?.urls).map(s=>({...s,urls:[s.urls].flat().filter(u=>!/:53(\?|$)/.test(u))})).filter(s=>s.urls.length);
@@ -74,7 +74,9 @@ export class Voice{
   for(const p of this.peers.values()){
    const w=where(p.seat);if(p.ear!==w.ear){p.ear=w.ear;}this.feed(p);if(!p.gain)continue;p.level=loud(p.meter);const off=this.muted.has(p.seat)||w.mode==='none';let near=0,flat=0,tone=9000,echo=0;
    if(!off&&w.mode==='flat')flat=1;
-   if(!off&&w.mode==='near'){const d=Math.hypot(w.x-me.x,w.z-me.z),reach=dark?13:15,n=Math.min(3,wallsBetween(me.x,me.z,w.x,w.z)),fall=Math.max(0,1-d/reach);near=1.25*fall*fall/(1+d*.12)*[1,.5,.26,.14][n];tone=[9000,1100,600,380][n]*(1-.35*d/reach);echo=Math.min(.55,.08+d*.035)*(dark?1.5:1);place(p.pan,w.x,1.5,w.z,t);}
+   if(!off&&w.mode==='near'){const d=Math.hypot(w.x-me.x,w.z-me.z),cave=here.under(me.x,me.z)&&here.under(w.x,w.z),reach=(dark?13:15)*(cave?1.45:1),n=Math.min(3,here.wallsBetween(me.x,me.z,w.x,w.z)),fall=Math.max(0,1-d/reach);
+    // In a long corridor a voice comes round corners, but as more and more echo: you hear somebody, not where they are.
+    near=1.25*fall*fall/(1+d*.12)*(cave?[1,.55,.36,.24]:[1,.5,.26,.14])[n];tone=(cave?[9000,2300,1400,900]:[9000,1100,600,380])[n]*(1-.35*d/reach);echo=cave?Math.min(1.5,.3+d*.06+n*.25):Math.min(.55,.08+d*.035)*(dark?1.5:1)*(here.echo==='cave'?.5:1);place(p.pan,w.x,1.5,w.z,t);}
    p.gain.gain.setTargetAtTime(near,t,.06);p.flat.gain.setTargetAtTime(flat,t,.06);p.tone.frequency.setTargetAtTime(tone,t,.09);p.room.gain.setTargetAtTime(echo,t,.1);
   }
  }

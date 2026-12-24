@@ -1,15 +1,15 @@
 // The woman. The neighbours glimpse her in the dark, where she is only the house playing with them; the dead see her
 // hanging on whoever she is in; and she is the last thing you see when it takes you.
-import {Group,MeshStandardMaterial,Vector3} from '../vendor/three.js?v=c4be09a9';
-import {dress} from './body.js?v=c4be09a9';
-import {faceMap} from './faces.js?v=c4be09a9';
-import {lit} from './light.js?v=c4be09a9';
-import {ease,turnTo} from './glide.js?v=c4be09a9';
-import {free,sees,cell} from './shared/house.js?v=c4be09a9';
+import {Group,MeshStandardMaterial,Vector3} from '../vendor/three.js?v=88828286';
+import {dress} from './body.js?v=88828286';
+import {faceMap} from './faces.js?v=88828286';
+import {lit} from './light.js?v=88828286';
+import {ease,turnTo} from './glide.js?v=88828286';
+import {here} from './here.js?v=88828286';
 export const HER={skin:'#8d9992',hair:'#07070a',skirt:'#a9aba3',drape:'#b3b4ab',trim:'#4d1216',top:'#7d2229',lady:true,dead:true,old:.5,wide:.93,girth:.84};
 // Somewhere she could stand: in sight, near the edge of your view, on open floor, and not beside a friend.
 export function lurk(me,yaw,others,rnd=Math.random){
- for(let i=0;i<60;i++){const a=yaw+(rnd()<.5?-1:1)*(.12+rnd()*.72),d=6+rnd()*7,x=me.x-Math.sin(a)*d,z=me.z-Math.cos(a)*d;if(cell(x,z)==='#'||!free(x,z,.34)||!sees(me.x,me.z,x,z)||others.some(o=>Math.hypot(o.x-x,o.z-z)<3.5))continue;return{x,z};}return null;
+ const {cell,free,sees}=here;for(let i=0;i<60;i++){const a=yaw+(rnd()<.5?-1:1)*(.12+rnd()*.72),d=6+rnd()*7,x=me.x-Math.sin(a)*d,z=me.z-Math.cos(a)*d;if(!free(x,z,.34)||!sees(me.x,me.z,x,z)||others.some(o=>Math.hypot(o.x-x,o.z-z)<3.5))continue;return{x,z};}return null;
 }
 export class Woman{
  constructor(materials,detail=1,{shadow=false}={}){
@@ -47,8 +47,8 @@ export class Haunting{
    w.mode='stand';this.life=s.stay??3.4+Math.random()*2.6;this.seen=0;this.leave=0;w.glow(s.glow??4);w.opacity(0);w.at(at.x,0,at.z,Math.atan2(-(s.me.x-at.x),-(s.me.z-at.z)));const a=Math.random()*6.28,d=Math.random()<.4?.55+Math.random()*.5:0;this.go=[Math.sin(a)*d,Math.cos(a)*d];}
   const p=w.root.position,dx=p.x-s.me.x,dz=p.z-s.me.z,d=Math.hypot(dx,dz),off=Math.abs(turnTo(s.yaw,Math.atan2(-dx,-dz)));this.life-=dt;w.pose(dt,'stand');
   // Sometimes she is gliding, with her feet not quite on the floor.
-  const nx=p.x+this.go[0]*dt,nz=p.z+this.go[1]*dt;if(free(nx,nz,.34)){p.x=nx;p.z=nz;}w.root.rotation.y+=turnTo(w.root.rotation.y,Math.atan2(-(s.me.x-p.x),-(s.me.z-p.z))+Math.PI)*ease(3,dt);
-  if(s.torch&&off<.2&&d<11)this.seen+=dt;const gone=this.life<=0||d<4||this.seen>.42||off>1.6||!sees(s.me.x,s.me.z,p.x,p.z)||s.others.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<2.4);
+  const nx=p.x+this.go[0]*dt,nz=p.z+this.go[1]*dt;if(here.free(nx,nz,.34)){p.x=nx;p.z=nz;}w.root.rotation.y+=turnTo(w.root.rotation.y,Math.atan2(-(s.me.x-p.x),-(s.me.z-p.z))+Math.PI)*ease(3,dt);
+  if(s.torch&&off<.2&&d<11)this.seen+=dt;const gone=this.life<=0||d<4||this.seen>.42||off>1.6||!here.sees(s.me.x,s.me.z,p.x,p.z)||s.others.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<2.4);
   if(gone&&!this.leave){this.leave=1;if(s.torch&&off<.6||d<4.2)heard='gone';}
   w.opacity(this.leave?Math.max(0,w.alpha-dt*7):Math.min(1,w.alpha+dt*2.2));if(this.leave&&w.alpha<=0)this.hide();return{heard};
  }

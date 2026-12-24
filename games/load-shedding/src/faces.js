@@ -1,7 +1,7 @@
 // Faces and hair, painted once per neighbour on a small canvas and wrapped round a sculpted head. The front of the
 // face gets more of the canvas than the back, in the same way as the points of the head (see bend in sculpt.js).
-import {CanvasTexture,RepeatWrapping,SRGBColorSpace,LinearMipmapLinearFilter,Color} from '../vendor/three.js?v=c4be09a9';
-import {dice} from './textures.js?v=c4be09a9';
+import {CanvasTexture,RepeatWrapping,SRGBColorSpace,LinearMipmapLinearFilter,Color} from '../vendor/three.js?v=88828286';
+import {dice} from './textures.js?v=88828286';
 export const bend=s=>Math.PI*(.42*s+.58*s*s*s),CHIN=-.125,TOP=.135,SKIN=.25; // the lowest quarter of the canvas is plain skin
 const unbend=a=>{let lo=-1,hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;bend(m)<a?lo=m:hi=m;}return(lo+hi)/2;};
 const rgb=(c,a=1)=>`rgba(${c.map(v=>Math.max(0,Math.min(255,v|0))).join()},${a})`,of=h=>{const c=new Color(h).convertLinearToSRGB();return[c.r*255,c.g*255,c.b*255];},mixc=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);

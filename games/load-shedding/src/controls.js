@@ -1,5 +1,5 @@
 // Keyboard, mouse and touch, reduced to a handful of wishes.
-import {save} from './save.js?v=c4be09a9';
+import {save} from './save.js?v=88828286';
 export class Controls{
  constructor(canvas){
   this.canvas=canvas;this.yaw=0;this.pitch=0;this.keys=new Set();this.on=false;this.stick={x:0,y:0};this.taps={};this.use=false;this.voice=false;this.map=false;this.run=false;this.touch=matchMedia('(pointer:coarse)').matches;this.holdToTalk=false;this.fire=()=>{};

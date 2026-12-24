@@ -1,7 +1,7 @@
 // A small kit for making things out of boxes and cylinders. Pieces with the same surface are merged, so the whole
 // building is drawn in a handful of calls.
-import {BoxGeometry,CylinderGeometry,SphereGeometry,PlaneGeometry,TorusGeometry,Color,Matrix4,Euler,Quaternion,Vector3,Float32BufferAttribute,Mesh,Group,mergeGeometries} from '../vendor/three.js?v=c4be09a9';
-import {SCALE} from './textures.js?v=c4be09a9';
+import {BoxGeometry,CylinderGeometry,SphereGeometry,PlaneGeometry,TorusGeometry,Color,Matrix4,Euler,Quaternion,Vector3,Float32BufferAttribute,Mesh,Group,mergeGeometries} from '../vendor/three.js?v=88828286';
+import {SCALE} from './textures.js?v=88828286';
 const tint=new Color(),M=new Matrix4(),E=new Euler(),Q=new Quaternion(),P=new Vector3(),S=new Vector3(1,1,1);
 export class Kit{
  constructor(){this.parts=new Map();this.here=new Matrix4();}
@@ -16,5 +16,5 @@ export class Kit{
  ball(kind,color,x,y,z,r,sx=1,sy=1,sz=1,seg=12){const g=new SphereGeometry(r,seg,Math.max(6,seg*.7|0));g.scale(sx,sy,sz);return this.put(kind,color,g,x,y,z);}
  ring(kind,color,x,y,z,r,t,rx=0,ry=0,arc=Math.PI*2){return this.put(kind,color,new TorusGeometry(r,t,6,18,arc),x,y,z,rx,ry);}
  card(kind,color,x,y,z,w,h,uv,rx=0,ry=0,rz=0){const g=new PlaneGeometry(w,h);if(uv){const a=g.attributes.uv;for(let i=0;i<4;i++)a.setXY(i,a.getX(i)?uv[2]:uv[0],a.getY(i)?uv[3]:uv[1]);}return this.put(kind,color,g,x,y,z,rx,ry,rz);}
- group(materials,{cast=true,receive=true}={}){const out=new Group();for(const [kind,list]of this.parts){const m=new Mesh(mergeGeometries(list),materials[kind]);m.castShadow=cast&&kind!=='glow';m.receiveShadow=receive;out.add(m);}this.parts.clear();return out;}
+ group(materials,{cast=true,receive=true}={}){const out=new Group();for(const [kind,list]of this.parts){const m=new Mesh(mergeGeometries(list),materials[kind]);m.castShadow=cast&&kind!=='glow'&&kind!=='decal';m.receiveShadow=receive;out.add(m);}this.parts.clear();return out;}
 }
