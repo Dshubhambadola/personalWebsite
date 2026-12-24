@@ -98,3 +98,29 @@ Gully Cricket is served at `/games/gully-cricket/`, with its source, bundled Thr
 - Everything is same-origin. The scoped policy allows no inline scripts or styles. Other games and the portfolio keep their own policies.
 
 After changing the game, run `node scripts/stamp-gully.mjs`, then `node scripts/check-gully-cricket.mjs` and `npm --prefix games/gully-cricket test` from the repository root. Preview with the root static server at `/games/gully-cricket/`; a plain Python server does not apply `_headers`. See `games/gully-cricket/README.md` for the rest.
+
+## Load Shedding
+
+Load Shedding is served at `/games/load-shedding/`: first-person horror for four to six friends with live voice chat, plus a solo night. Its source and bundled Three.js are in `games/load-shedding/`, and its room server is in `server/night-rooms/`. The portfolio includes only a lightweight SVG card.
+
+- The scoped policy in `_headers` allows the microphone, a WebSocket to `nights.shubhambadola.com` and Google Fonts for this game only. The microphone stays off for the rest of the site.
+- The room server runs the rules and passes on call set-up messages. Voices go directly between browsers and are never recorded. Rooms hold player names and game state, and are cleared about an hour after the last activity.
+
+Deploy the room server once, and again whenever `server/night-rooms/` or `games/load-shedding/src/shared/` changes. `shubhambadola.com` must be a zone in the same Cloudflare account:
+
+```bash
+cd server/night-rooms
+npx wrangler@4 login
+npx wrangler@4 deploy
+```
+
+Open https://nights.shubhambadola.com to confirm it says Shanti Sadan is open. Until then the game explains that rooms can't be reached, and solo nights work.
+
+Some office and mobile networks block direct calls. To cover them, create a TURN key in the Cloudflare dashboard and store it as two secrets, never in a file:
+
+```bash
+npx wrangler@4 secret put TURN_KEY_ID
+npx wrangler@4 secret put TURN_KEY_TOKEN
+```
+
+After changing the game, run `node scripts/stamp-load-shedding.mjs`, then `node scripts/check-load-shedding.mjs` and `node --test tests/load-shedding/*.test.mjs`. See `games/load-shedding/README.md` for the rest.

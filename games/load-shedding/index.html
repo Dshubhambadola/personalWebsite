@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Load Shedding: a horror game for four to six friends</title>
+  <meta name="description" content="The power is out in an old Mumbai chawl, and something has borrowed one of your friends. A free browser horror game for four to six players, with voice chat." />
+  <meta name="theme-color" content="#070c0f" />
+  <link rel="canonical" href="https://shubhambadola.com/games/load-shedding/" />
+  <meta property="og:title" content="Load Shedding" />
+  <meta property="og:description" content="The power is out, and something has borrowed one of your friends. Horror for four to six players, with voice chat." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&amp;family=Yatra+One&amp;display=swap" />
+  <link rel="stylesheet" href="./src/style.css?v=f2711538" />
+</head>
+<body>
+  <canvas id="view" aria-label="The game view"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="hud" hidden>
+    <div class="job"><p>Fuses fitted <span id="fuses" aria-hidden="true"></span><b id="fuseCount"></b></p><p>Spirit caught <span id="traps" aria-hidden="true"></span><b id="trapCount"></b></p></div>
+    <div class="clock"><b id="clock"></b><span id="phase"></span></div>
+    <p id="place"></p>
+    <div id="dot"></div>
+    <div id="prompt" hidden><kbd id="promptKey">E</kbd><span id="promptText"></span><i id="ring"></i></div>
+    <div id="hand"><span id="item"></span><span class="cell" id="battery" role="img"><i></i></span></div>
+    <p id="mic" hidden><kbd>M</kbd><span></span></p>
+    <div id="goal" role="status" hidden><b></b><p><i id="way" hidden></i><span></span></p><ul hidden></ul></div>
+    <div id="talk"></div>
+  </div>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <button id="tUse" type="button">Use</button><button id="tTorch" type="button">Torch</button><button id="tRun" type="button">Run</button><button id="tMap" type="button">Map</button><button id="tMic" type="button">Mic</button><button id="tVoice" type="button" hidden>Its voice</button><button id="tMenu" type="button">Menu</button>
+  </div>
+  <div id="map" hidden><canvas width="960" height="720"></canvas></div>
+  <main id="screen" tabindex="-1"></main>
+  <div id="black"><p id="loading">Lighting the lamps</p><i id="bar"></i></div>
+  <noscript><p class="noscript">Load Shedding needs JavaScript and WebGL.</p></noscript>
+  <script type="module" src="./src/main.js?v=f2711538"></script>
+</body>
+</html>
