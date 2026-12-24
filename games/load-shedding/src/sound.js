@@ -1,7 +1,7 @@
-// Every sound except the music is made here, from noise and oscillators.
-import {here} from './here.js?v=00f91a65';
-import {place} from './voice.js?v=00f91a65';
-import {Music,mix} from './music.js?v=00f91a65';
+// Every sound except the music and the scream is made here, from noise and oscillators.
+import {here} from './here.js?v=95520bc8';
+import {place} from './voice.js?v=95520bc8';
+import {Music,mix} from './music.js?v=95520bc8';
 export class Sound{
  // Phones get the cheaper kind of stereo and a shorter echo, which keeps voices from crackling, and louder voices.
  constructor(){this.small=matchMedia('(pointer:coarse)').matches;this.pan=this.small?'equalpower':'HRTF';this.ctx=null;this.levels={master:.8,voice:1,effects:.9,music:.7,rain:.4};this.beat=0;this.nextHouse=9;this.nextDrip=2;this.nextBreath=0;this.me={x:15,z:9};}
@@ -10,9 +10,11 @@ export class Sound{
    this.master=c.createGain();const limit=c.createDynamicsCompressor();limit.threshold.value=-9;limit.ratio.value=9;limit.attack.value=.003;this.master.connect(limit).connect(c.destination);this.fx=c.createGain();this.voices=c.createGain();this.fx.connect(this.master);this.voices.connect(this.master);this.tunes=c.createGain();this.tunes.connect(this.master);this.music=new Music(c,this.tunes);
    const n=c.sampleRate*2;this.noise=c.createBuffer(1,n,c.sampleRate);const d=this.noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
    this.hall=c.createConvolver();const wet=c.createGain();wet.gain.value=.75;this.hall.connect(wet).connect(this.voices);this.hallFx=c.createConvolver();const w2=c.createGain();w2.gain.value=.5;this.hallFx.connect(w2).connect(this.fx);
-   this.setting();this.beds();this.setLevels(this.levels);this.music.load();}
+   this.setting();this.beds();this.setLevels(this.levels);this.fetchScream().then(()=>this.music.load());}
   await this.rouse();return this.ctx;
  }
+ // The scream comes as a file (see scripts/make-load-shedding-scream.py). A file that is missing comes back as the home page.
+ async fetchScream(){try{const r=await fetch(new URL('../sounds/scream.mp3',import.meta.url));if(!r.ok||!/audio/.test(r.headers.get('content-type')??''))return;this.shriek=await this.ctx.decodeAudioData(await r.arrayBuffer());}catch{}}
  // The echo of this place: a short one for rooms, a long dark one for corridors and rock, with a few hard slaps off the far walls.
  setting(){
   if(!this.ctx||this.echoOf===here.echo)return;this.echoOf=here.echo;const c=this.ctx,cave=here.echo==='cave',sides=this.small?1:2,len=c.sampleRate*(cave?this.small?1.3:3:this.small?.7:1.5)|0,ir=c.createBuffer(sides,len,c.sampleRate);
@@ -51,7 +53,19 @@ export class Sound{
   cut:()=>{this.burst(out,{type:'lowpass',f:220,len:.35,vol:1});this.burst(out,{type:'highpass',f:2600,len:.06,vol:.4});this.note(out,{type:'sawtooth',f:200,to:22,len:1.9,vol:.2});this.note(out,{f:48,to:30,len:3,vol:.5,attack:.05});},
   lights:()=>{for(const w of[0,.32,.5,.92]){this.burst(out,{type:'lowpass',f:700,len:.06,vol:.6,when:w});this.note(out,{type:'square',f:100,len:.12,vol:.06,when:w});}},
   thunder:()=>{const v=o.vol??1;this.burst(out,{type:'lowpass',f:190,to:50,len:3.4,vol:.9*v,attack:.07,rate:.5});this.burst(out,{type:'lowpass',f:520,to:90,len:1.1,vol:.45*v,attack:.02,rate:.7});},
-  scream:()=>{const c=this.ctx,t=c.currentTime,s=c.createOscillator(),s2=c.createOscillator(),g=c.createGain(),f1=this.filter('bandpass',1150,5),f2=this.filter('bandpass',2700,6),m=c.createGain();for(const [q,d]of[[s,0],[s2,17]]){q.type='sawtooth';q.frequency.setValueAtTime(420+d,t);q.frequency.linearRampToValueAtTime(940+d,t+.13);q.frequency.linearRampToValueAtTime(820+d,t+.7);q.frequency.exponentialRampToValueAtTime(190,t+1.35);q.connect(m);q.start(t);q.stop(t+1.4);}const l=c.createOscillator(),lg=c.createGain();l.frequency.value=31;lg.gain.value=42;l.connect(lg);lg.connect(s.frequency);lg.connect(s2.frequency);l.start(t);l.stop(t+1.4);m.connect(f1).connect(g);m.connect(f2).connect(g);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1.5,t+.05);g.gain.setValueAtTime(1.3,t+.75);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);g.connect(out);this.burst(out,{f:2300,q:1,len:1,vol:.3,attack:.04});},
+  // Somebody being taken. It fills the whole building and comes from nowhere, and it is the same voice whoever it was.
+  // If the file hasn't arrived, a scream made here stands in, because silence would leave that player out.
+  scream:()=>{if(this.shriek){const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=this.shriek;g.gain.value=3.6*(o.vol??1);s.connect(g).connect(out);s.start();return;}const c=this.ctx,t=c.currentTime,v=o.vol??1,end=2.05,tone=c.createGain(),rough=c.createGain(),env=c.createGain(),bite=c.createWaveShaper(),shake=this.loop(.09),slow=this.filter('lowpass',34),wild=c.createGain(),growl=c.createOscillator(),depth=c.createGain();
+   bite.curve=Float32Array.from({length:257},(_,i)=>Math.tanh((i/128-1)*3.2));wild.gain.setValueAtTime(90,t);wild.gain.linearRampToValueAtTime(420,t+end);shake.connect(slow).connect(wild);shake.stop(t+end);
+   for(const [k,loud]of[[1,.5],[1.013,.36],[.5,.2]]){const q=c.createOscillator(),g=c.createGain();q.type='sawtooth';g.gain.value=loud;for(const [w,f]of[[0,430],[.11,980],[.3,1130],[.85,1060],[1.15,1190],[1.5,900],[end,310]])w?q.frequency.linearRampToValueAtTime(f*k,t+w):q.frequency.setValueAtTime(f*k,t);wild.connect(q.frequency);q.connect(g).connect(tone);q.start(t);q.stop(t+end);}
+   // The quick flutter in the loudness is what makes a scream sound like one and not like singing.
+   growl.frequency.setValueAtTime(58,t);growl.frequency.linearRampToValueAtTime(92,t+.9);growl.frequency.linearRampToValueAtTime(47,t+end);depth.gain.value=.42;rough.gain.value=.58;growl.connect(depth).connect(rough.gain);growl.start(t);growl.stop(t+end);tone.connect(bite).connect(rough);
+   for(const [f,q,loud]of[[1080,2.4,1],[1750,4,.6],[3050,4.5,.75],[4300,5,.3]]){const b=this.filter('bandpass',f,q),g=c.createGain();g.gain.value=loud;rough.connect(b).connect(g).connect(env);}
+   env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(1.5*v,t+.06);env.gain.setValueAtTime(1.5*v,t+1.25);env.gain.linearRampToValueAtTime(.7*v,t+1.6);env.gain.exponentialRampToValueAtTime(.0001,t+end);this.burst(env,{f:3300,q:.8,len:1.7,vol:.35,attack:.05});
+   const near=c.createGain(),far=c.createGain(),late=c.createDelay(1),back=c.createGain();near.gain.value=.7;far.gain.value=1.3;late.delayTime.value=.37;back.gain.value=.3;env.connect(near).connect(out);env.connect(far).connect(this.hallFx);near.connect(late).connect(back).connect(out);back.connect(far);
+   this.note(out,{f:52,to:27,len:2.6,vol:.7*v,attack:.02});},
+  // One long cold breath, and every torch near it goes out.
+  blow:()=>{this.burst(out,{f:420,to:1500,q:1.1,len:.75,vol:.6,attack:.3});this.burst(out,{type:'lowpass',f:900,to:130,len:1.5,vol:.75,attack:.35});this.burst(out,{f:2600,to:900,q:2,len:.6,vol:.2,attack:.2,when:.1});for(const w of[.3,.36,.45])this.burst(out,{type:'highpass',f:3000,len:.03,vol:.3,when:w});this.note(out,{f:64,to:33,len:1.8,vol:.45,attack:.25,when:.15});},
   scare:()=>{const c=this.ctx,q=c.currentTime,g=c.createGain(),l=c.createOscillator(),lg=c.createGain();l.frequency.value=23;lg.gain.value=.4;g.gain.value=.6;l.connect(lg).connect(g.gain);g.connect(out);l.start(q);l.stop(q+1.9);
    for(const f of[1180,1251,1330,1487,2090])this.note(g,{type:'sawtooth',f:f*.8,to:f*1.22,len:1.7,vol:.085,attack:.012});for(const f of[92,97,184,391])this.note(out,{type:'sawtooth',f,to:f*.6,len:1.7,vol:.17});this.burst(out,{f:1700,q:.5,len:1.2,vol:1});this.burst(out,{type:'highpass',f:3000,len:.5,vol:.35});this.note(out,{f:46,to:26,len:2.3,vol:1});},
   // One soft anklet step: a handful of tiny bells that never land together.

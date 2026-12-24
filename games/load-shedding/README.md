@@ -5,13 +5,15 @@ First-person horror for four to six friends, in the browser, with live voice cha
 ## A night
 
 1. **Lights on.** Search cupboards for fuses and carry them, one at a time, to the meter room.
-2. **Lights off.** The possessed player tries to take somebody who is alone. Torches stutter when they come near.
+2. **Lights off.** The possessed player tries to take somebody who is alone. Torches stutter when they come near. Once in each power cut they can blow out every torch within about 8 metres for five seconds, their own included. Until the torches come back, only a friend within 3 metres counts as company, instead of 6.
 3. **Lights back.** Everyone argues in the courtyard, then votes to lock one person in the storeroom. A right vote traps the spirit for that round and gives back the last neighbour it took.
 4. The spirit moves into somebody else, and it starts again.
 
 The living win by fitting every fuse, or by trapping the spirit enough times (twice, or three times with six players). The spirit wins when only two are left, or after the fifth power cut.
 
 Taken players become ghosts. They still want the living to win: they can see who it is in, talk to other ghosts, and knock to warn the living. Computer neighbours run from a knock too. A lemon and chilli charm saves its holder once, matches light the lamp in the puja room, and batteries refill the torch.
+
+When somebody is taken, everybody hears the same scream, at the same loudness and from no direction, and a line of text says that somebody has been taken. The room server sends no name and no place with it, and nothing on screen says who it was until the lights come back. Somebody reading the raw messages could still notice whose position has stopped arriving, because the living are never sent the dead. **Softer scares** makes the scream quieter.
 
 ## Two places
 
@@ -84,6 +86,7 @@ All of these words live in `src/goals.js`, apart from the cards in `src/ui.js`. 
 | Move and look | W A S D, Shift to run, mouse | Drag on the left to walk and on the right to look, Run |
 | Search, fit, take, knock | E | Use |
 | Torch, floor plan | F, hold Tab | Torch, Map |
+| Blow out the torches, when it is in you | R | Blow out |
 | Microphone | M, or hold V if chosen in Settings | Mic, or hold Mic if chosen in Settings |
 
 Walking is 3.1 metres a second and running 5.1, for seven seconds at a time. The possessed run at 5.5 and ghosts at 6.4. These are `PACE` in `src/shared/night.js`, and the server checks them.
@@ -97,7 +100,7 @@ Settings include volumes (voices, sounds, music and rain separately), look speed
 - `world.js`, `build.js`, `furniture.js`, `textures.js`, `light.js` and `lens.js` draw the place you are in: `chawl.js` and `pit.js` say what each one looks like, `masonry.js` builds plaster walls and doorways, and `rock.js` the rock. Everything you see is made in code, with bundled Three.js (MIT, `vendor/THREE-LICENSE.txt`).
 - `people.js` moves the neighbours. `body.js` dresses them, `faces.js` paints their faces and hair, and `sculpt.js` holds the tools both use. `spirit.js` is the woman in white, and `hands.js` your own hands. Low picture quality builds them with fewer triangles.
 - `glide.js` makes movement smooth: it eases you round door frames, and draws other players along a curve through their last few updates, about a seventh of a second behind.
-- `sound.js` synthesises every sound effect. `music.js` plays the three recorded pieces in `music/`, all CC0, with sources in `music/CREDITS.txt`. They load after the game has opened, and it plays on without them.
+- `sound.js` synthesises every sound effect but one. The scream is `sounds/scream.mp3`, made by `scripts/make-load-shedding-scream.py` from a model of a voice, so it is not a recording and needs no licence. It loads before the music, and a simpler scream stands in if it is missing. `music.js` plays the three recorded pieces in `music/`, all CC0, with sources in `music/CREDITS.txt`. They load after the game has opened, and it plays on without them.
 - `net.js` and `solo.js` offer the same interface, online and offline. `voice.js` handles calls, `goals.js` says what each player should do, `ui.js` draws the screens, and `main.js` ties it together.
 - Fonts (Yatra One and Mukta) load from Google Fonts, so opening the game contacts Google. The portfolio page itself does not.
 

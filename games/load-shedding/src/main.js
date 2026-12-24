@@ -1,22 +1,22 @@
 // Load Shedding. This file runs the visit: menus, the connection, your own body, and what you hear and see.
-import {World} from './world.js?v=00f91a65';
-import {Sound} from './sound.js?v=00f91a65';
-import {Voice,loud} from './voice.js?v=00f91a65';
-import {Controls} from './controls.js?v=00f91a65';
-import {LOOKS} from './people.js?v=00f91a65';
-import {connect,makeCode,tidyCode} from './net.js?v=00f91a65';
-import {solo} from './solo.js?v=00f91a65';
-import {save,put} from './save.js?v=00f91a65';
-import {here,MAPS,go as moveTo} from './here.js?v=00f91a65';
-import {RULES,PACE,F_TORCH,F_RUN,ITEMS} from './shared/night.js?v=00f91a65';
-import {goal} from './goals.js?v=00f91a65';
-import {ease,stride,stroll,Pulse,Track} from './glide.js?v=00f91a65';
-import {fill,unfill,canFill,filled,awake,guard} from './phone.js?v=00f91a65';
-import * as ui from './ui.js?v=00f91a65';
+import {World} from './world.js?v=95520bc8';
+import {Sound} from './sound.js?v=95520bc8';
+import {Voice,loud} from './voice.js?v=95520bc8';
+import {Controls} from './controls.js?v=95520bc8';
+import {LOOKS} from './people.js?v=95520bc8';
+import {connect,makeCode,tidyCode} from './net.js?v=95520bc8';
+import {solo} from './solo.js?v=95520bc8';
+import {save,put} from './save.js?v=95520bc8';
+import {here,MAPS,go as moveTo} from './here.js?v=95520bc8';
+import {RULES,PACE,F_TORCH,F_RUN,ITEMS} from './shared/night.js?v=95520bc8';
+import {goal} from './goals.js?v=95520bc8';
+import {ease,stride,stroll,Pulse,Track} from './glide.js?v=95520bc8';
+import {fill,unfill,canFill,filled,awake,guard} from './phone.js?v=95520bc8';
+import * as ui from './ui.js?v=95520bc8';
 const $=ui.$,canvas=$('view'),sound=new Sound(),ctl=new Controls(canvas),me={x:15,z:9.2,vx:0,vz:0,pace:0};
-let world=null,line=null,room=null,night=null,skew=0,code=null,leaving=false,paused=false,menu='title',torch=false,flags=0,breath=1,dread=0,lampBlue=false,batt=100,holding=null,focus=null,notes={},seen={},chat=[],scare=0,sentAt=0,sentText='',lastPhase='',lastCut=0,stepAt=0,bob=0,fade=1,fadeTo=0,flash=0,thunder=[],others=new Map(),whisperAt=9,goalKey='',goalText='',tellUntil=0,rangAt=-1e9,heeded='',pulse=new Pulse(),sway=0,spectating=false,ticked=0,fps=0;
+let world=null,line=null,room=null,night=null,skew=0,code=null,leaving=false,paused=false,menu='title',torch=false,flags=0,breath=1,dread=0,lampBlue=false,batt=100,holding=null,focus=null,notes={},seen={},chat=[],scare=0,sentAt=0,sentText='',lastPhase='',lastCut=0,stepAt=0,bob=0,fade=1,fadeTo=0,flash=0,thunder=[],others=new Map(),whisperAt=9,goalKey='',goalText='',tellUntil=0,rangAt=-1e9,heeded='',pulse=new Pulse(),sway=0,spectating=false,ticked=0,fps=0,outTill=0,outs=new Map();
 const voice=new Voice(sound,m=>line?.send(m),()=>{if(menu==='lobby')lobby();else if(menu==='meet')council(true);else if(line&&!line.solo)voiceNews();if(line&&!line.solo)try{voice.live?sessionStorage.setItem('ls-mic',code):sessionStorage.removeItem('ls-mic');}catch{}});voice.pushToTalk=ctl.holdToTalk=save.ptt;let micSaid='',newsAt=0,stuckSaid=new Set();
-const nm=i=>room?.seats[i]?.name??'Somebody',kit=()=>({name:save.name,look:save.look,mic:voice.live}),playing=()=>!!night&&night.phase!=='over'&&!!night.you,alive=()=>!!night?.you?.alive,ghost=()=>playing()&&!alive(),isDark=()=>night?.phase==='dark',haunted=()=>isDark()&&!!night.you?.possessed,left=()=>night?Math.max(0,night.ends-(line?.clock?line.clock():Date.now()+skew)):0,live=()=>night?.phase==='lights'||night?.phase==='dark';
+const nm=i=>room?.seats[i]?.name??'Somebody',kit=()=>({name:save.name,look:save.look,mic:voice.live}),playing=()=>!!night&&night.phase!=='over'&&!!night.you,alive=()=>!!night?.you?.alive,ghost=()=>playing()&&!alive(),isDark=()=>night?.phase==='dark',haunted=()=>isDark()&&!!night.you?.possessed,left=()=>night?Math.max(0,night.ends-(line?.clock?line.clock():Date.now()+skew)):0,live=()=>night?.phase==='lights'||night?.phase==='dark',out=()=>performance.now()<outTill,lit=()=>torch&&batt>0&&!out();
 
 // ---- Menus
 const nav={create:()=>gate(()=>enter(makeCode(),true)),join:()=>gate(()=>{menu='join';ui.join('',c=>enter(c,false),home);}),solo:()=>gate(()=>{menu='solo';ui.soloSetup(startSolo,home);}),how:()=>{menu='how';ui.how(home);},settings:()=>{menu='settings';ui.settings(home,changed);}};
@@ -88,7 +88,10 @@ function event(m){
   case'charm':sound.play('charm',m.x,m.z,{range:26});break;
   case'saved':flash=save.calm?.25:.8;ui.toast(`The charm burned up. It was ${nm(m.by)}.`,6000);break;
   case'burned':flash=save.calm?.25:.8;ui.toast('They were holding a charm. You can’t move for a moment.',4200);break;
-  case'scream':if(m.seat!==room.you&&!(night?.you?.possessed))sound.play('scream',m.x,m.z,{range:38,wet:.7});else if(m.seat!==room.you)sound.play('hush');break;
+  // Everybody hears the same scream, from nowhere in particular, so it can't tell you who it was. Whoever was taken has just had a fright of their own.
+  case'scream':if(scare>0)break;sound.play('scream',null,null,{vol:save.soft?.3:1});if(alive()&&!night.you.possessed)ui.toast('A scream. Somebody has been taken.',4500);break;
+  case'blown':outTill=performance.now()+m.ms;sound.play('blow');ui.toast('Something blew the torches out. Get right beside a friend!',m.ms-600);break;
+  case'blew':if(!m.hit.length){ui.toast('Nobody is near enough to blow their torch out.',2400);break;}tellUntil=0;outTill=performance.now()+m.ms;outs=new Map(m.hit.map(s=>[s,outTill]));sound.play('blow');ui.toast(`You blew out the torches of ${m.hit.length===1?nm(m.hit[0]):m.hit.length+' people'}. For ${m.ms/1000} seconds, only a friend right beside them protects them.`,m.ms-600);break;
   case'taken':{const o=others.get(m.by);if(o)ctl.yaw=Math.atan2(-(o.x-me.x),-(o.z-me.z));ctl.pitch=0;torch=false;holding=null;$('toast').classList.remove('on');scare=save.soft?2.2:1.5;if(save.soft)sound.play('hush');else{world.scare(true);sound.play('scare');}ctl.release();break;}
   case'knock':world.knock(m.x,m.z);sound.play('knock',m.x,m.z,{range:18,wet:.5});
    if(alive()&&!night.you.locked&&Math.hypot(m.x-me.x,m.z-me.z)<14&&heeded!==night.phase+night.cut){heeded=night.phase+night.cut;ui.toast(night.you.possessed?'A ghost is knocking to give you away. Move.':'A ghost is knocking to warn you. Danger is near that sound.',4200);}break;
@@ -99,7 +102,7 @@ function event(m){
 // ---- What each part of the night looks like
 function phase(fresh){
  if(!night||paused)return;const n=night,p=n.phase;if(p===lastPhase&&!fresh){if(p==='meet')council(true);return;}
- const first=p!==lastPhase||n.cut!==lastCut;lastPhase=p;lastCut=n.cut;$('hud').hidden=p==='over';$('touch').hidden=!(ctl.touch&&(p==='lights'||p==='dark'));document.body.classList.toggle('touching',ctl.touch);
+ const first=p!==lastPhase||n.cut!==lastCut;lastPhase=p;lastCut=n.cut;if(first){outTill=0;outs.clear();}$('hud').hidden=p==='over';$('touch').hidden=!(ctl.touch&&(p==='lights'||p==='dark'));document.body.classList.toggle('touching',ctl.touch);
  $('hud').dataset.phase=p;
  if(first&&p==='lights'&&!n.cut&&!spectating&&save.nights<2){torch=false;chat=[];brief();hud();return;}
  if(p==='lights'||p==='dark'){
@@ -113,7 +116,7 @@ function phase(fresh){
 }
 const council=keepScroll=>ui.meeting({night,room,notes,log:chat,keepScroll,mic:ctl.touch&&line&&!line.solo?{on:voice.live,text:micText(),press:()=>ctl.fire(ctl.holdToTalk?'ptt':'mic',true)}:null,go:{vote:v=>{line.send({t:'vote',v});sound.play('vote');},say:(q,who)=>line.send({t:'say',q,who}),chat:m=>line.send({t:'chat',m}),redraw:()=>council(true)}});
 // Your own memory of the dark, to help you argue. Only what you really could have seen.
-function look(){if(!isDark()||!alive()||night.you.locked)return;for(const [seat,o]of others){const d=Math.hypot(o.x-me.x,o.z-me.z);if(d>(o.f&F_TORCH?11:torch||night.you.possessed?7:3.5)||!here.sees(me.x,me.z,o.x,o.z))continue;const f=(-(Math.sin(ctl.yaw))*(o.x-me.x)-Math.cos(ctl.yaw)*(o.z-me.z))/Math.max(.1,d);if(f<.55)continue;seen[seat]={room:here.roomAt(o.x,o.z),left:left()};}}
+function look(){if(!isDark()||!alive()||night.you.locked)return;for(const [seat,o]of others){const d=Math.hypot(o.x-me.x,o.z-me.z);if(d>(o.f&F_TORCH?11:lit()||night.you.possessed?7:3.5)||!here.sees(me.x,me.z,o.x,o.z))continue;const f=(-(Math.sin(ctl.yaw))*(o.x-me.x)-Math.cos(ctl.yaw)*(o.z-me.z))/Math.max(.1,d);if(f<.55)continue;seen[seat]={room:here.roomAt(o.x,o.z),left:left()};}}
 function remember(){notes={};for(const [seat,s]of Object.entries(seen)){const r=here.say(s.room),t=Math.round(s.left/1000);notes[seat]=`Last seen near ${r}, ${t<3?'as the lights came back':t+' seconds before the lights'}.`;}}
 // Somebody who refreshed, or arrived in the middle of a night, has not seen the lobby's microphone button.
 const micWasOn=()=>{try{return sessionStorage.getItem('ls-mic')===code;}catch{return false;}};
@@ -129,7 +132,7 @@ const inFront=(x,z,min=.45)=>{const d=Math.hypot(x-me.x,z-me.z);return d<.35||(-
 // The nearest living neighbour a knock would reach, leaving out the one it is in.
 function near(){let best=null,far=14;for(const [seat,o]of others){const p=night.people.find(q=>q.seat===seat),d=Math.hypot(o.x-me.x,o.z-me.z);if(p?.alive&&seat!==night.spirit&&d<far){far=d;best=seat;}}return best;}
 // Why somebody can't be taken where they stand. The room has the last word; this only explains it in advance.
-function company(seat){const v=others.get(seat);if(night.lamp&&here.roomAt(v.x,v.z)==='P')return'The lamp protects them';for(const [i,o]of others)if(i!==seat&&!night.people.find(p=>p.seat===i)?.locked&&Math.hypot(o.x-v.x,o.z-v.z)<=RULES.alone&&here.sees(o.x,o.z,v.x,v.z))return`${nm(seat)} isn’t alone: ${nm(i)} is too close`;return null;}
+function company(seat){const v=others.get(seat);if(night.lamp&&here.roomAt(v.x,v.z)==='P')return'The lamp protects them';const far=performance.now()<(outs.get(seat)??0)?RULES.close:RULES.alone;for(const [i,o]of others)if(i!==seat&&!night.people.find(p=>p.seat===i)?.locked&&Math.hypot(o.x-v.x,o.z-v.z)<=far&&here.sees(o.x,o.z,v.x,v.z))return`${nm(seat)} isn’t alone: ${nm(i)} is too close`;return null;}
 function aim(){
  if(!playing()||!live()||paused)return null;if(!alive()){const rest=RULES.knock-(performance.now()-rangAt);if(rest>0)return{info:true,text:`You can knock again in ${Math.ceil(rest/1000)}`};const s=near();return{k:'knock',text:s==null?'Knock (nobody is near enough to hear)':`Knock to warn ${nm(s)}`};}const y=night.you;if(y.locked)return null;
  if(haunted()&&!night.done){let best=null,far=RULES.grab+.25;for(const [seat,o]of others){const d=Math.hypot(o.x-me.x,o.z-me.z);if(d<far&&night.people.find(p=>p.seat===seat)?.alive&&inFront(o.x,o.z,.5)&&here.sees(me.x,me.z,o.x,o.z)){far=d;best=seat;}}if(best!=null){const why=company(best);return{k:'grab',v:best,text:why??`Take ${nm(best)}`,cls:why?'info':'grab'};}}
@@ -142,7 +145,7 @@ function aim(){
 }
 ctl.fire=(what,on)=>{
  if(what==='mic'){if(line&&!line.solo)voice.toggle();return;}if(what==='ptt'){if(on&&ctl.touch){voice.open=true;if(!voice.mic)voice.start();}voice.hold(on);return;}if(what==='touch'){phase(true);return;}if(what==='pause'){pause();return;}
- if(!playing()||!live()||paused)return;if(what==='torch'&&alive()){if(batt<=0&&!torch)ui.toast('The battery is flat. Find another.',1800);else torch=!torch;sound.play('tick');}
+ if(!playing()||!live()||paused)return;if(what==='blow'){if(night.you?.blow)line.send({t:'blow'});return;}if(what==='torch'&&alive()){if(out())ui.toast('It won’t light yet.',1200);else if(batt<=0&&!torch)ui.toast('The battery is flat. Find another.',1800);else torch=!torch;sound.play('tick');}
  if(what==='use'&&focus?.k){if(focus.k==='grab')line.send({t:'grab',v:focus.v});else if(focus.k==='knock'){rangAt=performance.now();line.send({t:'knock'});}else line.send({t:'hold',k:focus.k,i:focus.i});}
  if(what==='drop'&&holding){holding=null;line.send({t:'stop'});}
 };
@@ -151,7 +154,7 @@ function move(dt){
   const strong=haunted(),go=Math.hypot(w.x,w.z);const run=w.run&&go>.2&&(breath>.02||strong)&&!holding;breath=Math.max(0,Math.min(1,breath+(run&&!strong?-dt/7:dt/6)));speed=ghost()?w.run?PACE.ghost:4.2:run?strong?PACE.haunt:PACE.run:strong?3.5:PACE.walk;
   const s=Math.sin(ctl.yaw),c=Math.cos(ctl.yaw),tx=(w.x*c+w.z*s)*speed,tz=(-w.x*s+w.z*c)*speed,k=ease(go>.05?13:17,dt);me.vx+=(tx-me.vx)*k;me.vz+=(tz-me.vz)*k;if(holding&&go>.35){holding=null;line.send({t:'stop'});}
   if(ghost()){me.x=Math.max(.4,Math.min(here.W-.4,me.x+me.vx*dt));me.z=Math.max(.4,Math.min(here.D-.4,me.z+me.vz*dt));}else{if(!here.free(me.x,me.z,.2)){const q=[[.3,0],[-.3,0],[0,.3],[0,-.3]].find(([a,b])=>here.free(me.x+a,me.z+b));if(q){me.x+=q[0];me.z+=q[1];}}const q=stroll(me.x,me.z,me.vx*dt,me.vz*dt,night.people.some(p=>p.locked)),went=Math.hypot(q.x-me.x,q.z-me.z)/Math.max(dt,.001);me.x=q.x;me.z=q.z;me.pace+=(Math.min(6,went)-me.pace)*ease(12,dt);}
-  flags=(torch&&batt>0?F_TORCH:0)|(run?F_RUN:0);
+  flags=(lit()?F_TORCH:0)|(run?F_RUN:0);
  }else{me.vx=me.vz=0;me.pace+=(0-me.pace)*ease(12,dt);flags=0;}
  // The view rises and falls with your real steps, not with the keys, so leaning on a wall is still.
  const v=ghost()?Math.hypot(me.vx,me.vz):me.pace;bob+=dt*v/stride(v)*Math.PI;sway+=(Math.min(1,v/PACE.walk)*(v>4?1.35:1)-sway)*ease(8,dt);if(v>.6&&!ghost()&&Math.floor(bob/Math.PI)!==stepAt){stepAt=Math.floor(bob/Math.PI);sound.play('step',null,null,{own:true,run:v>4,ground:here.ground(me.x,me.z)});}
@@ -177,14 +180,14 @@ function hearing(seat){
 function hud(){
  if(!night)return;const n=night,y=n.you;for(const [id,have,need]of[['fuse',n.fuses,n.need],['trap',n.traps,n.trapsNeeded]]){const f=$(id+'s');if(f.childElementCount!==need)f.replaceChildren(...Array.from({length:need},()=>ui.h('i')));[...f.children].forEach((c,i)=>c.classList.toggle('on',i<have));$(id+'Count').textContent=`${have} of ${need}`;}
  $('phase').textContent={lights:n.cut>=n.cuts?'until the lights fail for good':'until the lights go',dark:`Power cut ${n.cut} of ${n.cuts}`,meet:'to decide',verdict:''}[n.phase]??'';$('item').textContent=y?.alive?['Empty hands','Fuse','Battery','Lemon and chilli charm','Matches'][y.item]:'';$('hand').hidden=!y?.alive||!live();
- $('tVoice').hidden=!haunted()||line?.solo;
+ $('tVoice').hidden=!haunted()||line?.solo;$('tBlow').hidden=!y?.blow;
 }
 // The one line that says what to do next, with an arrow when there is somewhere to go. When your part changes, the
 // longer version is shown for a few seconds, the first few times it happens to you.
 function guide(){
  const box=$('goal'),g=menu==='play'&&!spectating&&scare<=0?goal(night,{name:nm,dread,touch:ctl.touch}):null;box.hidden=!g;if(!g)return;const t=performance.now();
- if(g.key!==goalKey){goalKey=g.key;const seen=save.told[g.key]??0;tellUntil=g.tell&&seen<3?t+11_000:0;if(tellUntil)put({told:{...save.told,[g.key]:seen+1}});}
- const long=t<tellUntil,part=long&&(innerHeight<=480||innerWidth<=640)?Math.min(g.tell.length-1,Math.floor((11_000-tellUntil+t)/11_000*g.tell.length)):-1,text=g.title+g.now+long+part;if(text!==goalText){goalText=text;box.className=g.role;const [b,p,ul]=box.children;b.textContent=g.title;p.hidden=long;p.lastChild.textContent=g.now;ul.hidden=!long;ul.replaceChildren(...(long?part<0?g.tell:[g.tell[part]]:[]).map(x=>ui.h('li',null,x)));}
+ if(g.key!==goalKey){goalKey=g.key;const seen=save.told[g.key]??0;tellUntil=g.tell&&seen<3?t+g.tell.length*3_700:0;if(tellUntil)put({told:{...save.told,[g.key]:seen+1}});}
+ const long=t<tellUntil,part=long&&(innerHeight<=480||innerWidth<=640)?Math.min(g.tell.length-1,Math.floor(g.tell.length-(tellUntil-t)/3_700)):-1,text=g.title+g.now+long+part;if(text!==goalText){goalText=text;box.className=g.role;const [b,p,ul]=box.children;b.textContent=g.title;p.hidden=long;p.lastChild.textContent=g.now;ul.hidden=!long;ul.replaceChildren(...(long?part<0?g.tell:[g.tell[part]]:[]).map(x=>ui.h('li',null,x)));}
  const to=g.to==='spirit'?others.get(night.spirit):g.to,way=$('way');way.hidden=!to||long;if(to)way.style.setProperty('--turn',`${(Math.atan2((to.x-me.x)*Math.cos(ctl.yaw)-(to.z-me.z)*Math.sin(ctl.yaw),-(to.x-me.x)*Math.sin(ctl.yaw)-(to.z-me.z)*Math.cos(ctl.yaw))).toFixed(2)}rad`);
 }
 function hudFrame(){
@@ -211,7 +214,7 @@ function frame(t){
  else{attract+=dt*.055;const a=night?attract:Math.sin(attract)*.5-.75;cam.position.set(here.HEART.x+Math.sin(a)*4.6,1.72+Math.sin(attract*2)*.05,here.HEART.z+Math.cos(a)*2.4);cam.rotation.set(-.02,a*.72+(night?0:.2),0,'YXZ');if(!night){world.flicker=(world.flicker??6)-dt;}}
  if(t-looked>240){looked=t;if(night){look();if(menu==='play'&&line&&!line.solo)voiceNews();}}
  const lights=night?!dark&&!(night.phase==='over'&&night.winner==='spirit'):!(world.flicker<0&&world.flicker>-2.6);if(!night&&world.flicker<-2.6)world.flicker=9+Math.random()*9;
- const eye=night&&!spectating?me:{x:cam.position.x,z:cam.position.z},grabbing=focus?.k==='grab',clap=world.update(dt,{lights,ghost:ghost(),haunt:haunted()&&!torch,claws:haunted()&&!torch&&alive()&&scare<=0&&!night.done,grab:grabbing,lamp:!!night?.lamp&&live(),lampBlue,shut:!!night?.people.some(p=>p.locked)});if(clap)thunder.push(t+clap);
+ const eye=night&&!spectating?me:{x:cam.position.x,z:cam.position.z},grabbing=focus?.k==='grab',clap=world.update(dt,{lights,ghost:ghost(),haunt:haunted()&&!lit(),claws:haunted()&&!lit()&&alive()&&scare<=0&&!night.done,grab:grabbing,lamp:!!night?.lamp&&live(),lampBlue,shut:!!night?.people.some(p=>p.locked)});if(clap)thunder.push(t+clap);
  haunting(dt,lights,eye);while(thunder.length&&thunder[0]<t){thunder.shift();sound.play('thunder',null,null,{vol:here.outside(me.x,me.z)<2.8?.6:here.under(me.x,me.z)?.16:.32});}
  const bad=dread>2&&Math.random()<dread*.035;world.light(!!(flags&F_TORCH),.35+.65*Math.min(1,batt/22),bad?save.calm?.7:Math.random()*.5:1,scare>0&&!save.soft);world.carry.visible=alive()&&live();
  if(night)drawOthers(dt);const u=world.lens.u,near=dread/9,h=haunted()?1:0;u.fear.value+=((h?0:near)-u.fear.value)*Math.min(1,dt*3);u.haunt.value+=(h-u.haunt.value)*Math.min(1,dt*2.2);u.ghost.value+=((ghost()?1:0)-u.ghost.value)*Math.min(1,dt*2);u.fade.value=Math.min(1,fade);u.flash.value=flash;u.grain.value=(save.calm?.5:1)*(world.q.grain??1);

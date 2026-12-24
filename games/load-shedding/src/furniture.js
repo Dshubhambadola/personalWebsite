@@ -1,5 +1,5 @@
 // What each piece of furniture looks like. Local space: centred, facing +z, w wide and d deep.
-import {CylinderGeometry,IcosahedronGeometry} from '../vendor/three.js?v=00f91a65';
+import {CylinderGeometry,IcosahedronGeometry} from '../vendor/three.js?v=95520bc8';
 const WOOD='#6b4527',DARK='#3f2817',STEEL='#7d8a86',GREEN='#4f6f60',RUST='#7b4a30';
 const legs=(k,c,w,d,h,t=.05,kind='wood')=>{for(const x of[-1,1])for(const z of[-1,1])k.box(kind,c,x*(w/2-t),h/2,z*(d/2-t),t,h,t);};
 const handle=(k,x,y,z)=>k.box('metal','#c79a45',x,y,z,.02,.1,.03);
