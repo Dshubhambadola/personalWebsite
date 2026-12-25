@@ -1,4 +1,5 @@
 (() => {
+  "use strict";
   const copyEmail = document.querySelector(".contact__copy-email");
   const emailLink = document.querySelector(".contact__email-link");
   const emailStatus = document.querySelector(".contact__email-status");
@@ -13,22 +14,25 @@
       }
     });
   }
-  "use strict";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer:fine)").matches;
+  const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 
   const preloader = document.querySelector(".preloader");
   const preloadNumber = document.querySelector(".preloader__number");
   const preloadBar = document.querySelector(".preloader__bar i");
   let loadValue = 0;
   const loadTick = () => {
-    loadValue += Math.max(2, Math.round((100 - loadValue) * 0.12));
+    loadValue += Math.max(2, Math.round((100 - loadValue) * 0.16));
     loadValue = Math.min(loadValue, 100);
     preloadNumber.textContent = String(loadValue).padStart(2, "0");
     preloadBar.style.width = `${loadValue}%`;
-    if (loadValue < 100) window.setTimeout(loadTick, reduced ? 1 : 32);
-    else window.setTimeout(() => preloader.classList.add("is-done"), reduced ? 0 : 180);
+    if (loadValue < 100) window.setTimeout(loadTick, reduced ? 1 : 26);
+    else window.setTimeout(() => preloader.classList.add("is-done"), reduced ? 0 : 140);
   };
-  window.addEventListener("load", loadTick);
+  // Pictures further down the page must not hold the cover up.
+  if (document.readyState === "complete") loadTick();
+  else { let begun = false; const begin = () => { if (!begun) { begun = true; loadTick(); } }; window.addEventListener("load", begin); window.setTimeout(begin, 2500); }
 
   const timeNode = document.getElementById("local-time");
   const updateTime = () => {
@@ -49,7 +53,9 @@
   menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenu(false); });
 
-  const revealNodes = document.querySelectorAll(".text-reveal,.line-reveal");
+  // The hero is always in view, so it needs no observer: its last row sits too close to the edge for one.
+  document.querySelectorAll(".text-reveal").forEach((node) => requestAnimationFrame(() => node.classList.add("is-visible")));
+  const revealNodes = document.querySelectorAll(".line-reveal");
   if (reduced || !("IntersectionObserver" in window)) revealNodes.forEach((node) => node.classList.add("is-visible"));
   else {
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
@@ -59,134 +65,73 @@
   }
 
   const cursor = document.querySelector(".cursor");
-  let pointerX = -80, pointerY = -80, cursorX = -80, cursorY = -80;
-  if (window.matchMedia("(pointer:fine)").matches) {
-    window.addEventListener("pointermove", (event) => { pointerX = event.clientX; pointerY = event.clientY; });
-    const drawCursor = () => { cursorX += (pointerX - cursorX) * .16; cursorY += (pointerY - cursorY) * .16; cursor.style.left = `${cursorX}px`; cursor.style.top = `${cursorY}px`; requestAnimationFrame(drawCursor); };
-    drawCursor();
-    document.querySelectorAll("a,button").forEach((node) => {
-      node.addEventListener("mouseenter", () => cursor.classList.add("is-hover"));
-      node.addEventListener("mouseleave", () => cursor.classList.remove("is-hover"));
-    });
-    document.querySelectorAll(".magnetic").forEach((node) => {
+  if (finePointer) {
+    let pointerX = -80, pointerY = -80, cursorX = -80, cursorY = -80, cursorFrame = 0;
+    const drawCursor = () => {
+      cursorX += (pointerX - cursorX) * .24; cursorY += (pointerY - cursorY) * .24;
+      cursor.style.transform = `translate3d(${cursorX}px,${cursorY}px,0)`;
+      cursorFrame = Math.hypot(pointerX - cursorX, pointerY - cursorY) > .1 ? requestAnimationFrame(drawCursor) : 0;
+    };
+    window.addEventListener("pointermove", (event) => { pointerX = event.clientX; pointerY = event.clientY; cursorFrame ||= requestAnimationFrame(drawCursor); });
+    document.addEventListener("pointerover", (event) => cursor.classList.toggle("is-hover", !!event.target.closest?.("a:not(.game-launch__visual),button")));
+    if (!reduced) document.querySelectorAll(".magnetic").forEach((node) => {
       node.addEventListener("pointermove", (event) => { const r = node.getBoundingClientRect(); node.style.transform = `translate(${(event.clientX-r.left-r.width/2)*.12}px,${(event.clientY-r.top-r.height/2)*.12}px)`; });
       node.addEventListener("pointerleave", () => { node.style.transform = ""; });
     });
   }
 
+  const topbar = document.querySelector(".topbar");
   const progress = document.querySelector(".progress i");
+  const toned = [...document.querySelectorAll("main > [data-tone]")];
+  const rows = [...document.querySelectorAll(".timeline__item")];
+  const games = [...document.querySelectorAll(".game-launch")];
+  const afterGames = document.querySelector(".contact");
   const projects = document.querySelector(".projects");
   const track = document.querySelector(".projects__track");
   const cards = [...document.querySelectorAll(".project-card")];
   const counter = document.getElementById("project-current");
-  let targetProjectX = 0, currentProjectX = 0;
+  const counterLine = document.querySelector(".projects__counter > i");
+  let targetProjectX = 0, currentProjectX = 0, travel = 0, projectFrame = 0;
 
-  if (!reduced && window.matchMedia("(pointer:fine)").matches) {
-    cards.forEach((card) => {
-      const resetScene = () => {
-        card.style.setProperty("--scene-x", "0deg");
-        card.style.setProperty("--scene-y", "0deg");
-        card.style.setProperty("--light-x", "50%");
-        card.style.setProperty("--light-y", "50%");
-        card.classList.remove("is-interacting");
-      };
-
-      card.addEventListener("pointermove", (event) => {
-        const bounds = card.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
-        const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-        card.style.setProperty("--scene-x", `${(0.5 - y) * 12}deg`);
-        card.style.setProperty("--scene-y", `${(x - 0.5) * 15}deg`);
-        card.style.setProperty("--light-x", `${x * 100}%`);
-        card.style.setProperty("--light-y", `${y * 100}%`);
-        card.classList.add("is-interacting");
-      });
-      card.addEventListener("pointerleave", resetScene);
+  const moveProjects = () => {
+    projectFrame = 0;
+    currentProjectX += (targetProjectX - currentProjectX) * (reduced ? 1 : .11);
+    if (Math.abs(targetProjectX - currentProjectX) < .2) currentProjectX = targetProjectX;
+    track.style.transform = `translate3d(${currentProjectX}px,0,0)`;
+    counterLine.style.setProperty("--through", travel ? (-currentProjectX / travel).toFixed(4) : "0");
+    let active = 0, closest = Infinity;
+    cards.forEach((card, index) => {
+      const distance = Math.abs(card.offsetLeft + currentProjectX + card.offsetWidth / 2 - innerWidth / 2);
+      if (distance < closest) { closest = distance; active = index; }
     });
-  }
+    counter.textContent = String(active + 1).padStart(2, "0");
+    if (currentProjectX !== targetProjectX) projectFrame = requestAnimationFrame(moveProjects);
+  };
 
   const onScroll = () => {
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${maxScroll ? scrollY / maxScroll : 0})`;
+    topbar.classList.toggle("is-scrolled", scrollY > innerHeight * .4);
+
+    // Later sections slide over earlier ones, so the last one under the bar is the one you see.
+    let tone = "light";
+    for (const section of toned) { const box = section.getBoundingClientRect(); if (box.top <= 40 && box.bottom > 40) tone = section.dataset.tone; }
+    // Once the pinned project cards scroll away, the bright cards pass beneath the bar.
     const box = projects.getBoundingClientRect();
-    const projectProgress = Math.max(0, Math.min(1, -box.top / (box.height - innerHeight)));
-    const maxX = Math.max(0, track.scrollWidth - innerWidth + innerWidth * .11);
-    targetProjectX = -maxX * projectProgress;
+    topbar.dataset.tone = box.bottom > 40 && box.bottom < innerHeight - 60 ? "dark" : tone;
+    travel = Math.max(0, track.scrollWidth - innerWidth);
+    targetProjectX = -travel * clamp(-box.top / (box.height - innerHeight));
+    projectFrame ||= requestAnimationFrame(moveProjects);
+
+    rows.forEach((row) => { const r = row.getBoundingClientRect(), line = innerHeight * .56; row.classList.toggle("is-current", r.top <= line && r.bottom > line); });
+    games.forEach((game, index) => {
+      const next = (games[index + 1] ?? afterGames).getBoundingClientRect().top;
+      game.style.setProperty("--cover", clamp(1 - next / innerHeight).toFixed(3));
+      const own = game.getBoundingClientRect();
+      game.classList.toggle("is-near", own.top < innerHeight * .5 && next > innerHeight * .2);
+    });
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
-  const projectLoop = () => {
-    currentProjectX += (targetProjectX - currentProjectX) * (reduced ? 1 : .085);
-    track.style.transform = `translate3d(${currentProjectX}px,0,0)`;
-
-    let activeIndex = 0;
-    let closestDistance = Infinity;
-    cards.forEach((card, index) => {
-      const cardCenter = card.offsetLeft + currentProjectX + card.offsetWidth / 2;
-      const distance = (cardCenter - innerWidth / 2) / Math.max(innerWidth * .7, 1);
-      const focus = reduced ? 1 : Math.max(0, 1 - Math.abs(distance));
-      const assembled = focus * focus * (3 - 2 * focus);
-      const scatter = Math.round((1 - assembled) * Math.min(innerWidth * .1, 120));
-      const absoluteDistance = Math.abs(cardCenter - innerWidth / 2);
-
-      if (absoluteDistance < closestDistance) {
-        closestDistance = absoluteDistance;
-        activeIndex = index;
-      }
-
-      card.style.setProperty("--scene-scale", (0.72 + assembled * 0.28).toFixed(3));
-      card.style.setProperty("--scene-shift", `${Math.round(distance * -55)}px`);
-      card.style.setProperty("--scene-rise", `${Math.round((1 - assembled) * 26)}px`);
-      card.style.setProperty("--scene-depth", `${Math.round(16 + assembled * 52)}px`);
-      card.style.setProperty("--scene-drift", `${(distance * -8).toFixed(2)}deg`);
-      card.style.setProperty("--scene-opacity", (0.42 + assembled * 0.58).toFixed(3));
-      card.style.setProperty("--scene-blur", `${((1 - assembled) * 2.4).toFixed(2)}px`);
-      card.style.setProperty("--scatter", `${scatter}px`);
-      card.style.setProperty("--scatter-neg", `${-scatter}px`);
-      card.style.setProperty("--scatter-rotation", `${((1 - assembled) * 24).toFixed(2)}deg`);
-      card.style.setProperty("--assembly-scale", (0.58 + assembled * 0.42).toFixed(3));
-      card.style.setProperty("--content-opacity", (0.34 + assembled * 0.66).toFixed(3));
-      card.style.setProperty("--content-shift", `${Math.round((1 - assembled) * 24)}px`);
-      card.classList.toggle("is-active", assembled > .62);
-    });
-    counter.textContent = String(activeIndex + 1).padStart(2, "0");
-    requestAnimationFrame(projectLoop);
-  };
-  onScroll(); projectLoop();
-
-  const canvas = document.getElementById("signal-canvas");
-  const ctx = canvas.getContext("2d");
-  let width, height, dpr, lines = [], canvasFrame = 0, mouse = { x: .65, y: .48 }, smoothMouse = { x: .65, y: .48 };
-  const resizeCanvas = () => {
-    width = innerWidth; height = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = width * dpr; canvas.height = height * dpr; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`; ctx.setTransform(dpr,0,0,dpr,0,0);
-    const count = width < 700 ? 18 : 34;
-    lines = Array.from({length: count}, (_, i) => ({ offset: i / (count - 1), phase: Math.random() * Math.PI * 2, speed: .2 + Math.random() * .35 }));
-  };
-  window.addEventListener("resize", resizeCanvas, { passive:true });
-  window.addEventListener("pointermove", (event) => { mouse.x = event.clientX / width; mouse.y = event.clientY / height; }, { passive:true });
-  const renderSignal = () => {
-    canvasFrame += reduced ? 0 : .008;
-    smoothMouse.x += (mouse.x - smoothMouse.x) * .025; smoothMouse.y += (mouse.y - smoothMouse.y) * .025;
-    ctx.clearRect(0,0,width,height); ctx.globalCompositeOperation = "lighter";
-    const colors = ["#00f0ff","#7a5cff","#c8ff00","#ff4d6d"];
-    lines.forEach((line, index) => {
-      ctx.beginPath();
-      const center = height * (smoothMouse.y * .35 + .28);
-      for (let x = -40; x <= width + 40; x += 14) {
-        const normalized = x / width;
-        const envelope = Math.sin(Math.max(0,Math.min(1,normalized)) * Math.PI);
-        const waveA = Math.sin(normalized * 8 + canvasFrame * line.speed * 9 + line.phase) * height * .13 * envelope;
-        const waveB = Math.sin(normalized * 2.4 - canvasFrame * 4 + line.offset * 5) * height * .08;
-        const y = center + (line.offset - .5) * height * .38 + waveA + waveB + (smoothMouse.x - .5) * (line.offset - .5) * 120;
-        if (x === -40) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-      }
-      ctx.strokeStyle = colors[index % colors.length] + (index % 4 === 0 ? "b8" : "45");
-      ctx.lineWidth = index % 4 === 0 ? 1.3 : .55;
-      ctx.stroke();
-    });
-    ctx.globalCompositeOperation = "source-over";
-    if (!reduced) requestAnimationFrame(renderSignal);
-  };
-  resizeCanvas(); renderSignal();
+  onScroll();
 })();

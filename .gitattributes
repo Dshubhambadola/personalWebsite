@@ -5,3 +5,6 @@ games/little-tides/vendor/*.js -whitespace
 
 # Preserve upstream vendored Three.js formatting.
 games/gully-cricket/vendor/** -whitespace
+
+# Preserve the homepage's bundled Three.js formatting.
+vendor/** -whitespace
