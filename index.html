@@ -21,10 +21,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Shubham Badola — Engineering the Unreasonable</title>
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=contact-email" />
-    <link rel="stylesheet" href="./tech-cube.css" />
-    <link rel="stylesheet" href="./hero-fix.css" />
-    <link rel="stylesheet" href="./game-launch.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;family=Unbounded:wght@400;500;600&amp;display=swap" />
+    <link rel="stylesheet" href="./styles.css?v=signal-2" />
+    <link rel="stylesheet" href="./tech-cube.css?v=signal-2" />
+    <link rel="stylesheet" href="./game-launch.css?v=signal-2" />
   </head>
   <body>
     <div class="preloader" aria-hidden="true">
@@ -37,7 +37,7 @@
     <div class="noise" aria-hidden="true"></div>
     <div class="progress" aria-hidden="true"><i></i></div>
 
-    <header class="topbar">
+    <header class="topbar" data-tone="light">
       <a class="monogram magnetic" href="#top" aria-label="Shubham Badola home"><span>S</span><span>B</span></a>
       <div class="topbar__meta">
         <span>Engineering leader / product builder</span>
@@ -61,46 +61,40 @@
     </nav>
 
     <main>
-      <section class="hero" id="top">
+      <section class="hero" id="top" data-tone="light">
         <canvas id="signal-canvas" aria-hidden="true"></canvas>
-        <div class="hero__glow" aria-hidden="true"></div>
-        <div class="hero__rail hero__rail--left" aria-hidden="true">SCALABLE SYSTEMS · HUMAN OUTCOMES ·</div>
-        <div class="hero__rail hero__rail--right" aria-hidden="true">AI / SECURITY / PRODUCT / INFRA ·</div>
+        <div class="hero__portrait">
+          <img src="https://avatars.githubusercontent.com/u/17870669?v=4" crossorigin="anonymous" width="460" height="460" alt="Portrait of Shubham Badola" />
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
 
-        <div class="hero__stage">
-          <div class="hero__content">
-            <p class="hero__intro text-reveal">Hello, I’m Shubham—</p>
-            <h1 aria-label="I engineer the unreasonable">
-              <span class="hero__line hero__line--one text-reveal">I engineer</span>
-              <span class="hero__line hero__line--two text-reveal">the <em>unreasonable.</em></span>
-            </h1>
-            <div class="hero__summary text-reveal">
-              <p>Co-founder &amp; CTO at WALLT. I turn hard, ambiguous problems into secure products, resilient systems, and teams that ship.</p>
-            </div>
-          </div>
-
-          <div class="hero__portrait text-reveal">
-            <div class="portrait-frame">
-              <img src="https://avatars.githubusercontent.com/u/17870669?v=4" alt="Portrait of Shubham Badola" />
-              <div class="portrait-scan" aria-hidden="true"></div>
-            </div>
-            <span>Building from first principles</span>
+        <div class="hero__content">
+          <p class="hero__intro text-reveal">Hello, I’m Shubham—</p>
+          <h1 aria-label="I engineer the unreasonable">
+            <span class="hero__line text-reveal">I engineer the</span>
+            <span class="hero__line hero__line--two text-reveal"><em>unreasonable.</em></span>
+          </h1>
+          <div class="hero__foot text-reveal">
+            <p class="hero__summary">Co-founder &amp; CTO at WALLT. I turn hard, ambiguous problems into secure products, resilient systems, and teams that ship.</p>
+            <span class="hero__caption">Building from first principles</span>
+            <a class="scroll-signal magnetic" href="#about"><span>Follow the signal</span><i></i></a>
           </div>
         </div>
-
-        <a class="scroll-signal magnetic" href="#about"><span>Follow the signal</span><i></i></a>
       </section>
 
-      <section class="statement" id="about">
-        <div class="statement__ticker" aria-hidden="true">
-          <div><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i></div>
+      <section class="statement" id="about" data-tone="dark">
+        <div class="ribbon ribbon--back" aria-hidden="true">
+          <div><span>AI</span><i></i><span>SECURITY</span><i></i><span>INFRASTRUCTURE</span><i></i><span>SCALE</span><i></i><span>AI</span><i></i><span>SECURITY</span><i></i><span>INFRASTRUCTURE</span><i></i><span>SCALE</span><i></i><span>AI</span><i></i><span>SECURITY</span><i></i><span>INFRASTRUCTURE</span><i></i><span>SCALE</span><i></i><span>AI</span><i></i><span>SECURITY</span><i></i><span>INFRASTRUCTURE</span><i></i><span>SCALE</span><i></i></div>
+        </div>
+        <div class="ribbon ribbon--front" aria-hidden="true">
+          <div><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i><span>PRODUCT</span><i></i><span>PLATFORM</span><i></i><span>PEOPLE</span><i></i></div>
         </div>
         <div class="section-label"><span>Profile</span><span>Builder at the intersection</span></div>
         <div class="statement__body">
           <h2 class="line-reveal">I build at the edge where <strong>product ambition</strong>, <em>technical depth</em>, and <mark>human clarity</mark> collide.</h2>
           <div class="statement__aside line-reveal">
             <p>For more than a decade, I’ve built automation platforms, enterprise products, event-driven systems, AI experiences, and engineering teams—from zero to scale.</p>
-            <a class="text-link magnetic" href="https://www.linkedin.com/in/shubham-badola/" target="_blank" rel="noreferrer"><span>View LinkedIn</span><i></i></a>
+            <a class="text-link magnetic" href="https://www.linkedin.com/in/shubham-badola/" target="_blank" rel="noreferrer"><span>View LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           </div>
         </div>
         <div class="metrics">
@@ -111,7 +105,7 @@
         </div>
       </section>
 
-      <section class="projects" id="work">
+      <section class="projects" id="work" data-tone="light">
         <div class="projects__sticky">
           <div class="projects__top">
             <div class="section-label section-label--dark"><span>Selected work</span><span>Scroll to assemble · move to explore</span></div>
@@ -121,50 +115,53 @@
             <article class="project-card project-card--wallt" data-index="1">
               <div class="project-card__meta"><span>Venture / CTO</span><span>Legacy technology</span></div>
               <div class="project-card__visual visual-vault" aria-hidden="true"><i></i><i></i><i></i><b>W</b></div>
-              <div class="project-card__copy"><h3>WALLT</h3><p>Secure digital legacy planning built around encrypted vaults, controlled access, and hardware-isolated recovery.</p><div><span>Security architecture</span><span>Full-stack platform</span><span>AWS Nitro</span></div></div>
+              <div class="project-card__copy"><h3>WALLT</h3><p>Secure digital legacy planning built around encrypted vaults, controlled access, and hardware-isolated recovery.</p><div class="project-card__tags"><span>Security architecture</span><span>Full-stack platform</span><span>AWS Nitro</span></div></div>
               <span class="project-card__ghost" aria-hidden="true">WALLT</span>
             </article>
 
             <article class="project-card project-card--echo" data-index="2">
               <div class="project-card__meta"><span>Open source</span><span>Intelligence platform</span></div>
               <div class="project-card__visual visual-radar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-              <div class="project-card__copy"><h3>EchoSight</h3><p>Real-time social sentiment and competitive intelligence that turns a noisy public web into strategic signal.</p><div><span>Go collectors</span><span>Kafka</span><span>Elasticsearch</span></div><a href="https://github.com/Dshubhambadola/EchoSight" target="_blank" rel="noreferrer">GitHub</a></div>
+              <div class="project-card__copy"><h3>EchoSight</h3><p>Real-time social sentiment and competitive intelligence that turns a noisy public web into strategic signal.</p><div class="project-card__tags"><span>Go collectors</span><span>Kafka</span><span>Elasticsearch</span></div><a href="https://github.com/Dshubhambadola/EchoSight" target="_blank" rel="noreferrer">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
               <span class="project-card__ghost" aria-hidden="true">ECHO</span>
             </article>
 
             <article class="project-card project-card--moxie" data-index="3">
               <div class="project-card__meta"><span>AI product</span><span>Communication training</span></div>
               <div class="project-card__visual visual-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="project-card__copy"><h3>Moxie</h3><p>An AI practice environment that turns speech, tone, pace, and behavior into objective, real-time coaching.</p><div><span>Next.js</span><span>Go</span><span>Realtime audio</span></div><a href="https://github.com/Dshubhambadola/Moxie" target="_blank" rel="noreferrer">GitHub</a></div>
+              <div class="project-card__copy"><h3>Moxie</h3><p>An AI practice environment that turns speech, tone, pace, and behavior into objective, real-time coaching.</p><div class="project-card__tags"><span>Next.js</span><span>Go</span><span>Realtime audio</span></div><a href="https://github.com/Dshubhambadola/Moxie" target="_blank" rel="noreferrer">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
               <span class="project-card__ghost" aria-hidden="true">MOXIE</span>
             </article>
 
             <article class="project-card project-card--civic" data-index="4">
               <div class="project-card__meta"><span>Trust infrastructure</span><span>Document integrity</span></div>
               <div class="project-card__visual visual-seal" aria-hidden="true"><i></i><i></i><b>VERIFIED</b></div>
-              <div class="project-card__copy"><h3>CivicSeal</h3><p>Blockchain-backed document provenance with client-side encryption, invisible wallets, IPFS, and frictionless verification.</p><div><span>Ethereum</span><span>IPFS</span><span>Next.js</span></div><a href="https://github.com/Dshubhambadola/CivicSeal" target="_blank" rel="noreferrer">GitHub</a></div>
+              <div class="project-card__copy"><h3>CivicSeal</h3><p>Blockchain-backed document provenance with client-side encryption, invisible wallets, IPFS, and frictionless verification.</p><div class="project-card__tags"><span>Ethereum</span><span>IPFS</span><span>Next.js</span></div><a href="https://github.com/Dshubhambadola/CivicSeal" target="_blank" rel="noreferrer">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
               <span class="project-card__ghost" aria-hidden="true">SEAL</span>
             </article>
 
             <article class="project-card project-card--velo" data-index="5">
               <div class="project-card__meta"><span>Fintech platform</span><span>Business operations</span></div>
               <div class="project-card__visual visual-velo" aria-hidden="true"><i></i><i></i><i></i><b>USD · USDC</b></div>
-              <div class="project-card__copy"><h3>Velo</h3><p>A fintech operating system unifying multi-currency wallets, automated payroll, approval workflows, analytics, and signed webhooks.</p><div><span>Go</span><span>React + TypeScript</span><span>PostgreSQL</span></div><a href="https://github.com/Dshubhambadola/Velo" target="_blank" rel="noreferrer">GitHub</a></div>
+              <div class="project-card__copy"><h3>Velo</h3><p>A fintech operating system unifying multi-currency wallets, automated payroll, approval workflows, analytics, and signed webhooks.</p><div class="project-card__tags"><span>Go</span><span>React + TypeScript</span><span>PostgreSQL</span></div><a href="https://github.com/Dshubhambadola/Velo" target="_blank" rel="noreferrer">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
               <span class="project-card__ghost" aria-hidden="true">VELO</span>
             </article>
 
             <article class="project-card project-card--kira" data-index="6">
               <div class="project-card__meta"><span>Developer systems</span><span>Autonomous engineering</span></div>
               <div class="project-card__visual visual-terminal" aria-hidden="true"><span>&gt; find_context()</span><span>&gt; generate_patch()</span><span>&gt; verify()</span><b>merge_ready ✓</b></div>
-              <div class="project-card__copy"><h3>KIRA</h3><p>An autonomous developer agent with semantic code search, crash-safe checkpoints, surgical patch generation, and review loops.</p><div><span>AI agents</span><span>Qdrant</span><span>AST tooling</span></div></div>
+              <div class="project-card__copy"><h3>KIRA</h3><p>An autonomous developer agent with semantic code search, crash-safe checkpoints, surgical patch generation, and review loops.</p><div class="project-card__tags"><span>AI agents</span><span>Qdrant</span><span>AST tooling</span></div></div>
               <span class="project-card__ghost" aria-hidden="true">KIRA</span>
             </article>
           </div>
+          <canvas class="projects__objects" aria-hidden="true"></canvas>
         </div>
       </section>
 
-      <section class="philosophy">
+      <section class="philosophy" data-tone="light">
+        <div class="philosophy__stage">
         <div class="philosophy__orb" aria-hidden="true"><i></i><i></i><i></i></div>
+        <canvas class="philosophy__knot" aria-hidden="true"></canvas>
         <div class="section-label section-label--dark"><span>Operating system</span><span>How I build</span></div>
         <h2 class="line-reveal">Complexity is a material.<br /><em>Clarity is the craft.</em></h2>
         <div class="principles">
@@ -172,9 +169,10 @@
           <article class="line-reveal"><span>Secure by design</span><p>Trust boundaries, failure modes, and recovery paths are part of the product—not an afterthought.</p></article>
           <article class="line-reveal"><span>Teams with context</span><p>Strong teams understand the why, own the result, and have the room to make good decisions.</p></article>
         </div>
+        </div>
       </section>
 
-      <section class="journey" id="journey">
+      <section class="journey" id="journey" data-tone="dark">
         <div class="section-label"><span>Journey</span><span>From systems to organisations</span></div>
         <div class="journey__heading"><p class="line-reveal">A decade of building</p><h2 class="line-reveal">Systems that scale.<br /><em>People who grow.</em></h2></div>
         <div class="timeline">
@@ -186,7 +184,7 @@
         </div>
       </section>
 
-      <section class="tech-cube" id="stack" aria-labelledby="stack-title">
+      <section class="tech-cube" id="stack" aria-labelledby="stack-title" data-tone="light">
         <div class="cube-container">
           <div class="section-label section-label--dark"><span>Tech stack</span><span>Interactive cube</span></div>
           <div class="layout">
@@ -213,7 +211,8 @@
         </div>
       </section>
 
-      <section class="game-launch" id="games" aria-labelledby="game-launch-title">
+      <div class="game-anchor" id="games"></div>
+      <section class="game-launch" data-tone="light" aria-labelledby="game-launch-title">
         <div class="section-label"><span>Built for fun</span><span>A little side quest</span></div>
         <div class="game-launch__layout">
           <div class="game-launch__copy">
@@ -225,32 +224,15 @@
             <p class="game-launch__note">Free to play in your browser. Touch, mouse &amp; keyboard. No download or account.</p>
           </div>
           <a class="game-launch__visual" href="/games/backyard-battalion/" aria-label="Play Backyard Battalion">
-            <span class="game-launch__badge">BACKYARD BATTALION</span>
-            <svg viewBox="0 0 480 360" role="img" aria-label="Illustration of a homemade toy tank on a backyard hill">
-              <ellipse cx="244" cy="294" rx="177" ry="25" fill="#c8ff00" opacity=".09"/>
-              <path d="M30 300 Q110 240 190 277 T450 290" fill="none" stroke="#c8ff00" stroke-width="2" opacity=".5"/>
-              <g transform="translate(115 117) rotate(-6 120 80)">
-                <rect x="15" y="97" width="224" height="64" rx="29" fill="#183a35" stroke="#92cbb7" stroke-width="2"/>
-                <rect x="27" y="52" width="200" height="65" rx="12" fill="#367e73" stroke="#9bdbbc" stroke-width="2"/>
-                <rect x="65" y="18" width="100" height="49" rx="10" fill="#488d7f" stroke="#b4e4bf" stroke-width="2"/>
-                <rect x="143" y="29" width="114" height="23" rx="5" fill="#d1b47a" stroke="#f0ddac" stroke-width="2" transform="rotate(-16 143 40)"/>
-                <rect x="76" y="0" width="47" height="23" rx="4" fill="#f39b45"/>
-                <path d="M100 3 L91 13 H101 L95 22" fill="none" stroke="#fff2b8" stroke-width="3"/>
-                <circle cx="61" cy="128" r="27" fill="#b9b768" stroke="#e5e8a6" stroke-width="3"/><circle cx="127" cy="128" r="27" fill="#ce775c" stroke="#f1b395" stroke-width="3"/><circle cx="193" cy="128" r="27" fill="#a8baa2" stroke="#dce6c7" stroke-width="3"/>
-                <g fill="#405d4b"><circle cx="61" cy="128" r="10"/><circle cx="127" cy="128" r="10"/><circle cx="193" cy="128" r="10"/></g>
-                <circle cx="190" cy="74" r="13" fill="#ffe9a4"/><circle cx="194" cy="75" r="6" fill="#263e34"/>
-                <path d="M41 43 V-22 L72-13 L41-4" fill="#c8ff00" stroke="#c8ff00" stroke-width="2"/>
-              </g>
-              <path d="M351 125 Q390 64 440 106" fill="none" stroke="#ffb66d" stroke-dasharray="5 9" stroke-width="3"/>
-              <circle cx="440" cy="106" r="7" fill="#ffb66d"/>
-            </svg>
+            <picture><source media="(max-width: 800px), (max-width: 1100px) and (orientation: portrait)" srcset="./media/backyard-battalion-small.webp" /><img src="./media/backyard-battalion.webp" alt="A homemade toy tank with googly eyes, parked on a tree stump in the backyard" loading="lazy" decoding="async" width="1920" height="1200" /></picture>
             <span class="game-launch__caption">Choose your troublemaker.</span>
           </a>
         </div>
       </section>
 
 
-      <section class="game-launch game-launch--tides" id="little-tides" aria-labelledby="little-tides-title">
+      <div class="game-anchor" id="little-tides"></div>
+      <section class="game-launch game-launch--tides" data-tone="light" aria-labelledby="little-tides-title">
         <div class="section-label"><span>A slower side quest</span><span>Another little world</span></div>
         <div class="game-launch__layout">
           <div class="game-launch__copy">
@@ -262,23 +244,14 @@
             <p class="game-launch__note">Free to play in your browser. Keyboard &amp; touch controls. Headphones recommended.</p>
           </div>
           <a class="game-launch__visual" href="/games/little-tides/" aria-label="Play Little Tides">
-            <span class="game-launch__badge">LITTLE TIDES</span>
-            <svg viewBox="0 0 480 360" role="img" aria-label="Illustration of a fishing boat and lantern-lit cottages under the moon">
-              <circle cx="389" cy="79" r="27" fill="#dedebd"/><circle cx="400" cy="71" r="24" fill="#193633"/>
-              <g fill="none" stroke="#7da99a" opacity=".4"><path d="M20 243 Q130 219 239 239 T465 239"/><path d="M43 277 Q126 265 196 282 T419 277"/><path d="M105 317 Q185 300 259 313 T450 310"/></g>
-              <path d="M48 207 Q76 159 156 178 Q238 141 303 176 Q344 159 370 201 L339 224 L81 227 Z" fill="#7c9473" stroke="#b3c1a0" stroke-width="2"/>
-              <g stroke="#4d6c5b" stroke-width="2"><path d="M91 170 V123 L144 99 L190 128 V178 Z" fill="#d8c9a4"/><path d="M83 125 L144 91 L198 127 L146 117 Z" fill="#9e7f68"/><path d="M196 170 V134 L236 111 L277 137 V182 Z" fill="#bdc4a5"/><path d="M188 136 L235 102 L284 137 L237 126 Z" fill="#748e83"/></g>
-              <g fill="#f3d49a"><rect x="107" y="135" width="17" height="20"/><rect x="154" y="141" width="17" height="20"/><rect x="210" y="143" width="15" height="18"/><rect x="246" y="148" width="15" height="18"/></g>
-              <path d="M310 171 L316 101 L338 101 L348 183 Z" fill="#d4cfab" stroke="#627f6c" stroke-width="2"/><path d="M310 102 L327 86 L344 102 Z" fill="#769587"/><path d="M327 106 L456 63 L456 113 Z" fill="#ecd8a1" opacity=".12"/><rect x="320" y="104" width="15" height="13" fill="#e8ce92"/>
-              <g transform="translate(166 230) rotate(-7 70 20)"><path d="M0 20 Q71 39 141 19 L123 48 Q70 66 19 48 Z" fill="#78988a" stroke="#bed1af" stroke-width="2"/><path d="M16 22 L124 23 L114 41 L26 41 Z" fill="#c5af81"/><path d="M46 20 L40 86" stroke="#d9c091" stroke-width="5"/><path d="M103 21 L119 77" stroke="#d9c091" stroke-width="5"/><path d="M73 20 V-7" stroke="#d2c39a" stroke-width="3"/><circle cx="73" cy="-12" r="7" fill="#e8ca8c"/></g>
-              <g fill="#d7d7b8" opacity=".6"><circle cx="62" cy="71" r="2"/><circle cx="237" cy="65" r="2"/><circle cx="296" cy="48" r="1.5"/></g>
-            </svg>
+            <picture><source media="(max-width: 800px), (max-width: 1100px) and (orientation: portrait)" srcset="./media/little-tides-small.webp" /><img src="./media/little-tides.webp" alt="Willow Harbour seen from above: cottages, piers and rowing boats on a green sea" loading="lazy" decoding="async" width="1920" height="1200" /></picture>
             <span class="game-launch__caption">A little living, one catch at a time.</span>
           </a>
         </div>
       </section>
 
-      <section class="game-launch game-launch--cricket" id="gully-cricket" aria-labelledby="gully-cricket-title">
+      <div class="game-anchor" id="gully-cricket"></div>
+      <section class="game-launch game-launch--cricket game-launch--right" data-tone="light" aria-labelledby="gully-cricket-title">
         <div class="section-label"><span>Made for the neighbourhood</span><span>The evening league</span></div>
         <div class="game-launch__layout">
           <div class="game-launch__copy">
@@ -290,24 +263,14 @@
             <p class="game-launch__note">Free to play in your browser. Keyboard &amp; touch controls. No download or account.</p>
           </div>
           <a class="game-launch__visual" href="/games/gully-cricket/" aria-label="Play Gully Cricket">
-            <span class="game-launch__badge">GULLY CRICKET · SHANTI NAGAR</span>
-            <svg viewBox="0 0 480 360" role="img" aria-label="An Indian cricket lane with pastel houses, a bat and a brick wicket">
-              <circle cx="353" cy="92" r="32" fill="#edc57d" opacity=".75"/>
-              <path d="M103 310 L190 128 H305 L397 310 Z" fill="#727262"/>
-              <g stroke="#46635a" stroke-width="2"><path d="M28 302 V91 H125 V277 Z" fill="#b7866d"/><path d="M128 270 V117 H184 V244 Z" fill="#6e9d91"/><path d="M351 283 V76 H453 V311 Z" fill="#d5c5a1"/><path d="M304 246 V111 H350 V280 Z" fill="#839b84"/></g>
-              <g fill="#254b45"><path d="M57 279 V217 H85 V289 Z"/><rect x="47" y="116" width="24" height="35"/><rect x="86" y="116" width="22" height="35"/><rect x="145" y="139" width="22" height="28"/><rect x="368" y="102" width="27" height="34"/><rect x="411" y="102" width="24" height="34"/><path d="M382 291 V215 H428 V302 Z"/></g>
-              <g fill="none" stroke="#e5d4a4" stroke-width="3"><path d="M29 170 H124 M352 158 H452 M211 283 H285 M206 283 V271 M289 283 V271"/></g>
-              <path d="M24 83 Q243 146 457 70" fill="none" stroke="#283e38" stroke-width="2"/>
-              <g fill="#d28b53"><path d="M142 108 L157 112 L147 130 Z"/><path d="M249 112 L264 111 L259 132 Z"/></g><g fill="#e4cd93"><path d="M195 114 H210 L203 136 Z"/><path d="M305 105 L320 101 L318 123 Z"/></g>
-              <g fill="#ae714b" stroke="#e0b987"><rect x="231" y="250" width="18" height="15"/><rect x="251" y="250" width="18" height="15"/><rect x="231" y="267" width="18" height="15"/><rect x="251" y="267" width="18" height="15"/><rect x="231" y="284" width="18" height="15"/><rect x="251" y="284" width="18" height="15"/></g>
-              <g transform="rotate(24 302 263)"><rect x="292" y="227" width="20" height="65" rx="5" fill="#e0b67b"/><path d="M302 227 V199" stroke="#324f45" stroke-width="7"/></g><circle cx="204" cy="292" r="7" fill="#cfe577"/>
-            </svg>
+            <picture><source media="(max-width: 800px), (max-width: 1100px) and (orientation: portrait)" srcset="./media/gully-cricket-small.webp" /><img src="./media/gully-cricket.webp" alt="A batter at a brick wicket in a sunset lane hung with bunting and fairy lights" loading="lazy" decoding="async" width="1920" height="1200" /></picture>
             <span class="game-launch__caption">One tip, one hand. Full heart.</span>
           </a>
         </div>
       </section>
 
-      <section class="game-launch game-launch--night" id="load-shedding" aria-labelledby="load-shedding-title">
+      <div class="game-anchor" id="load-shedding"></div>
+      <section class="game-launch game-launch--night game-launch--right" data-tone="light" aria-labelledby="load-shedding-title">
         <div class="section-label"><span>Best played after dark</span><span>Bring your friends</span></div>
         <div class="game-launch__layout">
           <div class="game-launch__copy">
@@ -319,25 +282,16 @@
             <p class="game-launch__note">Free to play in your browser. Sudden scares and flashing lights, with a softer version. Headphones recommended.</p>
           </div>
           <a class="game-launch__visual" href="/games/load-shedding/" aria-label="Play Load Shedding">
-            <span class="game-launch__badge">LOAD SHEDDING · SHANTI SADAN</span>
-            <svg viewBox="0 0 480 360" role="img" aria-label="A torch beam in a dark corridor, falling on a pair of slippers and somebody’s shadow">
-              <defs><linearGradient id="ls-beam" x1="0" y1="1" x2=".55" y2="0"><stop offset="0" stop-color="#ffe2ab" stop-opacity=".95"/><stop offset="1" stop-color="#f0b44a" stop-opacity=".12"/></linearGradient><clipPath id="ls-lit"><ellipse cx="286" cy="176" rx="128" ry="118"/></clipPath></defs>
-              <path d="M0 0H480V360H0Z" fill="#070c0f"/><path d="M132 96H352V262H132Z" fill="#0d1719"/><path d="M0 0L132 96V262L0 360Z" fill="#0a1214"/><path d="M480 0L352 96V262L480 360Z" fill="#0a1214"/><path d="M0 360L132 262H352L480 360Z" fill="#0b1011"/>
-              <g clip-path="url(#ls-lit)"><path d="M132 40H352V188H132Z" fill="#cda964"/><path d="M132 186H352V262H132Z" fill="#2f655f"/><path d="M352 96L480 0V360L352 262Z" fill="#a98847"/><path d="M352 186L480 224V360L352 262Z" fill="#255450"/><path d="M0 360L132 262H352L480 360Z" fill="#8f5b41"/><path d="M196 124H254V262H196Z" fill="#2c1b12"/><path d="M203 131H247V262H203Z" fill="#0a0d0d"/><path d="M186 92H264V117H186Z" fill="#e0b23c"/><path d="M196 104H254" stroke="#1d1a14" stroke-width="6" stroke-dasharray="13 5"/><path d="M322 262C318 210 316 186 326 168C316 158 315 134 332 128C350 124 360 140 355 160C371 178 368 224 372 262Z" fill="#0b0c0c"/><path d="M322 176C306 204 304 222 299 246M366 178C380 206 382 226 388 252" fill="none" stroke="#0b0c0c" stroke-width="8" stroke-linecap="round"/></g>
-              <g fill="#fff8e0"><circle cx="331" cy="146" r="1.9"/><circle cx="343" cy="145" r="1.9"/></g>
-              <path d="M92 344L196 92Q290 40 404 122L120 356Z" fill="url(#ls-beam)" opacity=".2"/>
-              <g fill="#c4361f" stroke="#5c1b10" stroke-width="2"><ellipse cx="262" cy="282" rx="17" ry="6.5" transform="rotate(-12 262 282)"/><ellipse cx="288" cy="289" rx="17" ry="6.5" transform="rotate(-20 288 289)"/></g>
-              <g transform="rotate(-54 96 342)"><rect x="54" y="331" width="62" height="22" rx="7" fill="#879590"/><path d="M114 326H132L138 321V363L132 358H114Z" fill="#c1c9c4"/></g>
-              <path d="M242 0V30" stroke="#2a3132" stroke-width="3"/><path d="M225 45Q242 20 259 45Z" fill="#23413d"/><circle cx="242" cy="48" r="6" fill="#4a463a"/>
-            </svg>
+            <picture><source media="(max-width: 800px), (max-width: 1100px) and (orientation: portrait)" srcset="./media/load-shedding-small.webp" /><img src="./media/load-shedding.webp" alt="The rainy courtyard of an old Mumbai chawl at night" loading="lazy" decoding="async" width="1600" height="1000" /></picture>
+            <picture class="game-launch__blackout"><source media="(max-width: 800px), (max-width: 1100px) and (orientation: portrait)" srcset="./media/load-shedding-dark-small.webp" /><img src="./media/load-shedding-dark.webp" alt="" loading="lazy" decoding="async" width="1600" height="1000" /></picture>
             <span class="game-launch__caption">Stay together this time.</span>
           </a>
         </div>
       </section>
 
-      <section class="contact" id="contact">
-        <div class="contact__flare" aria-hidden="true"></div>
-        <div class="section-label section-label--dark"><span>Connect</span><span>Let’s make something difficult real</span></div>
+      <section class="contact" id="contact" data-tone="dark">
+        <canvas id="contact-canvas" aria-hidden="true"></canvas>
+        <div class="section-label"><span>Connect</span><span>Let’s make something difficult real</span></div>
         <div class="contact__copy">
           <p class="line-reveal">A hard problem is usually<br />a good place to start.</p>
           <h2 class="line-reveal">Let’s build the<br /><em>next signal.</em></h2>
@@ -348,14 +302,16 @@
           <span class="contact__email-status" role="status"></span>
         </div>
         <div class="contact__links">
-          <a class="magnetic" href="https://www.linkedin.com/in/shubham-badola/" target="_blank" rel="noreferrer"><span>LinkedIn</span><i></i></a>
-          <a class="magnetic" href="https://github.com/Dshubhambadola" target="_blank" rel="noreferrer"><span>GitHub</span><i></i></a>
+          <a class="magnetic" href="https://www.linkedin.com/in/shubham-badola/" target="_blank" rel="noreferrer"><span>LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <a class="magnetic" href="https://github.com/Dshubhambadola" target="_blank" rel="noreferrer"><span>GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
         <footer><span>Shubham Badola © 2026</span><span>Engineering the unreasonable</span><a href="#top">Back to top</a></footer>
       </section>
     </main>
 
-    <script src="./script.js?v=contact-email" defer></script>
+    <script src="./script.js?v=signal-2" defer></script>
+    <script src="./signal.js?v=signal-2" type="module"></script>
+    <script src="./objects.js?v=signal-2" type="module"></script>
     <script src="./tech-cube.js" type="module"></script>
   </body>
 </html>

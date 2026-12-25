@@ -1,0 +1,4 @@
+// Entry point for vendor/three.js, the parts of Three.js the homepage uses. It is bundled from the
+// copy already in this repository, so nothing is downloaded. Rebuild after using a new part of it:
+// npx esbuild scripts/three-entry.js --bundle --minify --format=esm --legal-comments=none --alias:three=./games/little-tides/vendor/three.module.js --outfile=vendor/three.js
+export {ACESFilmicToneMapping,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CapsuleGeometry,Color,CylinderGeometry,DirectionalLight,DynamicDrawUsage,ExtrudeGeometry,Group,HemisphereLight,InstancedMesh,LatheGeometry,Mesh,MeshBasicMaterial,MeshPhysicalMaterial,MeshStandardMaterial,Object3D,PCFShadowMap,PerspectiveCamera,PlaneGeometry,PMREMGenerator,Scene,ShadowMaterial,Shape,SphereGeometry,SRGBColorSpace,TorusGeometry,Vector2,Vector3,WebGLRenderer} from 'three';

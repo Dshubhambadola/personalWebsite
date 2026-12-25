@@ -20,6 +20,15 @@ The site is deployed from the `main` branch with Cloudflare Pages. Every push to
 - Build output directory: `/`
 - Production domain: `shubhambadola.com`
 
+## Homepage visuals
+
+- `signal.js` draws the hero lines and turns them into the portrait, and draws the lines behind Contact. It is plain WebGL2. The cut-out is made in the browser for the current GitHub avatar; if that picture changes, it falls back to a soft oval.
+- `objects.js` draws the six project objects and the knot that untangles. It loads `vendor/three.js` only when those sections are near.
+- `vendor/three.js` holds the parts of Three.js r187 the homepage uses. `scripts/three-entry.js` has the rebuild command. Three.js is MIT (`vendor/THREE-LICENSE.txt`).
+- `media/` holds screenshots of the four games. The `-small` files are for phones and portrait tablets.
+- Without WebGL2 the ordinary portrait and flat shapes appear. With reduced motion everything is drawn finished and still.
+- After changing the homepage's CSS or JavaScript, raise the `?v=` value in `index.html`, because browsers keep those files for an hour.
+
 ## Security
 
 This repository contains no credentials, API keys, or server-side code. Cloudflare Pages applies the security headers declared in `_headers`, including a restrictive Content Security Policy.
@@ -39,7 +48,7 @@ The game is served at [/games/backyard-battalion/](https://shubhambadola.com/gam
 - Graphics settings: High adds contact shadows and background blur, Medium keeps glow and colour grading, Low draws directly. Auto starts High on computers and Medium on touch devices, then steps down when frames are slow. Scenery is merged at load; mark anything that moves with `userData.live`.
 - Progress and settings stay in the browser's local storage. Fredoka and Nunito are bundled under the SIL Open Font License in `fonts/`.
 - Solo and same-device play run entirely in the visitor's browser. No account, analytics or external CDN is used. Only **Play a friend online** contacts a server: the small room server in `server/battalion-rooms/`.
-- The portfolio loads only a lightweight promo stylesheet; the game renderer loads only when a visitor opens the game.
+- The portfolio shows only screenshots of the game; the game renderer loads only when a visitor opens the game.
 - Computer planning uses a same-origin module Worker. Its scoped CSP allows only local scripts/styles/workers and a WebSocket to `rooms.shubhambadola.com`, and retains blocked frames and privileged browser permissions.
 - The portfolio's original security policy continues to apply outside the game. No inline scripts, inline style attributes or `unsafe-eval` are needed.
 - Every script and stylesheet link carries a version taken from the code, because browsers and Cloudflare can keep old copies for hours. **After changing any Backyard Battalion file, run `node scripts/stamp-game.mjs`**; `check-game.mjs` fails if you forget.
